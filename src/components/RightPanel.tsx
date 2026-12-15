@@ -5,6 +5,7 @@ import { elLabel } from '../types'
 import type { Align, Background, BgMode, El, ElAlign, ElBg, ElSpacing, ElWidth, HeadingSize, Invite, Layout, Section, Spacing } from '../types'
 import type { Api } from '../App'
 import { PhotoArt } from './PhotoArt'
+import { TemplateThumb } from './TemplateParts'
 
 function Group({ title, children, open = true }: { title: string; children: React.ReactNode; open?: boolean }) {
   const [o, setO] = useState(open)
@@ -288,27 +289,31 @@ function SettingsPanel({ api, onBrowse }: { api: Api; onBrowse: () => void }) {
   const tone = api.tone()
   return (
     <aside className="right">
-      <div className="scroll">
-        <p className="caps">Website settings</p>
-        <h3 className="ps-title">Your whole website</h3>
-        <small className="crumb">Changes here apply to every page</small>
+      <div className="scroll ws">
+        <p className="caps2">Website settings</p>
+        <h3 className="ws-title">Your whole website</h3>
+        <p className="ws-sub">Changes here apply to every page</p>
 
-        <p className="label">Template</p>
-        <div className="theme-card box">
-          <div className="sw big">{current.swatch.map((c) => <i key={c} style={{ background: c }} />)}</div>
+        <p className="ws-label">Template</p>
+        <div className="ws-tpl">
+          <div className="ws-thumb"><TemplateThumb id={current.id} /></div>
           <div>
             <b>{current.name}</b>
-            <small>{current.blurb}</small>
+            <small>{current.category}</small>
           </div>
         </div>
-        <button className="btn wide" onClick={onBrowse}>Browse templates</button>
+        <button className="ws-btn" onClick={onBrowse}>Browse templates</button>
 
-        <p className="label">Function themes</p>
-        <button className="btn wide" onClick={() => setAll(true)}>Use one theme for all events</button>
+        <p className="ws-label">Function themes</p>
+        <button className="ws-btn" onClick={() => setAll(true)}>Use one theme for all events</button>
 
-        <p className="label">Invitation tone</p>
-        <Chips<Tone> value={tone} cols={3} opts={(Object.keys(TONE_LABEL) as Tone[]).map((t) => [t, TONE_LABEL[t]] as [Tone, string])} onChange={api.setTone} />
-        <p className="note">{TONE_NOTE[tone]} Rewrites the welcome on every event page. The cover isn’t changed.</p>
+        <p className="ws-label">Invitation tone</p>
+        <div className="ws-tone">
+          {(Object.keys(TONE_LABEL) as Tone[]).map((t) => (
+            <button key={t} className={tone === t ? 'on' : ''} onClick={() => api.setTone(t)}>{TONE_LABEL[t]}</button>
+          ))}
+        </div>
+        <p className="ws-note">Rewrites the welcome on every page in this voice.</p>
       </div>
       {all && <ThemeAllModal api={api} onClose={() => setAll(false)} />}
     </aside>

@@ -51,6 +51,8 @@ export interface Section {
   welcome: string
   date: string // ISO yyyy-mm-dd (events only)
   time: string
+  timeEnd?: string
+  city?: string
   venue: string
   dress: string
   photo: string // built-in art id or data URL

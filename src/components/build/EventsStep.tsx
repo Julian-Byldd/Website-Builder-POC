@@ -31,10 +31,10 @@ export function EventsStep({ state, api }: { state: AppState; api: Api }) {
         {events.map((s: Section, i) => {
           const hh = api.households(s.id, 'everyone')
           const vars = themeOf(s.themeId).vars as CSSProperties
-          const isOpen = open === s.id
+          const isOpen = false
           return (
             <div key={s.id} className={`evrow ${s.visible ? '' : 'off'}`}>
-              <div className="evmain" onClick={() => setOpen(isOpen ? null : s.id)}>
+              <div className="evmain" onClick={() => setOpen(s.id)}>
                 <div className="evthumb" style={vars}>
                   <PhotoArt src={s.photo} />
                   {!s.visible && <span className="hid-badge">Hidden</span>}
@@ -58,34 +58,19 @@ export function EventsStep({ state, api }: { state: AppState; api: Api }) {
                       </div>
                     )}
                   </div>
-                  <span className="chev">{isOpen ? '⌃' : '›'}</span>
+                  <span className="chev">›</span>
                 </div>
               </div>
 
-              {isOpen && (
-                <div className="evedit">
-                  <div className="two">
-                    <label className="field">Name<input value={s.name} onChange={(e) => api.patch(s.id, { name: e.target.value, title: s.title === s.name ? e.target.value : s.title })} /></label>
-                    <label className="field">Venue<input value={s.venue} onChange={(e) => api.patch(s.id, { venue: e.target.value })} /></label>
-                  </div>
-                  <div className="two">
-                    <label className="field">Date<input type="date" value={s.date} onChange={(e) => api.patch(s.id, { date: e.target.value })} /></label>
-                    <label className="field">Time<input value={s.time} onChange={(e) => api.patch(s.id, { time: e.target.value })} /></label>
-                  </div>
-                  <label className="field">Dress code<input value={s.dress} onChange={(e) => api.patch(s.id, { dress: e.target.value })} /></label>
-                  <p className="label first">Photo</p>
-                  <div className="pgrid sm" style={vars}>
-                    {PHOTO_ART.map((p) => (
-                      <button key={p.id} className={s.photo === p.id ? 'on' : ''} onClick={() => api.patch(s.id, { photo: p.id })}><PhotoArt src={p.id} /></button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           )
         })}
         {events.length === 0 && <p className="sub">No events yet. Add one below.</p>}
       </div>
+
+      {open && events.find((e) => e.id === open) && (
+        <EventModal s={events.find((e) => e.id === open)!} api={api} onClose={() => setOpen(null)} />
+      )}
 
       <div className="addcard">
         <div>
@@ -96,6 +81,87 @@ export function EventsStep({ state, api }: { state: AppState; api: Api }) {
           </div>
         </div>
         <button className="btn" onClick={() => api.addEvent()}>Add an event</button>
+      </div>
+    </div>
+  )
+}
+
+/** "7:00 pm" <-> "19:00" so the native time input can be used. */
+const to24 = (t: string) => {
+  const m = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i.exec(t.trim())
+  if (!m) return ''
+  let h = +m[1]
+  if (m[3]?.toLowerCase() === 'pm' && h < 12) h += 12
+  if (m[3]?.toLowerCase() === 'am' && h === 12) h = 0
+  return `${String(h).padStart(2, '0')}:${m[2] ?? '00'}`
+}
+const from24 = (t: string) => {
+  if (!t) return ''
+  const [h, m] = t.split(':').map(Number)
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`
+}
+
+function EventModal({ s, api, onClose }: { s: Section; api: Api; onClose: () => void }) {
+  const [tab, setTab] = useState<'details' | 'photo'>('details')
+  const [d, setD] = useState({
+    name: s.name, date: s.date, start: to24(s.time), end: to24(s.timeEnd ?? ''), venue: s.venue,
+    city: s.city ?? '', welcome: s.welcome, dress: s.dress, photo: s.photo, visible: s.visible,
+  })
+  const set = (p: Partial<typeof d>) => setD((x) => ({ ...x, ...p }))
+  const vars = themeOf(s.themeId).vars as CSSProperties
+  const save = () => {
+    api.patch(s.id, {
+      name: d.name.trim() || s.name,
+      title: s.title === s.name ? d.name.trim() || s.name : s.title,
+      date: d.date, time: from24(d.start), timeEnd: from24(d.end), venue: d.venue, city: d.city,
+      welcome: d.welcome, dress: d.dress, photo: d.photo, visible: d.visible,
+    })
+    onClose()
+  }
+  return (
+    <div className="modal-back" onClick={onClose}>
+      <div className="modal small evmodal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-body">
+          <button className="x-btn" onClick={onClose} aria-label="Close">✕</button>
+          <p className="caps2">Edit event</p>
+          <h2 className="modal-h">{d.name || s.name}</h2>
+          <div className="mtabs">
+            <button className={tab === 'details' ? 'on' : ''} onClick={() => setTab('details')}>Event details</button>
+            <button className={tab === 'photo' ? 'on' : ''} onClick={() => setTab('photo')}>Photo &amp; dress code</button>
+          </div>
+          {tab === 'details' ? (
+            <>
+              <label className="field">Name <em className="tag req">REQUIRED</em><input value={d.name} onChange={(e) => set({ name: e.target.value })} /></label>
+              <div className="three">
+                <label className="field">Date<input type="date" value={d.date} onChange={(e) => set({ date: e.target.value })} /></label>
+                <label className="field">Starts<input type="time" value={d.start} onChange={(e) => set({ start: e.target.value })} /></label>
+                <label className="field">Ends <em className="tag">OPTIONAL</em><input type="time" value={d.end} onChange={(e) => set({ end: e.target.value })} /></label>
+              </div>
+              <div className="two">
+                <label className="field">Venue<input value={d.venue} onChange={(e) => set({ venue: e.target.value })} /></label>
+                <label className="field">Location<input value={d.city} onChange={(e) => set({ city: e.target.value })} /></label>
+              </div>
+              <label className="field">Description<textarea rows={3} value={d.welcome} onChange={(e) => set({ welcome: e.target.value })} /></label>
+            </>
+          ) : (
+            <>
+              <label className="field">Dress code<input value={d.dress} onChange={(e) => set({ dress: e.target.value })} /></label>
+              <p className="label">Photo</p>
+              <div className="pgrid sm" style={vars}>
+                {PHOTO_ART.map((p) => (
+                  <button key={p.id} className={d.photo === p.id ? 'on' : ''} onClick={() => set({ photo: p.id })}><PhotoArt src={p.id} /></button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+        <div className="modal-foot split">
+          <label className="check"><input type="checkbox" checked={d.visible} onChange={(e) => set({ visible: e.target.checked })} /> Show this event on the website</label>
+          <div className="foot-btns">
+            <button className="btn ghost" onClick={onClose}>Cancel</button>
+            <button className="btn light" onClick={save}>Save changes</button>
+          </div>
+        </div>
       </div>
     </div>
   )

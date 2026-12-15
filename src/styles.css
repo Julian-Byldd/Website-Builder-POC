@@ -447,3 +447,41 @@ html { color-scheme: dark; }
 .td-henna { top: 16px; right: 28px; width: 170px; opacity: .35; }
 .td-fiesta { bottom: 0; right: 30px; width: 120px; color: #c9807f; opacity: .55; }
 .sec[data-layout='behind'] .theme-deco { opacity: .25; }
+
+/* website settings panel */
+.ws { padding-top: 4px; }
+.ws .caps2 { margin: 6px 0 6px; font-weight: 600; }
+.ws-title { font: 400 30px/1.1 var(--serif); margin: 0 0 6px; }
+.ws-sub { color: var(--ui-muted); font-size: 13px; margin: 0 0 22px; }
+.ws-label { font-size: 14px; font-weight: 500; margin: 22px 0 10px; }
+.ws-tpl { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.ws-thumb { width: 96px; height: 84px; border-radius: 16px; overflow: hidden; flex: none; }
+.ws-thumb svg { width: 100%; height: 100%; display: block; }
+.ws-tpl b { display: block; font: 500 20px var(--serif); }
+.ws-tpl small { color: var(--ui-muted); font-size: 13px; }
+.ws-btn { width: 100%; padding: 12px 16px; border: 1px solid #55554f; border-radius: 999px; font-size: 14px; font-weight: 500; text-align: center; }
+.ws-btn:hover { background: #1d1d1b; }
+.ws-tone { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ws-tone button { padding: 12px 8px; border: 1px solid #333330; background: #1a1a18; border-radius: 999px; font-size: 14px; }
+.ws-tone button:hover { background: #222220; }
+.ws-tone button.on { background: var(--ui-green); color: var(--ui-green-ink); border-color: var(--ui-green); font-weight: 500; }
+.ws-note { color: var(--ui-muted); font-size: 13px; line-height: 1.5; margin: 12px 0 0; }
+
+/* edit-event modal */
+.evmodal { width: min(560px, 100%); }
+.evmodal .modal-body { position: relative; padding-bottom: 20px; }
+.evmodal .x-btn { position: absolute; top: 18px; right: 20px; color: var(--ui-muted); font-size: 16px; }
+.mtabs { display: flex; gap: 22px; border-bottom: 1px solid var(--ui-line); margin: 10px 0 18px; }
+.mtabs button { padding: 8px 2px; color: var(--ui-muted); font-size: 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.mtabs button.on { color: #f0ede4; border-color: var(--ui-green); font-weight: 500; }
+.evmodal .field { display: block; font-size: 13px; font-weight: 500; margin-bottom: 14px; }
+.evmodal .field input, .evmodal .field textarea { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; background: #131312; border: 1px solid #2f2f2b; border-radius: 12px; color: inherit; font: inherit; font-weight: 400; }
+.evmodal .three { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 12px; }
+.tag { font-style: normal; font-size: 9.5px; letter-spacing: .08em; padding: 2px 7px; border-radius: 999px; background: #2b2b27; color: var(--ui-muted); margin-left: 4px; }
+.tag.req { background: #2a3a22; color: var(--ui-green); }
+.modal-foot.split { justify-content: space-between; align-items: center; }
+.foot-btns { display: flex; gap: 10px; }
+.modal-foot .check { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+
+/* keep light buttons readable on hover */
+.btn.light:hover:not(:disabled) { background: #ffffff; color: #111; border-color: #ffffff; }
