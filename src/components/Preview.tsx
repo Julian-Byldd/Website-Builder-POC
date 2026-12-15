@@ -8,6 +8,7 @@ import { elLabel } from '../types'
 import type { El, Section } from '../types'
 import { Garland, MapArt, Sketch, ThemeDeco } from './Decor'
 import { PhotoArt } from './PhotoArt'
+import { SiteNav } from './SiteNav'
 
 const noop = () => {}
 const DAY = 86_400_000
@@ -43,19 +44,11 @@ export function Preview({ sections, selectedId, elSelected, device, onSelect, on
   return (
     <div className={`canvas ${readOnly ? 'ro' : ''}`}>
       <div className={`frame ${device}`}>
-        <header className="site-nav" style={homeTheme.vars as CSSProperties}>
-          <span className="mono">A &amp; A</span>
-          <nav>
-            {visible
-              .filter((s) => s.inMenu)
-              .map((s) => (
-                <a key={s.id} href={readOnly ? `#${idp}${s.id}` : undefined} onClick={() => !readOnly && onSelect(s.id)}>
-                  {s.name}
-                </a>
-              ))}
-            <span className="rsvp-pill">RSVP</span>
-          </nav>
-        </header>
+        <SiteNav
+          style={homeTheme.vars as CSSProperties}
+          links={visible.filter((s) => s.inMenu).map((s) => ({ id: s.id, name: s.name, href: readOnly ? `#${idp}${s.id}` : undefined }))}
+          onPick={(id) => !readOnly && onSelect(id)}
+        />
 
         {visible.map((s, i) => {
           const isHome = s.kind === 'home'

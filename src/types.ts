@@ -66,6 +66,13 @@ export interface Theme {
   vars: Record<string, string>
   swatch: string[]
   photo?: string
+  preset?: Preset
+}
+
+/** Layout a template applies to the pages (templates with different structure). */
+export interface Preset {
+  home: { layout: Layout; align: Align; spacing: Spacing; headingSize: HeadingSize }
+  event: { layouts: Layout[]; align: Align; spacing: Spacing; headingSize: HeadingSize; bg: Background }
 }
 
 export type Group = 'family' | 'friends' | 'party'

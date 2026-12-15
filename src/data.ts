@@ -1,6 +1,6 @@
 import type { Tone, AppState, El, ElType, Household, Section, Theme } from './types'
 
-// Exactly 3 themes for the POC (from the template picker).
+// Whole-site templates. The first three are from the template picker; Mehfil and Aangan have different page structures.
 export const THEMES: Theme[] = [
   {
     id: 'rajwada',
@@ -51,6 +51,48 @@ export const THEMES: Theme[] = [
       '--accent-ink': '#ffffff',
       '--line': 'rgba(29,59,87,.35)',
       '--serif': "'DM Sans', system-ui, sans-serif",
+    },
+  },
+  {
+    id: 'mehfil',
+    name: 'Mehfil',
+    blurb: 'Centred, single column and airy. Big headings, photo on top, like an evening recital programme.',
+    category: 'Luxury & editorial',
+    swatch: ['#2a1226', '#e0a98f', '#f7e9e2', '#5a2a4c'],
+    preset: {
+      home: { layout: 'text', align: 'center', spacing: 'airy', headingSize: 'l' },
+      event: { layouts: ['top'], align: 'center', spacing: 'airy', headingSize: 'l', bg: 'plain' },
+    },
+    vars: {
+      '--bg': '#2a1226',
+      '--bg2': '#1d0c1a',
+      '--ink': '#f7e9e2',
+      '--muted': '#cdb0b4',
+      '--accent': '#e0a98f',
+      '--accent-ink': '#2a1226',
+      '--line': 'rgba(224,169,143,.5)',
+      '--serif': "'Playfair Display', Georgia, serif",
+    },
+  },
+  {
+    id: 'aangan',
+    name: 'Aangan',
+    blurb: 'A courtyard of split pages: photo and text side by side, alternating left and right.',
+    category: 'Floral & romantic',
+    swatch: ['#f7ecdd', '#c4552b', '#4a2a1a', '#efdcc3'],
+    preset: {
+      home: { layout: 'right', align: 'left', spacing: 'comfortable', headingSize: 'm' },
+      event: { layouts: ['right', 'left'], align: 'left', spacing: 'comfortable', headingSize: 'm', bg: 'theme' },
+    },
+    vars: {
+      '--bg': '#f7ecdd',
+      '--bg2': '#efdcc3',
+      '--ink': '#4a2a1a',
+      '--muted': '#8a6650',
+      '--accent': '#c4552b',
+      '--accent-ink': '#fff4e6',
+      '--line': 'rgba(196,85,43,.45)',
+      '--serif': "'Cormorant Garamond', Georgia, serif",
     },
   },
 ]
@@ -272,3 +314,15 @@ const GENERIC: Record<Tone, string> = {
   classic: 'Tell your guests what to expect.',
 }
 export const toneText = (sectionId: string, tone: Tone): string => (TONES[sectionId] ?? GENERIC)[tone]
+
+/** Apply a whole-site template: theme on every page, plus its page structure when it has one. */
+export function withTemplate(sections: Section[], id: string): Section[] {
+  const preset = THEMES.find((t) => t.id === id)?.preset
+  let i = 0
+  return sections.map((s) => {
+    if (!preset) return { ...s, themeId: id }
+    if (s.kind === 'home') return { ...s, themeId: id, ...preset.home }
+    const { layouts, ...rest } = preset.event
+    return { ...s, themeId: id, ...rest, layout: layouts[i++ % layouts.length] }
+  })
+}

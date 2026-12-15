@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { THEMES } from '../data'
+import { THEMES, withTemplate } from '../data'
 import type { Theme, AppState } from '../types'
 import type { Api } from '../App'
 import { Preview } from './Preview'
+import { useSitePreview } from '../previewContext'
 
 export function TemplateThumb({ id }: { id: string }) {
   if (id === 'rajwada')
@@ -27,6 +28,27 @@ export function TemplateThumb({ id }: { id: string }) {
         <rect x="40" y="40" width="50" height="86" fill="#d9bd78" transform="rotate(-8 65 83)" />
       </svg>
     )
+  if (id === 'mehfil')
+    return (
+      <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden>
+        <rect width="320" height="150" fill="#2a1226" />
+        <rect x="120" y="14" width="80" height="50" rx="4" fill="#5a2a4c" stroke="#e0a98f" />
+        <text x="160" y="92" textAnchor="middle" fontFamily="Playfair Display, serif" fontSize="17" fill="#f7e9e2">Partner one</text>
+        <text x="160" y="112" textAnchor="middle" fontFamily="Playfair Display, serif" fontSize="17" fill="#e0a98f">&amp; Ankush</text>
+        <path d="M130 130h60" stroke="#e0a98f" />
+      </svg>
+    )
+  if (id === 'aangan')
+    return (
+      <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden>
+        <rect width="320" height="150" fill="#f7ecdd" />
+        <rect x="170" y="20" width="120" height="110" rx="8" fill="#c4552b" />
+        <path d="M200 130V80a30 30 0 0 1 60 0v50z" fill="#efdcc3" />
+        <text x="30" y="60" fontFamily="Cormorant Garamond, serif" fontSize="19" fill="#4a2a1a">Partner one</text>
+        <text x="30" y="82" fontFamily="Cormorant Garamond, serif" fontSize="19" fill="#c4552b">&amp; Ankush</text>
+        <path d="M30 98h70" stroke="#c4552b" />
+      </svg>
+    )
   return (
     <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <rect width="320" height="150" fill="#f3f8fb" />
@@ -39,9 +61,10 @@ export function TemplateThumb({ id }: { id: string }) {
 }
 
 export function TemplatePreview({ tplId, state, api, onClose }: { tplId: string; state: AppState; api: Api; onClose: () => void }) {
+  const sitePreview = useSitePreview()
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop')
   const t = THEMES.find((x) => x.id === tplId)!
-  const themed = state.sections.map((s) => ({ ...s, themeId: tplId }))
+  const themed = withTemplate(state.sections, tplId)
   const noop = () => {}
   return (
     <div className="modal-back" onClick={onClose}>
@@ -61,8 +84,10 @@ export function TemplatePreview({ tplId, state, api, onClose }: { tplId: string;
           <div className="placeholder-note">
             Placeholder template. The final {t.name} design is being built separately. This preview uses its colours and type with your real content.
           </div>
-          <Preview readOnly idp="tpl-" memories={state.memories} sections={themed} selectedId="" elSelected={null} device={device}
-            onSelect={noop} onAdd={noop} onMove={noop} onShift={noop} onHide={noop} onPatch={noop} onPatchEl={noop} />
+          {sitePreview ? <div className={`tpl-render ${device}`}>{sitePreview(themed, { device, idp: 'tpl-' })}</div> : (
+            <Preview readOnly idp="tpl-" memories={state.memories} sections={themed} selectedId="" elSelected={null} device={device}
+              onSelect={noop} onAdd={noop} onMove={noop} onShift={noop} onHide={noop} onPatch={noop} onPatchEl={noop} />
+          )}
         </div>
       </div>
     </div>
@@ -71,7 +96,7 @@ export function TemplatePreview({ tplId, state, api, onClose }: { tplId: string;
 
 
 export function TemplateCard({ t, on, onUse, onView, useLabel, onLabel, disableOn = false, big = false }: {
-  t: Theme; on: boolean; onUse: () => void; onView: () => void; useLabel: string; onLabel: string; disableOn?: boolean; big?: boolean
+  t: Theme; on: boolean; onUse: () => void; onView?: () => void; useLabel: string; onLabel: string; disableOn?: boolean; big?: boolean
 }) {
   return (
     <div className={`tcard ${on ? 'on' : ''} ${big ? 'big' : ''}`}>
@@ -85,7 +110,7 @@ export function TemplateCard({ t, on, onUse, onView, useLabel, onLabel, disableO
         <p>{t.blurb}</p>
         <div className="sw">{t.swatch.map((c) => <i key={c} style={{ background: c }} />)}</div>
         <div className="trow">
-          <button className="icon round" title="Preview with your content" onClick={onView}>👁</button>
+          {onView && <button className="icon round" title="Preview with your content" onClick={onView}>👁</button>}
           <button className="btn grow" disabled={on && disableOn} onClick={onUse}>{on ? onLabel : useLabel}</button>
         </div>
       </div>

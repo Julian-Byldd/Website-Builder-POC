@@ -23,7 +23,7 @@ export function TemplateStep({ state, api }: { state: AppState; api: Api }) {
           <button key={f} className={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>{f}</button>
         ))}
       </div>
-      {list.length === 0 && <p className="sub">No templates in this category yet. This POC includes three.</p>}
+      {list.length === 0 && <p className="sub">No templates in this category yet. This POC includes five.</p>}
       <div className="tgrid">
         {list.map((t) => (
           <TemplateCard key={t.id} t={t} big on={t.id === current} useLabel="Use this template" onLabel="Continue with this"

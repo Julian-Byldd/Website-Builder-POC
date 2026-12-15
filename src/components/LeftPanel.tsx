@@ -146,9 +146,9 @@ function Structure({ state, api, onBrowse }: { state: AppState; api: Api; onBrow
   )
 }
 
-const LIB_VARS = { '--bg': '#0f2f2a', '--bg2': '#143c35', '--accent': '#d9c27a', '--ink': '#f3e9d2', '--line': 'rgba(217,194,122,.55)' } as React.CSSProperties
+export const LIB_VARS = { '--bg': '#0f2f2a', '--bg2': '#143c35', '--accent': '#d9c27a', '--ink': '#f3e9d2', '--line': 'rgba(217,194,122,.55)' } as React.CSSProperties
 
-function Thumb({ item }: { item: LibItem }) {
+export function Thumb({ item }: { item: LibItem }) {
   switch (item.type) {
     case 'garland': return <div className="thumb wide"><Garland variant={item.variant ?? 'papel'} /></div>
     case 'monogram': return <div className="thumb"><span className="monogram sm">A · R</span></div>

@@ -9,11 +9,13 @@ import { EventsStep } from './build/EventsStep'
 import { GuestsStep } from './build/GuestsStep'
 import { TemplateStep } from './build/TemplateStep'
 import { Preview } from './Preview'
+import { useSitePreview } from '../previewContext'
 
 const STEPS = ['Template', 'Wedding details', 'Events', 'Guests & memories']
 const noop = () => {}
 
 export function BuildMode({ state, api }: { state: AppState; api: Api }) {
+  const sitePreview = useSitePreview()
   const n = state.step
   const done = stepDone(state)
   const problem = n === 2 ? detailsProblem(state) : null
@@ -66,8 +68,10 @@ export function BuildMode({ state, api }: { state: AppState; api: Api }) {
           </div>
           <div className="live-scroll">
             <div className="live-zoom" style={themeOf(api.templateId()).vars as CSSProperties}>
-              <Preview readOnly idp="live-" memories={state.memories} sections={state.sections} selectedId="" elSelected={null} device="desktop"
-                onSelect={noop} onAdd={noop} onMove={noop} onShift={noop} onHide={noop} onPatch={noop} onPatchEl={noop} />
+              {sitePreview ? sitePreview(state.sections, { device: 'desktop', idp: 'live-' }) : (
+                <Preview readOnly idp="live-" memories={state.memories} sections={state.sections} selectedId="" elSelected={null} device="desktop"
+                  onSelect={noop} onAdd={noop} onMove={noop} onShift={noop} onHide={noop} onPatch={noop} onPatchEl={noop} />
+              )}
             </div>
           </div>
         </aside>

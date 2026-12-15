@@ -2,161 +2,201 @@
 
 ## Overview
 
-The POC is a working Customise screen for an Indian wedding website: a live preview in the middle, a structure/library panel on the left and page settings on the right. Run it with `npm install` then `npm run dev` (http://localhost:3000). The read-only site view is at `/preview`.
+The POC is a website builder for an Indian wedding site. The main editor (`/`) is built on **Puck**, an open-source page editor for React that stores pages as JSON. It has two modes, switched from the top bar:
+
+- **Build**: a four-step guided flow (template, wedding details, events, guests and memories) with a live preview.
+- **Customise**: the Puck editor. A structure and library panel on the left, the live page in the middle, settings on the right.
+
+Run it with `npm install` then `npm run dev` (http://localhost:3000).
+
+| Route | What it is |
+| --- | --- |
+| `/` | The Puck editor (Build and Customise) |
+| `/preview` | Read-only view of the page saved by the Puck editor, with a Desktop/Mobile toggle |
+| `/classic` | The original hand-built editor, kept for comparison. Not used by Puck |
+| `/classic/preview` | Read-only view for the classic editor |
 
 Current scope:
 
-- 3 themes only: Rajwada, Sheesh Mahal and Linen
-- A cover plus 6 suggested events, all visible in the preview: Welcome party, Haldi, Mehendi, Sangeet, Wedding, Reception
-- 12 element types (13 items in the Add library, including decor and sketches) that can be added, moved, edited and removed
-- No backend: everything is saved in the browser (localStorage)
+- 5 templates (Rajwada, Sheesh Mahal, Linen, Mehfil, Aangan) and 4 function themes
+- A cover plus 6 suggested events, all visible: Welcome party, Haldi, Mehendi, Sangeet, Wedding, Reception
+- 3 invitation tones that rewrite the event welcome text
+- No backend: everything is saved in the browser (localStorage). Publish is a button only
 
 ## Stack and project structure
 
-Next.js 14 (App Router) + React 18 + TypeScript, plain CSS, no UI library. Drag and drop uses the native HTML5 API. The editor (`/`) is client-only because it uses localStorage; `/preview` renders the saved site read-only and is the base for Publish.
+Next.js 14 (App Router), React 18, TypeScript, `@measured/puck` 0.20.2, plain CSS. The editor is client-only because it uses localStorage and browser drag and drop.
 
 | File | Role |
 | --- | --- |
-| `app/layout.tsx`, `app/page.tsx` | Next.js shell and the editor route `/` |
-| `app/preview/page.tsx` | Read-only site view at `/preview` |
-| `src/types.ts` | Types for sections, elements, themes and labels |
-| `src/data.ts` | The 3 themes, 6 suggested events, cover, element library, sketches |
-| `src/hooks.ts` | Undo/redo with localStorage, drag-reorder hook, clock |
-| `src/App.tsx` | State and the `Api` of actions used by all panels |
-| `src/components/Preview.tsx` | Live site preview, section toolbar, drop targets |
-| `src/components/LeftPanel.tsx` | Structure, Add, Photos and Templates tabs |
-| `src/components/RightPanel.tsx` | Page settings and Element panels |
-| `src/components/Decor.tsx` | Sketches, garlands and map artwork (SVG) |
-| `src/components/PhotoArt.tsx` | Themed placeholder photos (SVG) |
-| `src/styles.css` | Editor UI and the themed site styles |
+| `app/page.tsx` | Route `/`: loads the Puck editor (client only) |
+| `app/preview/page.tsx` | Route `/preview`: renders the saved Puck data with Puck's `Render` |
+| `app/classic/` | The original editor and its preview |
+| `src/puck/PuckEditor.tsx` | The editor: top bar, left tabs, right panel, Build overlay |
+| `src/puck/config.tsx` | Puck components (pages and elements), their fields, starting content |
+| `src/puck/site.ts` | Whole-site actions on Puck's JSON: apply template, apply one theme, apply tone, and read what is currently used |
+| `src/puck/adapter.ts` | Converts Puck data to the app state the Build steps use, and back |
+| `src/api.ts` | `createApi`: every editing operation (details, events, guests, templates, tone) as functions over the app state |
+| `src/previewContext.tsx` | Lets an editor supply its own site renderer (Puck uses its `Render`) |
+| `src/data.ts` | Templates, function themes, suggested events, element library, tones |
+| `src/types.ts`, `src/details.ts` | Types, and the Build validation rules (names, website link, step status) |
+| `src/components/BuildMode.tsx`, `build/*` | The four Build steps |
+| `src/components/SettingsParts.tsx` | Website settings panel and the "one theme for all events" modal |
+| `src/components/RightPanel.tsx` | Page settings panel, also used by Puck for a selected page |
+| `src/components/SiteNav.tsx` | Site header with the hamburger menu on narrow frames |
+| `src/components/Decor.tsx`, `PhotoArt.tsx` | Sketches, garlands, map and theme decoration; placeholder photos (SVG) |
+| `src/styles.css` | Editor UI, themed site styles and the dark Puck skin |
+| `src/ai.ts`, `src/components/AiPanel.tsx`, `app/api/ai/route.ts` | AI editing (parked, see Limits) |
 
-## Data model
+## How the data is stored
 
-The whole site is one ordered list of sections. The cover is a section with `kind: home`, pinned first. Every event is a section with `kind: event`. Each section owns an ordered list of elements, so the same layout and theme controls work for all of them.
+Puck stores the site as one JSON document: an ordered list of **pages**, each holding a list of **elements**. It is saved in the browser under `wb-puck-v4` (autosaved on every change; Publish also saves it). The last mode is saved under `wb-puck-mode`.
 
-| Section field | Values | Effect |
+### Pages
+
+| Type | What it is |
+| --- | --- |
+| `Cover` | Home · cover. Always first |
+| `Event` | One per function. Has a name and can be reordered, hidden or deleted |
+
+Page properties:
+
+| Property | Values | Effect |
 | --- | --- | --- |
-| `themeId` | rajwada, sheesh-mahal, linen | Colours and fonts of that section only |
-| `layout` | right, left, top, behind, text | Where the photo sits |
+| `themeId` | any template or function theme | Colours, fonts and decoration of that page |
+| `layout` | right, left, top, text | Where the photo sits |
 | `align` | left, center | Text alignment |
 | `spacing` | compact, comfortable, airy | Padding and gaps |
-| `bg` | theme, pattern, plain, accent | Section background |
-| `headingSize` | s, m, l | Title size |
-| `visible`, `inMenu` | true / false | On the website, and in the top menu |
-| `eyebrow`, `title`, `welcome` | text | Small heading, title, welcome text |
-| `date`, `time`, `venue`, `dress` | text | Event details |
-| `photo` | art id or uploaded image | Photo shown in the section |
-| `els` | list of elements | Order of content blocks |
+| `bgMode` | theme, colour, image | Kind of background |
+| `bg` | theme, pattern, plain, accent | Style when the background is Theme |
+| `bgColour`, `bgImage` | colour, built-in art id | Used by Colour and Image |
+| `photo` | art id or an uploaded image | Photo shown on the page |
+| `show`, `inMenu` | yes / no | On the website, and in the menu |
+| `invite` | everyone, family, friends, party | Invited by default |
+| `name` | text | Name used in lists, the menu and the settings heading |
+| `content` | list of elements | The page's content |
 
-An element has an `id`, a `type`, `visible`, and optionally a `variant` (style) or `text`. Core elements use their type as id; added elements get a unique id, so a page can hold several sketches.
+### Elements
 
-## Themes
+Every element has `align` (left, center, right), `width` (full, wide, half), `spacing` (none, compact, comfortable, airy) and `show` (yes or no). Hidden elements are dimmed with a "Hidden" badge in the editor and removed from the preview.
 
-Each section picks one of three themes. A theme is a set of CSS variables, so adding a fourth means adding one entry in `src/data.ts`. Decor, sketches and the map read these variables, so they recolour automatically.
+| Element | Editable fields |
+| --- | --- |
+| Heading (Names / heading) | Small heading, title, size (small, medium, large) |
+| Welcome | Text |
+| Dates (cover) | Start and end date, location |
+| Details (events) | Date, time, venue, dress code |
+| Countdown | Date; style: days, hours and mins; days, functions and nights; or a "days to go" box |
+| RSVP button | Label |
+| Text | Free text |
+| Garland | Marigold or Papel picado |
+| Sketch | Cactus, Marigold, Paisley, Moon, Mandap, Chandelier |
+| Map | Venue label |
+| Monogram | Text |
+| Dress code | Text |
 
-| Theme | Look | Background | Text | Accent |
-| --- | --- | --- | --- | --- |
-| Rajwada | Carved arches, jade and rose | #143c35 | #f3e9d2 | #d9c27a |
-| Sheesh Mahal | Champagne gold, foil-pressed | #fbf4e4 | #3a2a12 | #a8803a |
-| Linen | Airy, coastal, lots of white | #f3f8fb | #1d3b57 | #2f7ba5 |
+### Root and extra data
 
-Theme can be set per section (Page settings › Theme), or for the whole site from the Templates tab. "Apply to all events" copies a section's theme and layout to every event.
+The root of the JSON holds `template` (the template last applied) and `tone`, plus an `extra` block used by Build: website link (`slug`), guests (households), memories photos, uploaded photos, the current step and the template id. Build and Customise are two views of this one document, so they always agree.
 
-## Element library
+## Templates, themes and tone
 
-Core elements exist on every section. The rest come from the Add tab: tap a tile to add it to the selected page, or drag it onto any section in the preview.
+**Templates** (whole site) are defined in `THEMES` in `src/data.ts`. Each is a set of CSS variables (background, text, accent, font). Applying one copies its theme to every page. Mehfil and Aangan also carry a layout preset, so applying them changes the page structure too.
 
-| Element | Source | Editable in the Element panel |
+| Template | Look | Layout it applies |
 | --- | --- | --- |
-| Heading | Core | Wording in Page settings › Content; hide or show |
-| Welcome text | Core | Wording in Page settings › Content; hide or show |
-| Event details | Core | Date, time, venue and dress code in Page settings; hide or show |
-| Photo | Core | Photos tab (4 built-in art styles or upload); position follows Layout |
-| Countdown | Core and Add | Core shows days/hours/mins (cover: days, functions, nights); the Add version is a boxed "N days to go" |
-| RSVP button | Core | Hide or show |
-| Papel picado | Add › Garland | Style switch to Marigold |
-| Marigold garland | Add › Garland | Style switch to Papel picado |
-| Monogram | Add | Initials come from the cover title |
-| Map | Add | Venue label |
-| Dress code | Add | Dress code text |
-| Text | Add | Free text |
-| Sketch (Cactus, Marigold, Paisley, Moon, Mandap, Chandelier) | Add › Sketches | Switch between the 6 sketches |
+| Rajwada | Carved arches, jade and rose | None (colours and type only) |
+| Sheesh Mahal | Champagne gold, foil-pressed | None |
+| Linen | Airy, coastal, lots of white | None |
+| Mehfil | Plum and rose gold, big headings | Centred, single column, photo on top, airy |
+| Aangan | Cream and terracotta courtyard | Split pages, photo alternating right and left |
 
-Sketches are line art drawn in the accent colour of the page theme. The preview also ends with a site-wide "Will you celebrate with us?" RSVP block.
+**Function themes** are separate from templates and are used for individual event pages, or for all events at once. Each draws its own background decoration.
 
-## Editable options
-
-Selecting a section shows Page settings; selecting an element inside it shows the Element panel.
-
-| Panel group | Option | Choices |
+| Theme | Look | Decoration |
 | --- | --- | --- |
-| Theme | Theme for this section | Rajwada, Sheesh Mahal, Linen |
-| Content | Text fields | Small heading, title, welcome text, date, time, venue, dress code (cover: location) |
-| Layout | Photo placement | Photo right, Photo left, Photo on top, Photo behind, Text only |
-| Layout | Alignment | Left, Centre |
-| Layout | Spacing | Compact, Comfortable, Airy |
-| Layout | Heading size | Small, Medium, Large |
-| Background | Style | Theme, Pattern, Plain, Accent |
-| Reuse this style | Apply to all events | Copies theme, layout, alignment, spacing, background and heading size |
-| Visibility | Show on website, show in menu, delete event | Events only; the cover is always visible |
-| Element panel | Per element | Text, sketch or garland style, dress code, venue; hide (core) or remove (added) |
+| Fiesta Mexicana | Cream, crimson heading, teal accent | Bunting and a cactus |
+| Marigold morning | Yellow with dots, brown text | Hanging garland |
+| Henna garden | Dark olive, gold | Spiral |
+| Starlit dance floor | Deep purple, lilac | Moon and stars |
 
-Other places to edit: the Photos tab swaps a section's photo, the Templates tab restyles the whole site, and the Add tab restores hidden events or creates a custom one.
+**Invitation tone** (Warm, Playful, Classic) rewrites the welcome text of every event page. The cover is not changed. Applying a tone replaces any welcome text edited by hand.
+
+Templates are code, not stored data (see Limits).
+
+## The editor (Customise mode)
+
+### Top bar
+
+Back arrow (to the classic editor), Build and Customise toggle, website URL, cloud icon, publish status, Add collaborators (button only), undo and redo (Puck's history), Desktop and Mobile toggle, an eye button for `/preview`, and Publish (saves the data and shows a message). The bar drops lower-priority items on narrower windows so Publish stays visible.
+
+### Left panel (four tabs)
+
+| Tab | What it does |
+| --- | --- |
+| Structure | "Select to edit, drag to reorder". Website settings row, Home · cover, then Events. Selecting a page opens its elements; drag rows or use the arrows to reorder pages (cover stays first) and elements; eye icon hides or shows an element |
+| Add | Library tiles: Papel picado, Marigold garland, Monogram, Countdown, Map, Dress code, Text, and six sketches. Tap a tile to add it to the selected page, or drag it onto a page. **+ New custom event**, then Puck's own Cover page, Event page, Heading, Welcome, Dates, Details and RSVP blocks |
+| Photos | Photo for the selected page: four built-in art styles or upload your own (uploads are shrunk) |
+| Templates | The five templates with an eye preview of your own content (Desktop and Mobile) and **Use this template** |
+
+### Right panel
+
+What it shows depends on the selection:
+
+| Selection | Right panel |
+| --- | --- |
+| Nothing (Website settings row) | **Your whole website**: Template with Browse templates, Function themes ("Use one theme for all events" modal with a dropdown and a "What changes" list), Invitation tone. It reads the page, so the current template, tone and shared theme are shown |
+| A page | **Page settings** with the groups Theme, Content, Layout, Background (Theme, Colour, Image), Reuse this style (copy to one event or all, reset), and Visibility (invited by default, household count, show in menu, hide, delete). The heading shows the page's own name |
+| An element | Puck's fields for that element, including align, width, spacing and Show or Hide. The heading shows the element name and the page it belongs to |
+
+### Other behaviour
+
+- **Select:** click a page or element on the canvas, or a row in Structure. Clicking Home · cover selects its names heading for editing.
+- **Mobile frames:** at phone width the nav links collapse into a hamburger menu.
+- **Preview site:** the eye button opens `/preview`, which shows the last autosaved data.
 
 ## Build mode (4 steps)
 
-The Build / Customise switch in the top bar changes mode. Build walks through four steps with a stepper, progress bar, Back/Continue footer and, from step 2, a live preview.
+Build is shown over the editor, below the top bar. A stepper, progress bar, Back and Continue footer, and from step 2 a live preview drawn from the same data with Puck's `Render`.
 
 | Step | What it does | Rules |
 | --- | --- | --- |
-| 1 Template | Template grid with category filters, eye preview in a modal, "Use this template" then "Continue with this" | Only 3 templates exist, so filters for other categories show an empty message |
+| 1 Template | Template grid with category filters, eye preview, "Use this template" then "Continue with this" | Five templates exist, so the other category filters show an empty message |
 | 2 Wedding details | Two names, optional wedding title, first and last day, location, website link, cover photo and welcome message | Continue stays disabled until both names are filled and the link is valid and available |
-| 3 Events | List with Hidden badge, date, venue, dress code and household count; "•••" menu (edit, hide or show, move, delete); inline edit; add an event with quick chips | Household counts come from step 4 |
-| 4 Guests & memories | Households with size, group and per-event invites; memories photo gallery | Memories show above the RSVP block on the site |
+| 3 Events | List with Hidden badge, date, venue, dress code and household count. Click an event for the Edit event modal (details, photo and dress code, **Show this event on the website**); "•••" menu to hide, move or delete; add an event with quick chips | Household counts come from step 4 |
+| 4 Guests & memories | Households with size, group and per-event invites; memories photo gallery | Memories show above the RSVP block |
 
-Build fields are stored on the cover section, so Build and Customise always show the same names, dates and welcome text. Uploaded photos are downscaled before they are saved.
+Build edits the same JSON as Customise. For example, a name typed in step 2 updates the cover heading, and hiding an event in step 3 hides its page.
 
-## Per-element style and cover editing
-
-Every element except Photo has its own Position & style controls in the Element panel:
-
-| Control | Choices |
-| --- | --- |
-| Alignment | Page (inherit), Left, Centre, Right |
-| Width | Full, Wide (75%), Half (50%): narrow an element, then align it to move it left, centre or right |
-| Spacing | Default, None, Compact, Comfortable, Airy (space above and below) |
-| Background | None, Soft, Accent, Colour (with a colour picker) |
-
-Page background has three modes: Theme (with Default, Pattern, Plain, Accent styles), Colour (picker, text colour adjusts automatically) and Image (built-in art or upload). "Reuse this style" copies layout, background and heading size to one event or all events; "Reset to the theme's style" clears them. Visibility has "Invited by default" (Everyone, Family only, Friends only, Wedding party), a household count, and "Hide this page".
-
-Choosing Home · cover selects its names and dates. Edit them in the panel (names, location, start and end date, or "Use event dates") or click the text in the preview. Headings, welcome text and free text are editable in place once selected.
+How it connects: `adapter.ts` presents the Puck pages as the app state the Build steps already understand (`toState`) and writes any change back into the pages (`fromState`). `createApi` in `src/api.ts` holds the operations; the Build steps call them and never touch Puck directly.
 
 ## Interactions
 
-- **Select:** click a section or an element in the preview, or a row in the Structure list; the preview scrolls to the selected section.
-- **Reorder events:** drag the grip in the Structure list, drag the "Drag" handle in the preview toolbar, or use the up and down buttons. The cover stays first.
-- **Reorder elements:** drag rows in the selected event's element list. The photo is placed by Layout, not by its row.
-- **Add elements:** tap a tile in the Add tab, or drag it onto a section.
-- **Hide and show:** the eye icon on elements, "Hide" on a section, and "Show" in the hidden-events list.
-- **Device:** Desktop and Mobile buttons resize the preview; layouts stack on narrow widths.
-- **History:** undo and redo (Ctrl+Z, Ctrl+Y) cover every change; Reset restores the default site.
-- **Saving:** state is stored in the browser, so a refresh keeps your edits.
+- **Reorder pages:** drag the grip in Structure, or use the arrows. The cover stays first.
+- **Reorder elements:** drag rows within a page in Structure, or drag the element on the canvas.
+- **Add elements:** tap or drag from the Add tab.
+- **Hide and show:** the eye icon on elements, the page Visibility group, and the Edit event modal in Build.
+- **Device:** the Desktop and Mobile toggle changes the canvas width.
+- **History:** undo and redo use Puck's history.
+- **Saving:** autosaved in the browser; a refresh keeps your edits.
 
-## Limits and next steps
+## Limits and known gaps
 
-Not built yet:
-
-- Build mode (Wedding details, Events and Guests & memories forms) and the template picker step
-- Publish, custom domain, collaborators and the "Ask Noor" assistant: buttons only
-- Real photos: built-in art is SVG, uploads are not compressed and may exceed browser storage
-- Real RSVP collection and guest data
-- The map is a drawn placeholder, not a live map
+- **No backend.** Everything is in localStorage. Publish, custom domain, collaborators and the "Ask" box are not built. There is no real RSVP or guest storage, and "Manage guests" shows a placeholder message.
+- **Templates and themes are code**, not stored data. They can't be added or shared without changing `src/data.ts`. Template thumbnails are small drawn SVGs, and the map is a drawn placeholder.
+- **Nav links are fixed.** The site header links list the six suggested events and don't follow pages you add, rename or hide.
+- **Photo is a page setting**, not a separate element on the canvas.
+- **Tone overwrites** hand-edited welcome text on event pages.
+- **Classic editor** (`/classic`) keeps its own saved data (`wb-poc-v4`) and is not synced with Puck.
+- **AI editing** (a prompt that proposes validated changes, with an offline keyword fallback) is written but turned off in the UI. The route needs `ANTHROPIC_API_KEY` to use Claude.
+- **Puck CSS is matched by partial class names** to restyle its header, so a Puck upgrade may need those rules checked.
+- **Not tried in a browser by the author:** most Puck screens and the Build flow on Puck data were checked only by type-check and page-load tests. Walk through them and report anything that doesn't update.
 
 Possible next steps:
 
-- [ ] Build mode forms that fill the cover and events
-- [ ] Per-element styling (size, colour, alignment)
-- [ ] Free positioning of elements within a section
-- [ ] A fourth and fifth theme as data-only additions
+- [ ] Store templates as data (JSON or database records), with a list the editor loads
+- [ ] Nav links that follow the pages
+- [ ] Backend storage for sites, guests and RSVPs, and a real Publish
+- [ ] Remove the classic editor once Puck covers everything
+- [ ] Turn the AI editing back on in the UI
 - [ ] Export the site as static HTML
-- [ ] Backend storage for sites and RSVPs

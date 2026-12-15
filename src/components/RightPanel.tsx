@@ -4,8 +4,7 @@ import type { Theme, Tone } from '../types'
 import { elLabel } from '../types'
 import type { Align, Background, BgMode, El, ElAlign, ElBg, ElSpacing, ElWidth, HeadingSize, Invite, Layout, Section, Spacing } from '../types'
 import type { Api } from '../App'
-import { PhotoArt } from './PhotoArt'
-import { TemplateThumb } from './TemplateParts'
+import { SettingsPanel } from './SettingsParts'
 
 function Group({ title, children, open = true }: { title: string; children: React.ReactNode; open?: boolean }) {
   const [o, setO] = useState(open)
@@ -156,7 +155,18 @@ function ElementPanel({ s, el, api }: { s: Section; el: El; api: Api }) {
 }
 
 export function RightPanel({ s, api, elId, settings, onBrowse }: { s: Section; api: Api; elId: string | null; settings?: boolean; onBrowse: () => void }) {
-  if (settings) return <SettingsPanel api={api} onBrowse={onBrowse} />
+  if (settings)
+    return (
+      <SettingsPanel
+        template={api.templateId()}
+        tone={api.tone()}
+        initialTheme={null}
+        rows={api.events().filter((e) => e.visible).map((e) => ({ id: e.id, name: e.name, themeId: e.themeId }))}
+        onBrowse={onBrowse}
+        onTone={api.setTone}
+        onThemeAll={api.applyThemeAll}
+      />
+    )
   const el = elId ? s.els.find((e) => e.id === elId) : undefined
   if (el) return <ElementPanel s={s} el={el} api={api} />
   return <PagePanel s={s} api={api} />
@@ -283,43 +293,6 @@ function PagePanel({ s, api }: { s: Section; api: Api }) {
   )
 }
 
-function SettingsPanel({ api, onBrowse }: { api: Api; onBrowse: () => void }) {
-  const [all, setAll] = useState(false)
-  const current = themeOf(api.templateId())
-  const tone = api.tone()
-  return (
-    <aside className="right">
-      <div className="scroll ws">
-        <p className="caps2">Website settings</p>
-        <h3 className="ws-title">Your whole website</h3>
-        <p className="ws-sub">Changes here apply to every page</p>
-
-        <p className="ws-label">Template</p>
-        <div className="ws-tpl">
-          <div className="ws-thumb"><TemplateThumb id={current.id} /></div>
-          <div>
-            <b>{current.name}</b>
-            <small>{current.category}</small>
-          </div>
-        </div>
-        <button className="ws-btn" onClick={onBrowse}>Browse templates</button>
-
-        <p className="ws-label">Function themes</p>
-        <button className="ws-btn" onClick={() => setAll(true)}>Use one theme for all events</button>
-
-        <p className="ws-label">Invitation tone</p>
-        <div className="ws-tone">
-          {(Object.keys(TONE_LABEL) as Tone[]).map((t) => (
-            <button key={t} className={tone === t ? 'on' : ''} onClick={() => api.setTone(t)}>{TONE_LABEL[t]}</button>
-          ))}
-        </div>
-        <p className="ws-note">Rewrites the welcome on every page in this voice.</p>
-      </div>
-      {all && <ThemeAllModal api={api} onClose={() => setAll(false)} />}
-    </aside>
-  )
-}
-
 export function ThemeSample({ t, big }: { t: Theme; big?: boolean }) {
   return (
     <div className={`theme-sample ${big ? 'big' : ''}`} style={t.vars as React.CSSProperties}>
@@ -327,45 +300,6 @@ export function ThemeSample({ t, big }: { t: Theme; big?: boolean }) {
       <div className="ts-title">Dinner, toasts, dancing</div>
       {big && <p className="ts-body">Dinner and dancing to follow on the terrace. Black tie.</p>}
       <span className="ts-btn">RSVP</span>
-    </div>
-  )
-}
-
-function ThemeAllModal({ api, onClose }: { api: Api; onClose: () => void }) {
-  const [id, setId] = useState(FUNCTION_THEMES[0].id)
-  const t = themeOf(id)
-  const evs = api.events().filter((e) => e.visible)
-  return (
-    <div className="modal-back" onClick={onClose}>
-      <div className="modal small" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-body">
-          <p className="caps">One theme for all events</p>
-          <h2 className="modal-h">Use {t.name} for every event?</h2>
-          <p className="note">All {evs.length} function pages will use this theme’s colours, type and décor. You can still change any single event afterwards.</p>
-          <div className="theme-card box">
-            <div className="pv-thumb" style={t.vars as React.CSSProperties}><PhotoArt src={t.photo ?? 'arch'} /></div>
-            <div>
-              <b>{t.name}</b>
-              <small>{t.blurb}</small>
-              <div className="dots">{t.swatch.slice(0, 3).map((c) => <i key={c} style={{ background: c }} />)}</div>
-            </div>
-          </div>
-          <p className="label">Theme to use everywhere</p>
-          <select className="select" value={id} onChange={(e) => setId(e.target.value)}>
-            {FUNCTION_THEMES.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-          </select>
-          <p className="label">What changes</p>
-          <div className="chg">
-            {evs.map((e) => (
-              <div key={e.id}><span>{e.name}</span><em>{e.themeId === id ? `Already ${t.name}` : `${api.themeName(e.themeId)} → ${t.name}`}</em></div>
-            ))}
-          </div>
-        </div>
-        <div className="modal-foot">
-          <button className="btn" onClick={onClose}>Cancel</button>
-          <button className="btn light" onClick={() => { api.applyThemeAll(id); onClose() }}>Apply to all {evs.length} events</button>
-        </div>
-      </div>
     </div>
   )
 }
