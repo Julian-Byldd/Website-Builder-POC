@@ -1,0 +1,116 @@
+export type ElType =
+  | 'heading' | 'welcome' | 'details' | 'photo' | 'countdown' | 'rsvp'
+  | 'garland' | 'monogram' | 'map' | 'dresscode' | 'text' | 'sketch'
+export type Layout = 'right' | 'left' | 'top' | 'behind' | 'text'
+export type Align = 'left' | 'center'
+export type Spacing = 'compact' | 'comfortable' | 'airy'
+export type Background = 'theme' | 'pattern' | 'plain' | 'accent'
+export type HeadingSize = 's' | 'm' | 'l'
+
+export type ElAlign = 'left' | 'center' | 'right'
+export type ElWidth = 'full' | 'wide' | 'half'
+export type ElSpacing = 'none' | 'compact' | 'comfortable' | 'airy'
+export type ElBg = 'none' | 'soft' | 'accent' | 'colour'
+export type BgMode = 'theme' | 'colour' | 'image'
+export type Invite = 'everyone' | 'family' | 'friends' | 'party'
+
+export interface El {
+  // per-element style (undefined = inherit from the section)
+  align?: ElAlign
+  width?: ElWidth
+  spacing?: ElSpacing
+  bg?: ElBg
+  bgColour?: string
+  id: string // unique per instance (core elements use their type as id)
+  type: ElType
+  visible: boolean
+  variant?: string // sketch / garland style, countdown style
+  text?: string // free text element
+}
+
+export interface Section {
+  id: string
+  kind: 'home' | 'event'
+  name: string // label in the structure list / menu
+  themeId: string
+  visible: boolean
+  inMenu: boolean
+  layout: Layout
+  align: Align
+  spacing: Spacing
+  bg: Background // style of the theme background (when bgMode = theme)
+  bgMode: BgMode
+  bgColour: string
+  bgImage: string
+  invite: Invite
+  dateEnd: string // cover only: overrides the derived end date
+  headingSize: HeadingSize
+  els: El[]
+  eyebrow: string
+  title: string
+  welcome: string
+  date: string // ISO yyyy-mm-dd (events only)
+  time: string
+  venue: string
+  dress: string
+  photo: string // built-in art id or data URL
+}
+
+export interface Theme {
+  id: string
+  name: string
+  blurb: string
+  category: string
+  vars: Record<string, string>
+  swatch: string[]
+  photo?: string
+}
+
+export type Group = 'family' | 'friends' | 'party'
+export interface Household {
+  id: string
+  name: string
+  size: number
+  group: Group
+  events: string[] // ids of events this household is invited to
+}
+
+export interface AppState {
+  mode: 'build' | 'customise'
+  step: 1 | 2 | 3 | 4
+  slug: string // website link: <slug>.indianweddings.com
+  guests: Household[]
+  memories: string[] // photo data URLs shown in the memories gallery
+  photos: string[] // uploaded photo library (data URLs)
+  sections: Section[]
+  selectedId: string
+  templateId?: string // site-wide template in use
+  elSelected: string | null // El.id
+  tone?: Tone
+  device: 'desktop' | 'mobile'
+}
+
+export const EL_LABEL: Record<ElType, string> = {
+  heading: 'Heading',
+  welcome: 'Welcome text',
+  details: 'Event details',
+  photo: 'Photo',
+  countdown: 'Countdown',
+  rsvp: 'RSVP button',
+  garland: 'Garland',
+  monogram: 'Monogram',
+  map: 'Map',
+  dresscode: 'Dress code',
+  text: 'Text',
+  sketch: 'Sketch',
+}
+
+export const VARIANT_LABEL: Record<string, string> = {
+  papel: 'Papel picado', marigold: 'Marigold', cactus: 'Cactus', paisley: 'Paisley',
+  moon: 'Moon', mandap: 'Mandap', chandelier: 'Chandelier',
+}
+
+export const elLabel = (e: El) =>
+  e.type === 'sketch' ? 'Sketch' : e.type === 'garland' ? (e.variant === 'papel' ? 'Papel picado' : 'Marigold garland') : e.type === 'countdown' && e.variant === 'days' ? 'Countdown' : EL_LABEL[e.type]
+
+export type Tone = 'warm' | 'playful' | 'classic'
