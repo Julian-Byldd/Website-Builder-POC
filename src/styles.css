@@ -826,3 +826,10 @@ html:has(.preview-page .tpl-render.mobile) { scroll-snap-type: y mandatory; }
 .tpl-render.mobile .sec .stats { gap: 18px; margin: 12px 0; }
 .tpl-render.mobile .sec .el { margin-bottom: 12px; }
 .tpl-render.mobile .sec-text p.eyebrow { font: 500 11px Inter; margin: 0 0 8px; }
+
+/* /preview: the page background, its pattern and its dividers run the full width of the screen, and an item set to "Full width" spans the whole screen too (the content column itself stays 860px wide, scaled) */
+.preview-page .tpl-render:not(.mobile) .sec { overflow: visible; }
+.preview-page .tpl-render:not(.mobile) .sec::before { content: ''; position: absolute; top: 0; bottom: 0; left: -100vmax; right: -100vmax; background: inherit; z-index: -1; pointer-events: none; }
+.preview-page .tpl-render:not(.mobile) .sec::after { left: -100vmax !important; right: -100vmax !important; }
+.preview-page .tpl-render:not(.mobile) .el.is-free[data-fullw='yes'] { left: calc(50% - 50vw / var(--z, 1)) !important; width: calc(100vw / var(--z, 1)) !important; max-width: none; }
+.preview-page .tpl-render:not(.mobile) .el.is-free[data-fullw='yes'] .garland, .preview-page .tpl-render:not(.mobile) .el.is-free[data-fullw='yes'] .map-art { width: 100%; }

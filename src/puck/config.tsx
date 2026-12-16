@@ -480,7 +480,7 @@ function El({ p, type, secAlign, children }: { p: any; type: string; secAlign?: 
   // The animation runs on an inner wrapper so it never fights with the element's own position and rotation.
   const inner = `el-in ${anim ? `anim anim-${anim} ${seen ? 'in' : ''}` : ''}`
   const body = (
-    <div ref={ref} className={cls} data-eid={p.id} data-group={p.group || undefined} data-align={align} style={st} {...(free && editing ? { onPointerDown: stopAll, onMouseDown: stopAll, onClick: stopAll } : {})}>
+    <div ref={ref} className={cls} data-eid={p.id} data-fullw={free && (p.x ?? 0) <= 0.5 && (p.fw ?? 0) >= 99.5 ? 'yes' : undefined} data-group={p.group || undefined} data-align={align} style={st} {...(free && editing ? { onPointerDown: stopAll, onMouseDown: stopAll, onClick: stopAll } : {})}>
       {off && <span className="off-badge">Hidden</span>}
       <div key={`${anim}-${p.animDelay}`} className={inner} style={anim && p.animDelay ? { animationDelay: `${p.animDelay}s` } : undefined}>{children}</div>
       {editing && node && p.id && <FreeControls p={p} target={node} />}
