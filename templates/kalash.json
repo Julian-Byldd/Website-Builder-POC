@@ -1,0 +1,67 @@
+{
+  "order": 7,
+  "id": "kalash",
+  "name": "Kalash",
+  "blurb": "Round photos, double-line frames and zigzag borders in deep maroon and gold. Formal and ceremonial.",
+  "category": "Royal & traditional",
+  "swatch": [
+    "#4a0f1c",
+    "#e0b45a",
+    "#fbeed3",
+    "#6d1a2c"
+  ],
+  "vars": {
+    "--bg": "#4a0f1c",
+    "--bg2": "#3a0b16",
+    "--ink": "#fbeed3",
+    "--muted": "#d8b9a6",
+    "--accent": "#e0b45a",
+    "--accent-ink": "#4a0f1c",
+    "--line": "rgba(224,180,90,.6)",
+    "--serif": "'Cormorant Garamond', Georgia, serif"
+  },
+  "style": {
+    "photoShape": "circle",
+    "frame": "double",
+    "divider": "zigzag",
+    "button": "square",
+    "title": "uppercase",
+    "pattern": "none"
+  },
+  "preset": {
+    "home": {
+      "layout": "text",
+      "align": "center",
+      "spacing": "airy",
+      "headingSize": "l"
+    },
+    "event": {
+      "layouts": [
+        "top",
+        "left"
+      ],
+      "align": "center",
+      "spacing": "comfortable",
+      "headingSize": "m",
+      "bg": "theme"
+    }
+  },
+  "art": {
+    "background": {
+      "image": "mandala",
+      "opacity": 0.12
+    },
+    "decor": [
+      {
+        "kind": "sketch",
+        "variant": "paisley",
+        "position": "top-right"
+      },
+      {
+        "kind": "sketch",
+        "variant": "paisley",
+        "position": "bottom-left"
+      }
+    ]
+  }
+}

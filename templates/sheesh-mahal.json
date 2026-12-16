@@ -1,0 +1,41 @@
+{
+  "order": 2,
+  "id": "sheesh-mahal",
+  "name": "Sheesh Mahal",
+  "blurb": "Champagne gold and ornamental borders, like a foil-pressed card.",
+  "category": "Royal & traditional",
+  "swatch": [
+    "#fbf4e4",
+    "#c9a24e",
+    "#9a7430",
+    "#3a2a12"
+  ],
+  "vars": {
+    "--bg": "#fbf4e4",
+    "--bg2": "#f1e6c9",
+    "--ink": "#3a2a12",
+    "--muted": "#7a6847",
+    "--accent": "#a8803a",
+    "--accent-ink": "#fbf4e4",
+    "--line": "rgba(168,128,58,.6)",
+    "--serif": "'Playfair Display', Georgia, serif"
+  },
+  "preset": {
+    "home": {
+      "layout": "right",
+      "align": "left",
+      "spacing": "comfortable",
+      "headingSize": "l"
+    },
+    "event": {
+      "layouts": [
+        "left",
+        "right"
+      ],
+      "align": "center",
+      "spacing": "airy",
+      "headingSize": "m",
+      "bg": "theme"
+    }
+  }
+}

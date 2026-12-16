@@ -15,14 +15,15 @@ const mapChildren = (it: any, fn: (c: any) => any) => ({ ...it, props: { ...it.p
 export function applyTemplate(d: Data, id: string): Data {
   const preset = THEMES.find((t) => t.id === id)?.preset
   const out = mapPages(d, (it, i) => {
-    if (!preset) return { ...it, props: { ...it.props, themeId: id } }
+    // Switching template also drops any custom page colour or image, so the new template's colours show everywhere.
+    if (!preset) return { ...it, props: { ...it.props, themeId: id, bgMode: 'theme' } }
     if (it.type === 'Cover') {
       const { layout, align, spacing, headingSize } = preset.home
-      return mapChildren({ ...it, props: { ...it.props, themeId: id, layout, align, spacing } }, (c) => (c.type === 'Heading' ? { ...c, props: { ...c.props, size: headingSize } } : c))
+      return mapChildren({ ...it, props: { ...it.props, themeId: id, bgMode: 'theme', layout, align, spacing } }, (c) => (c.type === 'Heading' ? { ...c, props: { ...c.props, size: headingSize } } : c))
     }
     const { layouts, align, spacing, headingSize, bg } = preset.event
     return mapChildren(
-      { ...it, props: { ...it.props, themeId: id, layout: layouts[i % layouts.length], align, spacing, bg } },
+      { ...it, props: { ...it.props, themeId: id, bgMode: 'theme', layout: layouts[i % layouts.length], align, spacing, bg } },
       (c) => (c.type === 'Heading' ? { ...c, props: { ...c.props, size: headingSize } } : c),
     )
   })
@@ -30,7 +31,7 @@ export function applyTemplate(d: Data, id: string): Data {
 }
 
 export function applyThemeAll(d: Data, themeId: string): Data {
-  return mapPages(d, (it) => (it.type === 'Event' ? { ...it, props: { ...it.props, themeId } } : it))
+  return mapPages(d, (it) => (it.type === 'Event' ? { ...it, props: { ...it.props, themeId, bgMode: 'theme' } } : it))
 }
 
 export function applyTone(d: Data, tone: Tone): Data {

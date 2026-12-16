@@ -1,3 +1,6 @@
+import type { CSSProperties, ReactNode } from 'react'
+import { themeOf } from '../data'
+import { PhotoArt } from './PhotoArt'
 /** Line-art / decorative elements. All colours come from the page theme (currentColor / CSS vars). */
 
 export function Sketch({ variant }: { variant: string }) {
@@ -92,22 +95,73 @@ export function MapArt({ label }: { label: string }) {
   )
 }
 
-/** Background décor that belongs to a function theme (moon + stars, garland, spiral, cactus). */
-export function ThemeDeco({ themeId }: { themeId: string }) {
+/** A piece of page decoration the editor can select and move: its id, its default CSS class (default spot) and its drawing. */
+export interface DecoItem { id: string; cls: string; node: ReactNode }
+/** Per-page overrides, saved on the page: x/w in % of the page width, y/h in px, rotation in degrees, layer, opacity %, hide. */
+export interface DecoOverride { group?: string; x?: number; y?: number; w?: number; h?: number; rot?: number; z?: number; opacity?: number; hide?: boolean }
+export type DecoMap = Record<string, DecoOverride>
+
+export function decoItems(themeId: string): DecoItem[] {
+  const art = themeOf(themeId).art
+  const list: DecoItem[] = (art?.decor ?? []).map((x, i) => ({
+    id: `art-${i}`,
+    cls: `t-art t-art-${x.position}`,
+    node: x.kind === 'garland' ? <Garland variant={x.variant} /> : <Sketch variant={x.variant} />,
+  }))
+  const f = functionDeco(themeId)
+  if (f) list.push({ id: 'fn', cls: f.cls, node: f.node })
+  return list
+}
+
+export function decoStyle(o?: DecoOverride): CSSProperties | undefined {
+  if (!o) return undefined
+  const st: CSSProperties = {}
+  if (o.x !== undefined && o.y !== undefined) Object.assign(st, { left: `${o.x}%`, top: `${o.y}px`, right: 'auto', bottom: 'auto' })
+  if (o.w) st.width = `${o.w}%`
+  if (o.h) st.height = `${o.h}px`
+  if (o.rot) st.transform = `rotate(${o.rot}deg)`
+  if (o.z !== undefined) st.zIndex = o.z
+  if (o.opacity !== undefined) st.opacity = o.opacity / 100
+  return st
+}
+
+/** Artwork owned by the template: a faint background picture (only while the page background is "Theme") and decorations. `deco` holds this page's edits; `editing` makes each decoration selectable. */
+export function ThemeDeco({ themeId, bgMode, deco, editing }: { themeId: string; bgMode?: string; deco?: DecoMap; editing?: boolean }) {
+  const art = themeOf(themeId).art
+  return (
+    <>
+      {art?.background && (!bgMode || bgMode === 'theme') && (
+        <div className="t-art-bg" style={{ opacity: art.background.opacity ?? 0.14 }} aria-hidden><PhotoArt src={art.background.image} /></div>
+      )}
+      {decoItems(themeId).map((d) => {
+        const o = deco?.[d.id]
+        if (o?.hide) return null
+        const moved = !!o && (o.w || o.h || (o.x !== undefined && o.y !== undefined))
+        return (
+          <div key={d.id} className={`deco-item ${d.cls} ${moved ? 'is-moved' : ''} ${editing ? 'is-editable' : ''}`} data-deco={d.id} style={decoStyle(o)} aria-hidden>
+            {d.node}
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
+function functionDeco(themeId: string): { cls: string; node: ReactNode } | null {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
   if (themeId === 'starlit-dance-floor')
-    return (
-      <div className="theme-deco td-starlit" aria-hidden>
+    return { cls: "theme-deco td-starlit", node: (
+        <>
         <svg viewBox="0 0 200 160" {...p}>
           <path d="M120 14a56 56 0 1 0 50 84A48 48 0 0 1 120 14z" />
           <path d="M150 20l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM182 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM96 110l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" />
           <circle cx="40" cy="30" r="1.8" /><circle cx="70" cy="70" r="1.4" /><circle cx="26" cy="110" r="1.8" /><circle cx="190" cy="130" r="1.6" />
         </svg>
-      </div>
-    )
+        </>
+      ) }
   if (themeId === 'marigold-morning')
-    return (
-      <div className="theme-deco td-marigold" aria-hidden>
+    return { cls: "theme-deco td-marigold", node: (
+        <>
         <svg viewBox="0 0 200 120" {...p}>
           <path d="M0 6C50 40 150 40 200 6" />
           {[20, 52, 90, 128, 164].map((x, i) => {
@@ -120,25 +174,25 @@ export function ThemeDeco({ themeId }: { themeId: string }) {
             )
           })}
         </svg>
-      </div>
-    )
+        </>
+      ) }
   if (themeId === 'henna-garden')
-    return (
-      <div className="theme-deco td-henna" aria-hidden>
+    return { cls: "theme-deco td-henna", node: (
+        <>
         <svg viewBox="0 0 120 120" {...p}>
           <path d="M100 20c-30-14-70 4-70 44 0 30 24 46 46 40 20-6 24-30 8-40-14-8-30 0-28 14" />
           <path d="M94 36c-18-6-40 4-40 26 0 14 12 22 24 18" opacity=".7" />
           <circle cx="76" cy="64" r="4" />
         </svg>
-      </div>
-    )
+        </>
+      ) }
   if (themeId === 'fiesta-mexicana')
-    return (
-      <div className="theme-deco td-fiesta" aria-hidden>
+    return { cls: "theme-deco td-fiesta", node: (
+        <>
         <svg viewBox="0 0 120 140" {...p}>
           <path d="M60 130V40a10 10 0 0 1 20 0v0M60 74H42a10 10 0 0 1-10-10V48M60 98h18a10 10 0 0 0 10-10V70M20 130h80" />
         </svg>
-      </div>
-    )
+        </>
+      ) }
   return null
 }

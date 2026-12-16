@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { THEMES } from '../../data'
+import { useTemplates } from '../../useTemplates'
 import type { AppState } from '../../types'
 import type { Api } from '../../App'
 import { TemplateCard, TemplatePreview } from '../TemplateParts'
@@ -11,7 +11,8 @@ export function TemplateStep({ state, api }: { state: AppState; api: Api }) {
   const [filter, setFilter] = useState(FILTERS[0])
   const [view, setView] = useState<string | null>(null)
   const current = api.templateId()
-  const list = THEMES.filter((t) => filter === FILTERS[0] || t.category === filter)
+  const all = useTemplates()
+  const list = all.filter((t) => filter === FILTERS[0] || t.category === filter)
 
   return (
     <div className="bstep">

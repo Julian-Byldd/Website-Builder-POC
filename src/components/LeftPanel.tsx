@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ADD_MIME, LIBRARY, PHOTO_ART, SKETCHES, THEMES } from '../data'
+import { ADD_MIME, LIBRARY, PHOTO_ART, SKETCHES } from '../data'
+import { useTemplates } from '../useTemplates'
 import type { LibItem } from '../data'
 import { useReorder } from '../hooks'
 import { elLabel } from '../types'
@@ -244,11 +245,12 @@ function Photos({ state, api }: { state: AppState; api: Api }) {
 
 function Templates({ state, api }: { state: AppState; api: Api }) {
   const [view, setView] = useState<string | null>(null)
+  const all = useTemplates()
   const current = api.templateId()
   return (
     <div className="scroll">
       <p className="hint">Your details stay when you switch.</p>
-      {THEMES.map((t) => (
+      {all.map((t) => (
         <TemplateCard key={t.id} t={t} on={t.id === current} useLabel="Use this template" onLabel="In use" disableOn
           onUse={() => api.applyTemplate(t.id)} onView={() => setView(t.id)} />
       ))}

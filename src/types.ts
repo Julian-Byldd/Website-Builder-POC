@@ -66,6 +66,9 @@ export interface Theme {
   vars: Record<string, string>
   swatch: string[]
   photo?: string
+  order?: number
+  style?: TemplateStyle
+  art?: TemplateArt
   preset?: Preset
 }
 
@@ -123,3 +126,19 @@ export const elLabel = (e: El) =>
   e.type === 'sketch' ? 'Sketch' : e.type === 'garland' ? (e.variant === 'papel' ? 'Papel picado' : 'Marigold garland') : e.type === 'countdown' && e.variant === 'days' ? 'Countdown' : EL_LABEL[e.type]
 
 export type Tone = 'warm' | 'playful' | 'classic'
+
+/** Shape and ornament options a template can set, beyond colours and layout. */
+export interface TemplateStyle {
+  photoShape?: 'rect' | 'rounded' | 'arch' | 'circle' | 'oval' | 'hex'
+  frame?: 'none' | 'line' | 'double' | 'arch'
+  divider?: 'none' | 'scallop' | 'zigzag' | 'line'
+  button?: 'pill' | 'rounded' | 'square'
+  title?: 'normal' | 'uppercase' | 'italic'
+  pattern?: 'none' | 'dots' | 'diamonds' | 'lines'
+}
+
+/** Artwork that belongs to a template: a faint background picture and a few decorations. */
+export interface TemplateArt {
+  background?: { image: string; opacity?: number }
+  decor?: { kind: 'garland' | 'sketch'; variant: string; position: 'top' | 'bottom' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' }[]
+}

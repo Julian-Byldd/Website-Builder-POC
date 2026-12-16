@@ -1,0 +1,42 @@
+{
+  "order": 1,
+  "id": "rajwada",
+  "name": "Rajwada",
+  "blurb": "Carved arches, jade and rose. For palace and haveli weddings.",
+  "category": "Royal & traditional",
+  "swatch": [
+    "#123a33",
+    "#e8a5a5",
+    "#f3e9d2",
+    "#d9c27a"
+  ],
+  "vars": {
+    "--bg": "#143c35",
+    "--bg2": "#0f2f2a",
+    "--ink": "#f3e9d2",
+    "--muted": "#b9c7b8",
+    "--accent": "#d9c27a",
+    "--accent-ink": "#143c35",
+    "--line": "rgba(217,194,122,.55)",
+    "--serif": "'Cormorant Garamond', Georgia, serif"
+  },
+  "preset": {
+    "home": {
+      "layout": "text",
+      "align": "center",
+      "spacing": "comfortable",
+      "headingSize": "l"
+    },
+    "event": {
+      "layouts": [
+        "right",
+        "left",
+        "top"
+      ],
+      "align": "left",
+      "spacing": "comfortable",
+      "headingSize": "m",
+      "bg": "pattern"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "order": 6,
+  "id": "mandap",
+  "name": "Mandap",
+  "blurb": "Arched photos and a scalloped edge, in warm saffron and cream. Soft, temple-like shapes.",
+  "category": "Floral & romantic",
+  "swatch": [
+    "#fff3e0",
+    "#c2410c",
+    "#5a1e0f",
+    "#f6d9b0"
+  ],
+  "vars": {
+    "--bg": "#fff3e0",
+    "--bg2": "#f6d9b0",
+    "--ink": "#5a1e0f",
+    "--muted": "#8a5a45",
+    "--accent": "#c2410c",
+    "--accent-ink": "#fff3e0",
+    "--line": "rgba(194,65,12,.45)",
+    "--serif": "'Playfair Display', Georgia, serif"
+  },
+  "style": {
+    "photoShape": "arch",
+    "frame": "arch",
+    "divider": "scallop",
+    "button": "pill",
+    "title": "italic",
+    "pattern": "none"
+  },
+  "preset": {
+    "home": {
+      "layout": "text",
+      "align": "center",
+      "spacing": "comfortable",
+      "headingSize": "l"
+    },
+    "event": {
+      "layouts": [
+        "right",
+        "left"
+      ],
+      "align": "left",
+      "spacing": "comfortable",
+      "headingSize": "m",
+      "bg": "theme"
+    }
+  },
+  "art": {
+    "background": {
+      "image": "mandala",
+      "opacity": 0.1
+    },
+    "decor": [
+      {
+        "kind": "garland",
+        "variant": "marigold",
+        "position": "top"
+      }
+    ]
+  }
+}

@@ -2,11 +2,13 @@
 import { Drawer, Puck, Render, useGetPuck, usePuck } from '@measured/puck'
 import type { Data } from '@measured/puck'
 import '@measured/puck/puck.css'
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { LIB_COMPONENT, config, initialData, newEvent } from './config'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { LIB_COMPONENT, config, initialData, newEvent, placement } from './config'
 import { LIBRARY, SKETCHES } from '../data'
 import { LIB_VARS, Thumb } from '../components/LeftPanel'
 import { PHOTO_ART, THEMES, themeOf } from '../data'
+import { loadTemplates } from '../templates'
+import { useTemplates } from '../useTemplates'
 import { readImage } from '../image'
 import { PhotoArt } from '../components/PhotoArt'
 import { useReorder } from '../hooks'
@@ -45,6 +47,7 @@ function PageSettings({ pageId }: { pageId: string }) {
 function SettingsFields({ children, itemSelector }: { children: React.ReactNode; itemSelector?: unknown }) {
   const { appState, dispatch } = usePuck()
   const [browse, setBrowse] = useState(false)
+  const all = useTemplates()
   const data = appState.data as any
   if (itemSelector) {
     const sel = itemSelector as { index: number; zone?: string }
@@ -90,7 +93,7 @@ function SettingsFields({ children, itemSelector }: { children: React.ReactNode;
             </div>
             <div className="modal-body">
               <div className="tgrid">
-                {THEMES.map((t) => (
+                {all.map((t) => (
                   <TemplateCard key={t.id} t={t} on={t.id === template} useLabel="Use this template" onLabel="In use" disableOn
                     onUse={() => (set(applyTemplate(data, t.id)), setBrowse(false))} />
                 ))}
@@ -148,6 +151,37 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
     return () => window.removeEventListener('resize', f)
   })
   const { appState, dispatch, history } = usePuck()
+  // While an item is being dragged, the page under the pointer is lit up (CSS .puck-dragging), border included, to show it can be dropped there.
+  const dragging = !!(appState.ui as any).isDragging
+  useEffect(() => {
+    const body = (document.querySelector('iframe') as HTMLIFrameElement | null)?.contentDocument?.body
+    body?.classList.toggle('puck-dragging', dragging)
+    // The drop area of a page is only as tall as its elements, so the empty space under the last element was not a drop target and the item landed somewhere else than where it was shown. While dragging, every page's drop area is stretched down to the bottom edge of its page (padding and negative margin cancel out, so nothing moves).
+    const stretched: HTMLElement[] = []
+    if (dragging && body) {
+      body.querySelectorAll<HTMLElement>('.sec [data-puck-dropzone]').forEach((t) => {
+        const inner = t.closest('.sec-inner') as HTMLElement | null
+        if (!inner) return
+        const extra = Math.floor(inner.getBoundingClientRect().bottom - t.getBoundingClientRect().bottom)
+        if (extra > 0) { t.style.paddingBottom = `${extra}px`; t.style.marginBottom = `-${extra}px`; stretched.push(t) }
+      })
+    }
+    return () => { body?.classList.remove('puck-dragging'); stretched.forEach((t) => { t.style.paddingBottom = ''; t.style.marginBottom = '' }) }
+  }, [dragging])
+  // An item dropped in the gap between pages would sit outside any page, with no toolbar. Move it into the page above it (or below, for the first), marked as just added so the prompt asks where it goes.
+  useEffect(() => {
+    const content: any[] = (appState.data as any).content ?? []
+    const bad = content.findIndex((c) => c.type !== 'Cover' && c.type !== 'Event')
+    if (bad < 0) return
+    const pageAt = bad > 0 ? bad - 1 : content.findIndex((c) => c.type === 'Cover' || c.type === 'Event')
+    const page = content[pageAt]
+    if (!page) return
+    const item = { ...content[bad], props: { ...content[bad].props, pending: true } }
+    const next = content.filter((_, i) => i !== bad).map((c) => (c === page ? { ...c, props: { ...c.props, content: [...(c.props.content ?? []), item] } } : c))
+    dispatch({ type: 'setData', data: { ...(appState.data as any), content: next } } as any)
+    const zone = `${page.props.id}:content`
+    setTimeout(() => dispatch({ type: 'setUi', ui: { itemSelector: { index: (page.props.content ?? []).length, zone } } } as any), 80)
+  }, [appState.data, dispatch])
   const width = appState.ui.viewports.current.width
   const mobile = width < 700
   const setDevice = (m: boolean) =>
@@ -185,7 +219,7 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
 
 const ELNAME: Record<string, string> = {
   Heading: 'Names / heading', Welcome: 'Welcome text', Dates: 'Dates & location', Details: 'Event details', Countdown: 'Countdown',
-  Rsvp: 'RSVP button', Text: 'Text', Garland: 'Garland', Sketch: 'Sketch', Map: 'Map',
+  Rsvp: 'RSVP button', Eyebrow: 'Small heading', Title: 'Title', InfoLine: 'Info line', Text: 'Text', Garland: 'Garland', Sketch: 'Sketch', Map: 'Map',
 }
 
 /** Left panel: Website settings, cover and events, same layout as the main editor's Structure tab. */
@@ -282,11 +316,12 @@ function Templates() {
   const current = data.root?.props?.template ?? 'rajwada'
   const [view, setView] = useState<string | null>(null)
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop')
+  const all = useTemplates()
   const use = (id: string) => dispatch({ type: 'setData', data: applyTemplate(data, id) })
   return (
     <div className="scroll">
       <p className="hint">Your details stay when you switch.</p>
-      {THEMES.map((t) => (
+      {all.map((t) => (
         <TemplateCard key={t.id} t={t} on={t.id === current} useLabel="Use this template" onLabel="In use" disableOn onUse={() => use(t.id)} onView={() => setView(t.id)} />
       ))}
       {view && (
@@ -347,24 +382,66 @@ function Photos() {
 }
 
 /** Add tab: library tiles (tap to add, or drag onto a page), then Puck's own page and element blocks. */
+/** While an item is dragged over a page, Puck shows the dragged tile in the page. Tell the page how tall the real item will be (the same kind of item already on the page), so the placeholder takes exactly the room the item will. */
+function measureDrop(name: string) {
+  const doc = (document.querySelector('iframe') as HTMLIFrameElement | null)?.contentDocument
+  if (!doc) return
+  // How each kind of item really sits on a page: its own width (full = the whole row) and height, in px.
+  const kind = (n: string): { type: string; w: number | 'full'; h: number } =>
+    n.startsWith('Sketch') ? { type: 'sketch', w: 64, h: 64 }
+    : n === 'Garland' || n === 'PapelPicado' || n === 'MarigoldGarland' ? { type: 'garland', w: 'full', h: 34 }
+    : n === 'Monogram' ? { type: 'monogram', w: 99, h: 48 }
+    : n === 'DressCode' ? { type: 'dresscode', w: 194, h: 30 }
+    : n === 'Map' ? { type: 'map', w: 420, h: 210 }
+    : n === 'Countdown' ? { type: 'countdown', w: 210, h: 52 }
+    : n === 'Rsvp' ? { type: 'rsvp', w: 200, h: 39 }
+    : { type: n.toLowerCase(), w: 'full', h: { Eyebrow: 14, Title: 50, InfoLine: 22, Heading: 74, Welcome: 92, Dates: 30, Details: 104, Text: 60 }[n] ?? 60 }
+  const k = kind(name)
+  const el = doc.querySelector<HTMLElement>(`.el-${k.type}`)
+  // (Puck's wrapper adds the same gap around the placeholder that the real item gets, so only the item's own size is set here.)
+  const h = el && k.w === 'full' ? el.getBoundingClientRect().height : k.h
+  const root = doc.documentElement.style
+  root.setProperty('--ph-h', `${Math.round(h)}px`)
+  root.setProperty('--ph-w', k.w === 'full' ? '100%' : `${k.w}px`)
+}
+
+/** The page-element blocks (besides the library tiles above): each can be tapped or dragged. */
+const BLOCKS = ['Heading', 'Welcome', 'Dates', 'Details', 'Rsvp', 'Eyebrow', 'Title', 'InfoLine']
+
 function AddTab({ children }: { children: React.ReactNode }) {
   const { appState, dispatch } = usePuck()
+  const getPuck = useGetPuck()
   const data = appState.data as any
   const sel = (appState.ui as any).itemSelector as { index: number; zone?: string } | null
   const pages: any[] = data.content
   const target = (sel && (sel.zone && sel.zone !== 'default-zone' ? pages.find((p) => sel.zone === `${p.props.id}:content`) : pages[sel.index])) || pages.find((p) => p.type === 'Event') || pages[0]
+  // Tapping an item puts it at the end of the page in the layout, so you see the result and the new spacing straight away. A prompt next to it then asks: keep it in the layout, or float it above (hover an answer to preview it).
   const add = (name: string) => {
     const zone = `${target.props.id}:content`
     const index = (target.props.content ?? []).length
-    dispatch({ type: 'insert', componentType: name, destinationIndex: index, destinationZone: zone, id: `${name}-${Date.now().toString(36)}` } as any)
-    dispatch({ type: 'setUi', ui: { itemSelector: { index, zone } } } as any)
+    placement.next = null
+    const id = `${name}-${Date.now().toString(36)}`
+    dispatch({ type: 'insert', componentType: name, destinationIndex: index, destinationZone: zone, id } as any)
+    // Mark it as just added, so the prompt asks where it goes (an insert from a tap does not always go through Puck's own insert hook).
+    setTimeout(() => {
+      const cur: any = getPuck().appState.data
+      const found = cur.content.some((pg: any) => pg.props?.content?.some((c: any) => c.props?.id === id && c.props.pending === undefined))
+      if (found) dispatch({ type: 'setData', data: { ...cur, content: cur.content.map((pg: any) => (pg.props?.content ? { ...pg, props: { ...pg.props, content: pg.props.content.map((c: any) => (c.props?.id === id ? { ...c, props: { ...c.props, pending: true } } : c)) } } : pg)) } } as any)
+      dispatch({ type: 'setUi', ui: { itemSelector: { index, zone } } } as any)
+    }, 120)
+    setTimeout(() => {
+      const doc = (document.querySelector('iframe') as HTMLIFrameElement | null)?.contentDocument
+      doc?.querySelector(`[data-eid^="${name}-"]:last-of-type`)
+      const els = doc?.querySelectorAll(`#pg-${target.props.id} .el[data-eid]`)
+      els?.[els.length - 1]?.scrollIntoView({ block: 'center' })
+    }, 400)
   }
   const tile = (item: (typeof LIBRARY)[number]) => {
     const name = LIB_COMPONENT[item.key]
     return (
       <Drawer.Item key={item.key} name={name}>
         {() => (
-          <div className="tile" onClick={() => add(name)} title={`Add ${item.label} to the selected page`}>
+          <div className="tile" onPointerDown={() => measureDrop(name)} onClick={() => add(name)} title={`Add ${item.label} to the selected page`}>
             <Thumb item={item} />
             <span>{item.label}</span>
           </div>
@@ -383,8 +460,16 @@ function AddTab({ children }: { children: React.ReactNode }) {
       <h3 className="lib-h">Events</h3>
       <button className="btn wide" onClick={() => dispatch({ type: 'setData', data: { ...data, content: [...pages, newEvent(pages.filter((p) => p.type === 'Event').length + 1)] } } as any)}>+ New custom event</button>
       <h3 className="lib-h">Pages &amp; page elements</h3>
-      <p className="hint tight">Drag any block onto a page.</p>
-      <div className="puck-blocks">{children}</div>
+      <p className="hint tight">Tap to add to {tName}, or drag onto a page.</p>
+      <Drawer>
+        <div className="tiles blocks">
+          {BLOCKS.map((name) => (
+            <Drawer.Item key={name} name={name}>
+              {() => <div className="tile text-tile" onPointerDown={() => measureDrop(name)} onClick={() => add(name)} title={`Add ${(config.components as any)[name].label ?? name} to the selected page`}><span>{(config.components as any)[name].label ?? name}</span></div>}
+            </Drawer.Item>
+          ))}
+        </div>
+      </Drawer>
     </div>
   )
 }
@@ -413,9 +498,13 @@ export default function PuckEditor() {
     try { const r = localStorage.getItem(KEY); if (r) return JSON.parse(r) } catch { /* ignore */ }
     return initialData()
   })
+  // templates come from /api/templates; re-mount Puck only if that changed the list (before any edit is made)
+  const [tplCount, setTplCount] = useState(THEMES.length)
+  useEffect(() => { loadTemplates().then(setTplCount) }, [])
   return (
     <div className="puck-skin">
       <Puck
+        key={tplCount}
         config={config}
         data={data}
         onChange={(d) => { try { localStorage.setItem(KEY, JSON.stringify(d)) } catch { /* too large */ } }}

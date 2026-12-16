@@ -1,0 +1,40 @@
+{
+  "order": 3,
+  "id": "linen",
+  "name": "Linen",
+  "blurb": "Airy, quiet and coastal, with lots of white space.",
+  "category": "Modern & minimal",
+  "swatch": [
+    "#ffffff",
+    "#1d3b57",
+    "#2f7ba5",
+    "#e6d3a8"
+  ],
+  "vars": {
+    "--bg": "#f3f8fb",
+    "--bg2": "#e3eef5",
+    "--ink": "#1d3b57",
+    "--muted": "#5d7a92",
+    "--accent": "#2f7ba5",
+    "--accent-ink": "#ffffff",
+    "--line": "rgba(29,59,87,.35)",
+    "--serif": "'DM Sans', system-ui, sans-serif"
+  },
+  "preset": {
+    "home": {
+      "layout": "text",
+      "align": "left",
+      "spacing": "airy",
+      "headingSize": "m"
+    },
+    "event": {
+      "layouts": [
+        "left"
+      ],
+      "align": "left",
+      "spacing": "airy",
+      "headingSize": "s",
+      "bg": "plain"
+    }
+  }
+}

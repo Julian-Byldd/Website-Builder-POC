@@ -1,0 +1,49 @@
+{
+  "order": 4,
+  "id": "mehfil",
+  "name": "Mehfil",
+  "blurb": "Centred, single column and airy. Big headings, photo on top, like an evening recital programme.",
+  "category": "Luxury & editorial",
+  "swatch": [
+    "#2a1226",
+    "#e0a98f",
+    "#f7e9e2",
+    "#5a2a4c"
+  ],
+  "preset": {
+    "home": {
+      "layout": "text",
+      "align": "center",
+      "spacing": "airy",
+      "headingSize": "l"
+    },
+    "event": {
+      "layouts": [
+        "top"
+      ],
+      "align": "center",
+      "spacing": "airy",
+      "headingSize": "l",
+      "bg": "plain"
+    }
+  },
+  "vars": {
+    "--bg": "#2a1226",
+    "--bg2": "#1d0c1a",
+    "--ink": "#f7e9e2",
+    "--muted": "#cdb0b4",
+    "--accent": "#e0a98f",
+    "--accent-ink": "#2a1226",
+    "--line": "rgba(224,169,143,.5)",
+    "--serif": "'Playfair Display', Georgia, serif"
+  },
+  "art": {
+    "decor": [
+      {
+        "kind": "sketch",
+        "variant": "chandelier",
+        "position": "top-right"
+      }
+    ]
+  }
+}

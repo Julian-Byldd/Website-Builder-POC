@@ -38,7 +38,9 @@ Next.js 14 (App Router), React 18, TypeScript, `@measured/puck` 0.20.2, plain CS
 | `src/puck/adapter.ts` | Converts Puck data to the app state the Build steps use, and back |
 | `src/api.ts` | `createApi`: every editing operation (details, events, guests, templates, tone) as functions over the app state |
 | `src/previewContext.tsx` | Lets an editor supply its own site renderer (Puck uses its `Render`) |
-| `src/data.ts` | Templates, function themes, suggested events, element library, tones |
+| `templates/*.json`, `app/api/templates/` | The template files, and the API that serves them |
+| `src/templates.ts` | Template validation, and loading from the API |
+| `src/data.ts` | Function themes, suggested events, element library, tones |
 | `src/types.ts`, `src/details.ts` | Types, and the Build validation rules (names, website link, step status) |
 | `src/components/BuildMode.tsx`, `build/*` | The four Build steps |
 | `src/components/SettingsParts.tsx` | Website settings panel and the "one theme for all events" modal |
@@ -101,7 +103,7 @@ The root of the JSON holds `template` (the template last applied) and `tone`, pl
 
 ## Templates, themes and tone
 
-**Templates** (whole site) are defined in `THEMES` in `src/data.ts`. Each is a set of CSS variables (background, text, accent, font). Applying one copies its theme to every page. Mehfil and Aangan also carry a layout preset, so applying them changes the page structure too.
+**Templates** (whole site) are JSON files in `templates/`, loaded into `THEMES` in `src/data.ts`. Each is a set of CSS variables (background, text, accent, font). Applying one copies its theme to every page. Mehfil and Aangan also carry a layout preset, so applying them changes the page structure too.
 
 | Template | Look | Layout it applies |
 | --- | --- | --- |
@@ -122,7 +124,22 @@ The root of the JSON holds `template` (the template last applied) and `tone`, pl
 
 **Invitation tone** (Warm, Playful, Classic) rewrites the welcome text of every event page. The cover is not changed. Applying a tone replaces any welcome text edited by hand.
 
-Templates are code, not stored data (see Limits).
+### Template shapes
+
+Besides colours and layout, a template can set shapes and ornaments in an optional `style` block: photo shape (rectangle, rounded, arch, circle, oval, hexagon), page frame (line, double, arch), bottom divider (scallop, zigzag, line), RSVP button shape, heading style (uppercase, italic) and a background pattern (dots, diamonds, lines). They are applied as attributes on each page, so they work in Customise, Build previews and `/preview`. Three templates added through the API show this: **Mandap** (arched photos, scalloped edge), **Kalash** (round photos, double frame, zigzag edge) and **Chowk** (hexagon photos, diamond pattern, square buttons). Function themes keep their own decoration and have no `style`.
+
+### Template API
+
+Templates are data, not code. Each one is a JSON file in the `templates/` folder (format and rules in `templates/README.md`).
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /api/templates` | `{ templates, skipped }`: every valid template in order; files that fail validation are listed under `skipped` with the reason |
+| `GET /api/templates/:id` | One template, 404 if missing, 422 if the file is invalid |
+
+How it is used: the five built-in files are also imported at build time, so the editor always has them, even offline. On start the editor calls the API and adds any extra template it finds, so dropping a new JSON file into `templates/` shows it in the Templates tab and the Build template step after a refresh. A template with no hand-drawn thumbnail gets one drawn from its own colours. Validation lives in `src/templates.ts`.
+
+The API is read-only. There is no upload or edit endpoint yet, and templates reach production by deploying the files.
 
 ## The editor (Customise mode)
 
@@ -180,10 +197,49 @@ How it connects: `adapter.ts` presents the Puck pages as the app state the Build
 - **History:** undo and redo use Puck's history.
 - **Saving:** autosaved in the browser; a refresh keeps your edits.
 
+## Free placement and animations (per element)
+
+Every element inside a page can be moved, resized and rotated freely, and can have an entrance animation. The handles come from the **react-moveable** library.
+
+- **Select an element, then drag it.** A box with handles appears around it. Drag inside the box to move it anywhere on the page. An element that was in the normal flow becomes a free element the moment you move it, and keeps its current width.
+- **Nothing else moves.** The first time you select an element on a page, every element on that page is pinned where it currently is (they all become free elements, and the page keeps its current height; you can change it with "Page height when elements are free"). After that, moving, resizing or rotating one element never changes the others, like in a free-form editor such as Wix. Only the element you clicked is selected. If you want an element to stay in the flow, set its Position to "Flow with the page".
+- **Resize.** Drag the left or right handle (or the corner) to change the width. The element's height follows its text.
+- **Rotate.** Drag the round handle above the box.
+- **Snapping.** While you move or resize, the element snaps (within 6 pixels) to the page's edges and centre lines and to the edges and centres of the other elements on the page. Guide lines and distances are shown.
+- **Adding an item.** Every tile in the **Add** tab (library, sketches and the page-element blocks at the bottom) can be tapped or dragged. A tapped item lands at the end of the selected page, in the layout, so you see the result and the new spacing straight away. While you drag an item over a page, a dashed placeholder shows the room it will take (the page grows by the same amount as it will after the drop). A dropped item lands where you drop it. Either way a prompt next to the item asks **In the layout** (keep it, the items around it make room) or **Float above**. Hover **Float above** to mark where it will float (a dashed outline and a faded item; nothing moves until you click). **Delete** removes the item, and it is on the toolbar of every selected item too. Choosing it pins the other items where they then sit, so nothing moves afterwards. On a page whose items are already free-form, a new item first appears in the layout and makes room at once: the items below it move down and the page grows. **In the layout** keeps that. **Float above** gives the room back (the items return and the page shrinks) and puts the item under the lowest one.
+- **Decorations.** The template's own decoration (garlands, sketches, the function theme's corner drawing) can be clicked like any item. Drag it, resize it with the corner/edge handles, rotate it, change its opacity or order, or **Delete** it. The edits are saved on that page (`deco` on the page), so other pages and other templates are untouched. **Reset decorations** in the page settings brings the originals back. Decorations, the photo and free items share one stack per page, so Front / Forward / Backward / Back move any of them past any other (decorations start at the bottom).
+- **Page margins.** In the page settings, **Margin: top / bottom / left and right** and **Space between photo and text** set the page's margins in pixels. Leave one empty to follow the Spacing setting; 0 means no margin. Free items keep their place when the margins change.
+- **Smooth scrolling.** Menu links glide to the page, scrolling is smooth in the editor, and the live preview gently snaps to the top of each page.
+- **The page photo.** Click the photo to select it. Drag it, resize it from any corner or edge, rotate it, change its opacity, or delete it. Its spot is saved on the page like a decoration (Reset decorations restores the layout). The text does not reflow when the photo moves.
+- **Off the page.** Items can be dragged past the edges of the page, as long as a 40px strip stays on the page so you can still grab them. Whatever is outside the page is cropped on the live site.
+- **Dropping on a page border.** While you drag an item, the page under the pointer lights up to its border. An item dropped on the border or in the gap between two pages is moved into the page above it (the first gap, into the first page) and shows the usual In the layout / Float above prompt.
+- **Several items and groups.** Shift-click free items (and decorations) to select more than one. One box with handles then moves or rotates them together. **⧉ Group** ties them together: clicking any member afterwards selects the whole group, and **Ungroup** splits it again. Front/Back and Opacity apply to everything selected. You can also **drag a box on an empty part of the page**: everything the box touches is selected (items still in the page flow are pinned in place first, so nothing shifts). A plain click on empty page still selects the page. Clicking another item clears the selection.
+- **Every Add item is editable.** Sketches, garlands (marigold, papel picado), monogram, dress code, countdown, map, text and the page-element blocks all work the same way: select, drag, resize, rotate, layer, change opacity, **Delete** (the bin button, or the Delete key). Floating sketches, garlands and maps are drawn at the size of their box; the monogram, dress code, RSVP button and countdown scale with the box width. Making an item taller or wider so that it reaches below the page makes the page taller.
+- **Handles.** A selected free item has resize handles on all four sides and corners. The side handles at the top and bottom set a fixed **Free height** (px, 0 = automatic) and the sides set the width. The toolbar follows the visible part of the editor as you scroll, so it never leaves the screen.
+- **Toolbar.** A small toolbar floats just under the selected element (above it when there is no room) and hides while you drag. For a free element it has **⇑ Front**, **↑ Forward**, **↓ Backward** and **⇓ Back** (each press moves the item one place up or down the page's single stack of decorations, photo and free items). Every element, free or not, has an **Opacity** slider (5 to 100%). Opacity is also a number field in the right panel.
+- **Exact values.** Position (Left %, Top px), Free width (%), Rotate (degrees) and Layer are also number fields in the right panel. You can switch an element back with Position: "Flow with the page".
+- **Animation.** None, Fade in, Slide up, Slide in from left or right, Zoom in, Float (loops), Pulse (loops), plus a delay of 0 to 2 seconds. On the live page and in `/preview` it plays when the element scrolls into view. In the editor the element is always visible and the animation replays when you change the setting. Visitors with "reduce motion" turned on see no animation.
+- **Break a block into pieces.** Heading, Event details and Cover dates have a **Break into separate pieces** button. A heading becomes a **Small heading** and a **Title**; event details become one **Info line** each for Date, Time, Venue and Dress code. Each piece is its own element. The three pieces are also in the Add tab's block list.
+
+How it works (`src/puck/config.tsx`):
+
+- The `El` wrapper reads `free`, `x`, `y`, `fw`, `rot`, `z`, `anim` and `animDelay`. A free element is drawn into the page's **free layer** (`<div class="free-layer">`, an absolutely positioned layer covering the page), so its position means the same thing in the editor and on the live page. `x` is a percentage of the page width and `y` is pixels from the top of the page.
+- `FreeControls` renders the Moveable box for the selected element. When you let go it measures where the element ended up and saves `free`, `x`, `y`, `fw` and `rot` into the Puck data.
+- Because the element is drawn outside Puck's own wrappers, pressing on a free element selects it through `FreeControls` instead of Puck's overlay.
+- The animation runs on an inner wrapper so it never fights with the element's position and rotation.
+
+**Phones.** On narrow screens (a page narrower than 640px) free elements stop being absolutely positioned and stack below the page's text, so nothing falls off the screen. There are no separate mobile positions yet. The photo is a page setting, so it can't be moved freely.
+
+### Editor and live preview match
+
+- The editor canvas and `/preview` use the same page width (860px, centred; page backgrounds still run edge to edge in the preview). Positions, sizes and text wrapping are therefore identical. Preview pages are no longer stretched to the screen height, so a page is exactly as tall as in the editor.
+- Dropping an item: the blue placeholder shows where it will land. The whole page down to its bottom edge is a drop area, so dropping in the empty space under the last element puts it at the end of the page, exactly where the placeholder was.
+- **Full width**: select a free item and press **↔ Full width** in its toolbar to stretch it across the whole page (works for every element, including sketches, garlands, countdowns).
+
 ## Limits and known gaps
 
 - **No backend.** Everything is in localStorage. Publish, custom domain, collaborators and the "Ask" box are not built. There is no real RSVP or guest storage, and "Manage guests" shows a placeholder message.
-- **Templates and themes are code**, not stored data. They can't be added or shared without changing `src/data.ts`. Template thumbnails are small drawn SVGs, and the map is a drawn placeholder.
+- **Templates are files, function themes are code.** New templates are added as JSON in `templates/` (read-only API, no upload). The four function themes are still defined in `src/data.ts`. Templates can't yet include starter pages. The five original thumbnails are hand-drawn SVGs, and the map is a drawn placeholder.
 - **Nav links are fixed.** The site header links list the six suggested events and don't follow pages you add, rename or hide.
 - **Photo is a page setting**, not a separate element on the canvas.
 - **Tone overwrites** hand-edited welcome text on event pages.
@@ -194,7 +250,7 @@ How it connects: `adapter.ts` presents the Puck pages as the app state the Build
 
 Possible next steps:
 
-- [ ] Store templates as data (JSON or database records), with a list the editor loads
+- [ ] Store templates in a database or CMS, with upload and edit endpoints and starter pages
 - [ ] Nav links that follow the pages
 - [ ] Backend storage for sites, guests and RSVPs, and a real Publish
 - [ ] Remove the classic editor once Puck covers everything

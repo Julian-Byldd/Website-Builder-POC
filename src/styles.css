@@ -132,11 +132,10 @@ button.row:hover { background: #1b1b19; }
 .tb-btn:hover:not(:disabled) { background: #2a2a27; }
 .tb-btn.grab { cursor: grab; }
 
-.sec { background: var(--bg); color: var(--ink); font-family: var(--serif); position: relative; overflow: hidden; }
+.sec { scroll-margin-top: 64px; background: var(--bg); color: var(--ink); font-family: var(--serif); position: relative; overflow: hidden; }
 .sec[data-bg='plain'] { background: var(--bg2); }
 .sec[data-bg='accent'] { background: var(--accent); color: var(--accent-ink); --muted: var(--accent-ink); --line: var(--accent-ink); --accent: var(--accent-ink); --accent-ink: var(--bg); }
-.sec[data-bg='pattern'] { background-image: repeating-linear-gradient(60deg, transparent 0 22px, var(--line) 22px 23px), repeating-linear-gradient(-60deg, transparent 0 22px, var(--line) 22px 23px); background-color: var(--bg); background-blend-mode: soft-light; }
-.sec[data-bg='pattern']::before { content: ''; position: absolute; inset: 0; background: var(--bg); opacity: .8; }
+.sec[data-bg='pattern'] { background-color: var(--bg); background-image: repeating-linear-gradient(60deg, transparent 0 22px, var(--line) 22px 23px), repeating-linear-gradient(-60deg, transparent 0 22px, var(--line) 22px 23px); }
 .sec-inner { position: relative; display: grid; gap: 32px; padding: 56px 40px; align-items: center; }
 .sec[data-spacing='compact'] .sec-inner { padding: 28px 32px; gap: 20px; }
 .sec[data-spacing='airy'] .sec-inner { padding: 96px 48px; gap: 48px; }
@@ -441,7 +440,7 @@ html { color-scheme: dark; }
 
 .theme-deco { position: absolute; z-index: 0; pointer-events: none; color: var(--accent); opacity: .4; }
 .theme-deco svg { width: 100%; height: auto; display: block; }
-.sec-inner { z-index: 1; }
+.sec-inner { z-index: auto; }
 .td-starlit { top: 14px; right: 20px; width: 260px; opacity: .55; }
 .td-marigold { top: 0; right: 0; width: 330px; color: #c58a12; opacity: .7; }
 .td-henna { top: 16px; right: 28px; width: 170px; opacity: .35; }
@@ -628,3 +627,202 @@ body:has(.puck-skin) { overflow: hidden; }
 .sel-title { padding: 14px 16px 6px; }
 .sel-title h3 { font: 400 26px/1.15 var(--serif); margin: 4px 0 2px; }
 .sel-title .crumb { display: block; }
+
+/* ---------- template style options (photo shape, frame, divider, buttons, titles, pattern) ---------- */
+.sec[data-photo-shape='rounded'] .sec-photo { border-radius: 28px; overflow: hidden; }
+.sec[data-photo-shape='arch'] .sec-photo { border-radius: 999px 999px 10px 10px; overflow: hidden; }
+.sec[data-photo-shape='circle'] .sec-photo { border-radius: 50%; overflow: hidden; aspect-ratio: 1; min-height: 0; max-width: 420px; width: 100%; justify-self: center; }
+.sec[data-photo-shape='oval'] .sec-photo { border-radius: 50%; overflow: hidden; }
+.sec[data-photo-shape='hex'] .sec-photo { overflow: hidden; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
+
+.sec[data-frame] .sec-inner::before { content: ''; position: absolute; inset: 14px; pointer-events: none; z-index: 0; }
+.sec[data-frame='line'] .sec-inner::before { border: 1px solid var(--line); }
+.sec[data-frame='double'] .sec-inner::before { border: 4px double var(--line); }
+.sec[data-frame='arch'] .sec-inner::before { border: 1px solid var(--line); border-radius: 240px 240px 0 0; }
+.sec[data-frame='none'] .sec-inner::before { display: none; }
+
+.sec[data-divider='scallop']::after, .sec[data-divider='zigzag']::after, .sec[data-divider='line']::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; pointer-events: none; z-index: 2; }
+.sec[data-divider='scallop']::after { background: radial-gradient(circle at 12px 0, var(--accent) 7px, transparent 8px) 0 0 / 24px 14px repeat-x; }
+.sec[data-divider='zigzag']::after { background: linear-gradient(135deg, var(--accent) 25%, transparent 25%) -7px 0 / 14px 14px, linear-gradient(225deg, var(--accent) 25%, transparent 25%) -7px 0 / 14px 14px; }
+.sec[data-divider='line']::after { height: 3px; background: var(--accent); opacity: .7; }
+
+.sec[data-button='square'] .btn-rsvp { border-radius: 0; }
+.sec[data-button='rounded'] .btn-rsvp { border-radius: 12px; }
+
+.sec[data-title='uppercase'] .title { text-transform: uppercase; letter-spacing: .05em; }
+.sec[data-title='italic'] .title { font-style: italic; }
+
+.sec[data-pattern='dots'][data-bg='theme'] { background-image: radial-gradient(var(--line) 1.2px, transparent 1.6px); background-size: 24px 24px; }
+.sec[data-pattern='diamonds'][data-bg='theme'] { background-image: linear-gradient(45deg, transparent 46%, var(--line) 47% 53%, transparent 54%), linear-gradient(-45deg, transparent 46%, var(--line) 47% 53%, transparent 54%); background-size: 34px 34px; }
+.sec[data-pattern='lines'][data-bg='theme'] { background-image: repeating-linear-gradient(0deg, transparent 0 17px, var(--line) 17px 18px); }
+
+/* /preview: every page fills exactly one screen (below the sticky site header) and centres its content */
+.preview-page .tpl-render { padding: 0; }
+.preview-page .tpl-render .site-nav { position: sticky; top: 0; }
+/* same design width as the editor canvas, so what you place is what visitors see */
+.preview-page .tpl-render .sec { max-width: 860px; margin-inline: auto; clip-path: inset(0 -100vmax); box-shadow: 0 0 0 100vmax var(--bg); }
+.preview-page .tpl-render .sec[data-bg='plain'] { box-shadow: 0 0 0 100vmax var(--bg2); }
+.preview-page .tpl-render .sec[data-bg='accent'] { box-shadow: 0 0 0 100vmax var(--accent); }
+.preview-page .tpl-render .sec .sec-inner { width: 100%; }
+/* each page fills about one screen, so scrolling goes page by page; flow-only pages centre their content, pages with free items keep it at the top so positions match the editor */
+.preview-page .tpl-render .sec { min-height: calc((100vh - var(--nav, 64px)) / var(--z, 1)); display: flex; flex-direction: column; justify-content: flex-start; }
+.preview-page .tpl-render .sec:has(.el.is-free, .free-layer > *) { justify-content: flex-start; }
+.preview-page .tpl-render .sec:has(.el.is-free, .free-layer > *) .sec-inner { flex: 1; }
+.preview-page .tpl-render .sec[data-layout='behind'] .sec-inner { min-height: 0; }
+.preview-page .tpl-render .puck-site { margin-top: 0; padding-bottom: 0; }
+
+/* template artwork: a faint background picture and a few decorations that belong to the template */
+.t-art-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; color: var(--accent); }
+.t-art-bg svg, .t-art-bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.t-art { position: absolute; z-index: 0; pointer-events: none; color: var(--accent); opacity: .6; }
+.t-art .garland { height: 30px; }
+.t-art .sketch { width: 90px; height: 90px; }
+.t-art-top { top: 0; left: 0; right: 0; }
+.t-art-bottom { bottom: 0; left: 0; right: 0; }
+.t-art-top-left { top: 18px; left: 22px; }
+.t-art-top-right { top: 18px; right: 22px; }
+.t-art-bottom-left { bottom: 18px; left: 22px; }
+.t-art-bottom-right { bottom: 18px; right: 22px; }
+
+/* free-placed elements and entrance animations */
+.el.is-free { position: absolute; z-index: 2; margin: 0; }
+/* Puck turns pointer events off for everything inside a component, so the controls switch them back on */
+.el.is-free:hover { outline-color: var(--accent); }
+/* a page with free elements keeps a real height, so there is room to place them even when nothing else is on it */
+.sec:has(.el.is-free, .el.is-lifting) .sec-inner { min-height: 560px; }
+.anim:not(.in) { opacity: 0; }
+.anim-fade.in { animation: a-fade .9s ease both; }
+.anim-slide-up.in { animation: a-up .8s cubic-bezier(.2,.7,.2,1) both; }
+.anim-slide-left.in { animation: a-left .8s cubic-bezier(.2,.7,.2,1) both; }
+.anim-slide-right.in { animation: a-right .8s cubic-bezier(.2,.7,.2,1) both; }
+.anim-zoom.in { animation: a-zoom .8s cubic-bezier(.2,.7,.2,1) both; }
+.anim-float.in { animation: a-float 4s ease-in-out infinite; }
+.anim-pulse.in { animation: a-pulse 2.4s ease-in-out infinite; }
+@keyframes a-fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes a-up { from { opacity: 0; transform: translateY(28px) } to { opacity: 1; transform: none } }
+@keyframes a-left { from { opacity: 0; transform: translateX(-40px) } to { opacity: 1; transform: none } }
+@keyframes a-right { from { opacity: 0; transform: translateX(40px) } to { opacity: 1; transform: none } }
+@keyframes a-zoom { from { opacity: 0; transform: scale(.8) } to { opacity: 1; transform: none } }
+@keyframes a-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+@keyframes a-pulse { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.06) } }
+@media (prefers-reduced-motion: reduce) { .anim { animation: none !important; opacity: 1 !important; } }
+/* narrow screens: free elements go back into the normal flow so nothing falls off a phone */
+@container (max-width: 640px) {
+  .el.is-free { position: relative !important; left: auto !important; top: auto !important; width: auto !important; margin: 18px 0 !important; }
+    .sec:has(.el.is-free) .sec-inner { min-height: 0; }
+}
+
+/* light buttons keep dark text inside the Puck skin (the Publish label was cream on cream) */
+.puck-skin .btn.light, .puck-skin .btn.light:hover { color: #111 !important; }
+/* /preview: pages with free elements let the free area fill the whole screen-height page */
+
+
+/* precision tools for free elements */
+[data-puck-component] .info-label { font: 600 10px Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-right: 10px; }
+
+/* react-moveable inside the editor canvas */
+[data-puck-component] .moveable-control, [data-puck-component] .moveable-area { pointer-events: auto; }
+.moveable-control-box { z-index: 60 !important; }
+.moveable-control { background: #fff !important; border-color: #5b9a3c !important; }
+.moveable-line { background: #5b9a3c !important; }
+.moveable-rotation-line, .moveable-rotation-control { z-index: 61; }
+.el-in { display: block; }
+
+/* the page's free layer: free elements are drawn here, positioned against the page itself */
+.free-layer { position: absolute; inset: 0; pointer-events: none; }
+.free-layer > .el { pointer-events: auto; }
+[data-puck-component] .free-layer > .el { pointer-events: auto; }
+@container (max-width: 640px) {
+  .free-layer { position: static; display: block; }
+  .free-layer > .el.is-free { position: relative !important; left: auto !important; top: auto !important; width: auto !important; margin: 18px 0 !important; }
+}
+
+/* Front / Back buttons above a selected free element */
+.free-bar { position: absolute; top: -28px; left: -2px; z-index: 70; display: inline-flex; gap: 4px; }
+.layer-btn { padding: 4px 9px; border: 0; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font: 600 11px Inter, sans-serif; letter-spacing: .05em; cursor: pointer; white-space: nowrap; }
+[data-puck-component] .free-bar, [data-puck-component] .free-bar * { pointer-events: auto; }
+@container (max-width: 640px) { .free-bar { display: none; } }
+
+/* toolbar for the selected element: layer order and opacity */
+.mv-toolbar { position: absolute; z-index: 1000; flex-wrap: nowrap; display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 10px; background: #111; box-shadow: 0 4px 18px #0008; font: 500 11px Inter, sans-serif; color: #eee; }
+.mv-toolbar button { padding: 5px 9px; border: 0; border-radius: 6px; background: #2a2a27; color: #eee; font: 600 11px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
+.mv-toolbar button:hover { background: #3b3b36; }
+.mv-opacity { display: inline-flex; align-items: center; gap: 6px; padding-left: 6px; }
+.mv-opacity input { width: 90px; accent-color: #b6d77a; }
+[data-puck-component] .mv-toolbar, [data-puck-component] .mv-toolbar * { pointer-events: auto; }
+/* no page-wide highlight while moving, resizing or rotating */
+body.mv-busy [class*="_DraggableComponent-overlay_"], body.mv-busy [class*="_DropZone--hoveringOverArea_"], body.mv-busy [class*="_DraggableComponent--hover_"], body.mv-sel [class*="_DraggableComponent-overlay_"], body.mv-sel [class*="_DropZone--hoveringOverArea_"] { background: transparent !important; outline: none !important; }
+body.mv-busy [class*="_DraggableComponent-overlay_"]::before, body.mv-busy [class*="_DraggableComponent-overlay_"]::after { display: none !important; }
+
+/* Template decoration can be selected, moved and resized (an override on the page); the drawing then fills the box that was set. */
+.deco-item.is-moved > svg, .deco-item.is-moved .garland, .deco-item.is-moved .sketch { width: 100%; height: 100%; }
+.deco-item.is-moved.t-art { right: auto; bottom: auto; }
+.mv-count { color: #aaa; font-size: 12px; align-self: center; padding: 0 6px; }
+.mv-marquee { position: absolute; z-index: 60; border: 1px solid #6aa7ff; background: rgba(106,167,255,.14); pointer-events: none; }
+
+/* Smooth scrolling between pages (menu links, and a gentle snap to the top of each page on the live preview). */
+html { scroll-behavior: smooth; }
+html:has(.preview-page) { scroll-snap-type: y mandatory; }
+.preview-page .sec { scroll-snap-align: start; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } html:has(.preview-page) { scroll-snap-type: none; } }
+.place-ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px; margin: 0 0 12px; border: 1px solid var(--ui-line, #3a3a3a); border-radius: 10px; background: rgba(255,255,255,.05); }
+.place-ask b { flex: 1 0 100%; font-size: 13px; }
+.place-ask small { flex: 1 0 100%; color: #9a9a9a; font-size: 12px; line-height: 1.4; }
+/* On a narrow page the bar keeps one row by dropping the button words (the arrows stay, hover shows the full name). */
+@container (max-width: 640px) {
+  .mv-toolbar .lbl { display: none; }
+  .mv-toolbar { gap: 4px; padding: 4px; }
+  .mv-toolbar button { padding: 5px 8px; }
+  .mv-toolbar .mv-opacity input { width: 64px; }
+}
+.mv-ghost { position: absolute; z-index: 70; border: 2px dashed #6aa7ff; background: rgba(106,167,255,.12); border-radius: 6px; pointer-events: none; }
+.tile.text-tile { min-height: 0; padding: 12px 10px; justify-content: center; text-align: center; }
+/* The copy of the dragged tile that Puck shows inside a page while you drag: a dashed box as tall as the real item will be. */
+.sec-text .tile { display: block; width: var(--ph-w, 100%); max-width: 100%; height: var(--ph-h, 56px); min-height: 0; padding: 0; overflow: hidden; border: 2px dashed #6aa7ff; border-radius: 6px; background: rgba(106,167,255,.14); color: transparent; box-sizing: border-box; }
+.sec-text .tile * { visibility: hidden; }
+body.mv-previewing .moveable-control-box { display: none !important; }
+/* The editor previews layout changes (Float above, drag placeholders); keep the page from re-scrolling when they change its height, or whatever you are pointing at slides away. */
+html, body { overflow-anchor: none; }
+.puck-skin, .puck-skin * { overflow-anchor: none; }
+.mv-toolbar button.mv-del { background: #5a2323; } .mv-toolbar button.mv-del:hover { background: #7a2d2d; }
+.mv-toolbar button.mv-del { background: #5a2323; } .mv-toolbar button.mv-del:hover { background: #7a2d2d; }
+
+/* A floating sketch, garland or map is drawn at the size of its box, so resizing the box resizes the drawing. */
+.el.is-free .el-in { height: 100%; }
+.el-sketch.is-free .sketch { width: 100%; height: auto; aspect-ratio: 1; margin: 0; }
+.el-sketch.is-free[style*='height'] .sketch { height: 100%; aspect-ratio: auto; }
+.el-garland.is-free .garland { height: 34px; }
+.el-garland.is-free[style*='height'] .garland { height: 100%; }
+.el-map.is-free .map-art { max-width: none; width: 100%; }
+.el-map.is-free[style*='height'] .map-art { height: 100%; aspect-ratio: auto; }
+
+/* Graphic items are drawn in proportion to their box (--bw is the box width, set by the editor and the live page). The factors match each item's natural size, so floating one does not change how big it looks. */
+.el-monogram.is-free .monogram { font-size: max(10px, calc(var(--bw, 99px) * .222)); padding: .4em .7em; }
+.el-dresscode.is-free .dress-box { display: block; text-align: center; font-size: max(8px, calc(var(--bw, 194px) * .0567)); }
+.el-rsvp.is-free .btn-rsvp { display: block; text-align: center; }
+.el-countdown.is-free .stats { font-size: max(6px, calc(var(--bw, 210px) * .0476)); gap: 2.8em; width: max-content; }
+.el-countdown.is-free .stat b { font-size: 3.4em; }
+.el-countdown.is-free .stat span { font-size: 1em; }
+
+/* While you drag an item, the page under the pointer lights up all the way to its border: drop it there to add it to that page. */
+.puck-dragging .sec { transition: box-shadow .12s; }
+.puck-dragging .sec:hover { box-shadow: inset 0 0 0 3px #6aa7ff, inset 0 0 60px rgba(106,167,255,.22); }
+
+/* /preview, Mobile: every page is at least one screen tall, with its content centred, and the nav stays clear of the page when scrolling to it */
+.preview-page .tpl-render.mobile .sec { min-height: calc(100vh - var(--nav, 64px)); display: flex; flex-direction: column; justify-content: center; clip-path: none; box-shadow: none; max-width: none; }
+.preview-page .tpl-render.mobile .sec:has(.el.is-free) { justify-content: flex-start; }
+.preview-page .tpl-render .sec, .preview-page .tpl-render.mobile .sec { scroll-margin-top: calc(var(--nav, 64px) / var(--z, 1)); }
+html:has(.preview-page .tpl-render.mobile) { scroll-snap-type: y mandatory; }
+
+/* Mobile spacing: tighter page padding and gaps, a shorter photo, smaller headings, so a page reads without long scrolling */
+.tpl-render.mobile .sec-inner, .tpl-render.mobile .sec[data-spacing] .sec-inner { padding: 28px 20px; gap: 18px; }
+.tpl-render.mobile .sec-photo, .tpl-render.mobile .sec[data-layout] .sec-photo { min-height: 0; height: auto; aspect-ratio: 4 / 3; max-height: 240px; width: 100%; }
+.tpl-render.mobile .sec[data-photo-shape='circle'] .sec-photo { aspect-ratio: 1; max-height: 220px; width: 220px; }
+.tpl-render.mobile .sec[data-layout='behind'] .sec-inner { min-height: 0; }
+.tpl-render.mobile .sec-text > * + * { margin-top: 0; }
+.tpl-render.mobile .sec .title { font-size: clamp(28px, 9vw, 38px); line-height: 1.1; margin-bottom: 10px; }
+.tpl-render.mobile .sec-text p, .tpl-render.mobile .sec-text .welcome { font-size: 16px; line-height: 1.5; margin-block: 8px 12px; }
+.tpl-render.mobile .sec .details { gap: 10px 22px; padding-top: 12px; margin-top: 10px; }
+.tpl-render.mobile .sec .stats { gap: 18px; margin: 12px 0; }
+.tpl-render.mobile .sec .el { margin-bottom: 12px; }
+.tpl-render.mobile .sec-text p.eyebrow { font: 500 11px Inter; margin: 0 0 8px; }

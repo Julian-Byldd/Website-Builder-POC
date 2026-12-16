@@ -1,0 +1,54 @@
+{
+  "order": 5,
+  "id": "aangan",
+  "name": "Aangan",
+  "blurb": "A courtyard of split pages: photo and text side by side, alternating left and right.",
+  "category": "Floral & romantic",
+  "swatch": [
+    "#f7ecdd",
+    "#c4552b",
+    "#4a2a1a",
+    "#efdcc3"
+  ],
+  "preset": {
+    "home": {
+      "layout": "right",
+      "align": "left",
+      "spacing": "comfortable",
+      "headingSize": "m"
+    },
+    "event": {
+      "layouts": [
+        "top",
+        "right"
+      ],
+      "align": "left",
+      "spacing": "compact",
+      "headingSize": "m",
+      "bg": "theme"
+    }
+  },
+  "vars": {
+    "--bg": "#f7ecdd",
+    "--bg2": "#efdcc3",
+    "--ink": "#4a2a1a",
+    "--muted": "#8a6650",
+    "--accent": "#c4552b",
+    "--accent-ink": "#fff4e6",
+    "--line": "rgba(196,85,43,.45)",
+    "--serif": "'Cormorant Garamond', Georgia, serif"
+  },
+  "art": {
+    "background": {
+      "image": "marigold",
+      "opacity": 0.1
+    },
+    "decor": [
+      {
+        "kind": "garland",
+        "variant": "marigold",
+        "position": "bottom"
+      }
+    ]
+  }
+}

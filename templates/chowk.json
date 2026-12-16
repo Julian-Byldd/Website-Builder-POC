@@ -1,0 +1,59 @@
+{
+  "order": 8,
+  "id": "chowk",
+  "name": "Chowk",
+  "blurb": "A rangoli-style diamond pattern with hexagon photos and square buttons. Bold and geometric.",
+  "category": "Modern & minimal",
+  "swatch": [
+    "#e9f6f3",
+    "#0f766e",
+    "#0b3b38",
+    "#f4a6b8"
+  ],
+  "vars": {
+    "--bg": "#e9f6f3",
+    "--bg2": "#cfe9e4",
+    "--ink": "#0b3b38",
+    "--muted": "#4d7a75",
+    "--accent": "#0f766e",
+    "--accent-ink": "#ffffff",
+    "--line": "rgba(15,118,110,.22)",
+    "--serif": "'DM Sans', system-ui, sans-serif"
+  },
+  "style": {
+    "photoShape": "hex",
+    "frame": "line",
+    "divider": "line",
+    "button": "square",
+    "title": "normal",
+    "pattern": "diamonds"
+  },
+  "preset": {
+    "home": {
+      "layout": "right",
+      "align": "left",
+      "spacing": "comfortable",
+      "headingSize": "l"
+    },
+    "event": {
+      "layouts": [
+        "right",
+        "top",
+        "left"
+      ],
+      "align": "left",
+      "spacing": "compact",
+      "headingSize": "m",
+      "bg": "theme"
+    }
+  },
+  "art": {
+    "decor": [
+      {
+        "kind": "sketch",
+        "variant": "mandap",
+        "position": "top-right"
+      }
+    ]
+  }
+}

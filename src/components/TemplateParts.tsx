@@ -49,6 +49,26 @@ export function TemplateThumb({ id }: { id: string }) {
         <path d="M30 98h70" stroke="#c4552b" />
       </svg>
     )
+  if (id !== 'linen') {
+    // templates added through the API have no hand-drawn thumbnail: draw one from their own colours
+    const t = THEMES.find((x) => x.id === id)
+    const v = t?.vars ?? {}
+    const shape = t?.style?.photoShape ?? 'rect'
+    const fill = v['--accent'] ?? '#ccc'
+    return (
+      <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden>
+        <rect width="320" height="150" fill={v['--bg'] ?? '#222'} />
+        {t?.style?.frame && t.style.frame !== 'none' && <rect x="8" y="8" width="304" height="134" fill="none" stroke={fill} strokeWidth={t.style.frame === 'double' ? 3 : 1} opacity=".6" />}
+        <text x="26" y="62" fontFamily={v['--serif']} fontSize="18" fill={v['--ink'] ?? '#fff'}>Partner one</text>
+        <text x="26" y="84" fontFamily={v['--serif']} fontSize="18" fill={fill}>&amp; Ankush</text>
+        <rect x="26" y="102" width="56" height="16" rx={t?.style?.button === 'square' ? 0 : 8} fill={fill} />
+        {shape === 'circle' || shape === 'oval' ? <ellipse cx="234" cy="75" rx={shape === 'circle' ? 48 : 40} ry="48" fill={v['--bg2'] ?? '#111'} stroke={fill} />
+          : shape === 'arch' ? <path d="M190 125V70a44 44 0 0 1 88 0v55z" fill={v['--bg2'] ?? '#111'} stroke={fill} />
+          : shape === 'hex' ? <polygon points="212,32 256,32 282,75 256,118 212,118 186,75" fill={v['--bg2'] ?? '#111'} stroke={fill} />
+          : <rect x="190" y="30" width="88" height="92" rx={shape === 'rounded' ? 18 : 2} fill={v['--bg2'] ?? '#111'} stroke={fill} />}
+      </svg>
+    )
+  }
   return (
     <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <rect width="320" height="150" fill="#f3f8fb" />

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { initialState } from './data'
 import { createApi } from './api'
+import { loadTemplates } from './templates'
 import { useHistory } from './hooks'
 import type { AppState, El, Group, Household, Invite, Section, Tone } from './types'
 import { BuildMode } from './components/BuildMode'
@@ -16,6 +17,8 @@ export type { Api } from './api'
 
 export default function App() {
   const { state, set, undo, redo, reset, canUndo, canRedo } = useHistory<AppState>(initialState)
+  const [, setTplCount] = useState(0)
+  useEffect(() => { loadTemplates().then(setTplCount) }, [])
   const [ai, setAi] = useState(false)
   const [tab, setTab] = useState<'Structure' | 'Add' | 'Photos' | 'Templates'>('Structure')
   const sel = state.sections.find((s) => s.id === state.selectedId) ?? state.sections[0]

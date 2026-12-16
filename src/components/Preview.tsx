@@ -164,7 +164,7 @@ function SectionView({
           const ds = events.map((e) => e.date).filter(Boolean).sort()
           const a = s.date || ds[0]
           const b = s.dateEnd || ds[ds.length - 1]
-          return wrap(el, <p className="meta">{a ? `${fmtDate(a)} – ${fmtDate(b ?? a)}` : ''} · {s.venue}</p>)
+          return wrap(el, <p className="meta">{[a ? `${fmtDate(a)} – ${fmtDate(b ?? a)}` : '', (s.venue ?? '').trim()].filter(Boolean).join(' · ')}</p>)
         }
         return wrap(
           el,
@@ -238,14 +238,14 @@ function SectionView({
       data-layout={hasPhoto ? s.layout : 'text'}
       data-align={s.align}
       data-spacing={s.spacing}
-      data-bg={s.bgMode === 'theme' ? s.bg : 'theme'}
+      data-bg={s.bgMode === 'theme' ? s.bg : 'theme'} data-photo-shape={theme.style?.photoShape} data-frame={theme.style?.frame} data-divider={theme.style?.divider} data-button={theme.style?.button} data-title={theme.style?.title} data-pattern={theme.style?.pattern}
     >
       {s.bgMode === 'image' && (
         <div className="sec-bgimg">
           <PhotoArt src={s.bgImage} />
         </div>
       )}
-      <ThemeDeco themeId={s.themeId} />
+      <ThemeDeco themeId={s.themeId} bgMode={s.bgMode} />
       <div className="sec-inner">
         {hasPhoto && (
           <div

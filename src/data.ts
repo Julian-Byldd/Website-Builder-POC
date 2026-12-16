@@ -1,101 +1,13 @@
 import type { Tone, AppState, El, ElType, Household, Section, Theme } from './types'
+import rajwada from '../templates/rajwada.json'
+import sheeshMahal from '../templates/sheesh-mahal.json'
+import linen from '../templates/linen.json'
+import mehfil from '../templates/mehfil.json'
+import aangan from '../templates/aangan.json'
 
-// Whole-site templates. The first three are from the template picker; Mehfil and Aangan have different page structures.
-export const THEMES: Theme[] = [
-  {
-    id: 'rajwada',
-    name: 'Rajwada',
-    blurb: 'Carved arches, jade and rose. For palace and haveli weddings.',
-    category: 'Royal & traditional',
-    swatch: ['#123a33', '#e8a5a5', '#f3e9d2', '#d9c27a'],
-    vars: {
-      '--bg': '#143c35',
-      '--bg2': '#0f2f2a',
-      '--ink': '#f3e9d2',
-      '--muted': '#b9c7b8',
-      '--accent': '#d9c27a',
-      '--accent-ink': '#143c35',
-      '--line': 'rgba(217,194,122,.55)',
-      '--serif': "'Cormorant Garamond', Georgia, serif",
-    },
-  },
-  {
-    id: 'sheesh-mahal',
-    name: 'Sheesh Mahal',
-    blurb: 'Champagne gold and ornamental borders, like a foil-pressed card.',
-    category: 'Royal & traditional',
-    swatch: ['#fbf4e4', '#c9a24e', '#9a7430', '#3a2a12'],
-    vars: {
-      '--bg': '#fbf4e4',
-      '--bg2': '#f1e6c9',
-      '--ink': '#3a2a12',
-      '--muted': '#7a6847',
-      '--accent': '#a8803a',
-      '--accent-ink': '#fbf4e4',
-      '--line': 'rgba(168,128,58,.6)',
-      '--serif': "'Playfair Display', Georgia, serif",
-    },
-  },
-  {
-    id: 'linen',
-    name: 'Linen',
-    blurb: 'Airy, quiet and coastal, with lots of white space.',
-    category: 'Modern & minimal',
-    swatch: ['#ffffff', '#1d3b57', '#2f7ba5', '#e6d3a8'],
-    vars: {
-      '--bg': '#f3f8fb',
-      '--bg2': '#e3eef5',
-      '--ink': '#1d3b57',
-      '--muted': '#5d7a92',
-      '--accent': '#2f7ba5',
-      '--accent-ink': '#ffffff',
-      '--line': 'rgba(29,59,87,.35)',
-      '--serif': "'DM Sans', system-ui, sans-serif",
-    },
-  },
-  {
-    id: 'mehfil',
-    name: 'Mehfil',
-    blurb: 'Centred, single column and airy. Big headings, photo on top, like an evening recital programme.',
-    category: 'Luxury & editorial',
-    swatch: ['#2a1226', '#e0a98f', '#f7e9e2', '#5a2a4c'],
-    preset: {
-      home: { layout: 'text', align: 'center', spacing: 'airy', headingSize: 'l' },
-      event: { layouts: ['top'], align: 'center', spacing: 'airy', headingSize: 'l', bg: 'plain' },
-    },
-    vars: {
-      '--bg': '#2a1226',
-      '--bg2': '#1d0c1a',
-      '--ink': '#f7e9e2',
-      '--muted': '#cdb0b4',
-      '--accent': '#e0a98f',
-      '--accent-ink': '#2a1226',
-      '--line': 'rgba(224,169,143,.5)',
-      '--serif': "'Playfair Display', Georgia, serif",
-    },
-  },
-  {
-    id: 'aangan',
-    name: 'Aangan',
-    blurb: 'A courtyard of split pages: photo and text side by side, alternating left and right.',
-    category: 'Floral & romantic',
-    swatch: ['#f7ecdd', '#c4552b', '#4a2a1a', '#efdcc3'],
-    preset: {
-      home: { layout: 'right', align: 'left', spacing: 'comfortable', headingSize: 'm' },
-      event: { layouts: ['right', 'left'], align: 'left', spacing: 'comfortable', headingSize: 'm', bg: 'theme' },
-    },
-    vars: {
-      '--bg': '#f7ecdd',
-      '--bg2': '#efdcc3',
-      '--ink': '#4a2a1a',
-      '--muted': '#8a6650',
-      '--accent': '#c4552b',
-      '--accent-ink': '#fff4e6',
-      '--line': 'rgba(196,85,43,.45)',
-      '--serif': "'Cormorant Garamond', Georgia, serif",
-    },
-  },
-]
+// Whole-site templates live in /templates/*.json (one file each). The API at /api/templates serves the same folder,
+// so a template dropped in there shows up in the editor without a code change.
+export const THEMES: Theme[] = [rajwada, sheeshMahal, linen, mehfil, aangan].map((t) => ({ ...t })) as unknown as Theme[]
 
 export const INVITE_LABEL = { everyone: 'Everyone', family: 'Family only', friends: 'Friends only', party: 'Wedding party' } as const
 export const HOUSEHOLDS = { everyone: 6, family: 3, friends: 4, party: 2 } as const
@@ -320,9 +232,9 @@ export function withTemplate(sections: Section[], id: string): Section[] {
   const preset = THEMES.find((t) => t.id === id)?.preset
   let i = 0
   return sections.map((s) => {
-    if (!preset) return { ...s, themeId: id }
-    if (s.kind === 'home') return { ...s, themeId: id, ...preset.home }
+    if (!preset) return { ...s, themeId: id, bgMode: 'theme' }
+    if (s.kind === 'home') return { ...s, themeId: id, bgMode: 'theme', ...preset.home }
     const { layouts, ...rest } = preset.event
-    return { ...s, themeId: id, ...rest, layout: layouts[i++ % layouts.length] }
+    return { ...s, themeId: id, bgMode: 'theme', ...rest, layout: layouts[i++ % layouts.length] }
   })
 }

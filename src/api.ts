@@ -169,7 +169,7 @@ export function createApi(state: AppState, set: SetState, opts: { setMode?: (m: 
       }),
     resetStyle: (id) =>
       upd(id, (s) => ({ ...s, layout: s.kind === 'home' ? 'text' : 'right', align: 'left', spacing: 'comfortable', bg: 'theme', bgMode: 'theme', headingSize: s.kind === 'home' ? 'l' : 'm' })),
-    applyThemeAll: (themeId) => set((st) => ({ ...st, templateId: THEMES.some((t) => t.id === themeId) ? themeId : st.templateId, sections: st.sections.map((s) => ({ ...s, themeId })) })),
+    applyThemeAll: (themeId) => set((st) => ({ ...st, templateId: THEMES.some((t) => t.id === themeId) ? themeId : st.templateId, sections: st.sections.map((s) => ({ ...s, themeId, bgMode: 'theme' as const })) })),
     applyTemplate: (id) => set((st) => ({ ...st, templateId: id, sections: withTemplate(st.sections, id) })),
     templateId: () => state.templateId ?? state.sections[0]?.themeId ?? 'rajwada',
     applyStyleToAll: (id) =>
