@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { siteHost } from './domain'
 import { initialState } from './data'
 import { createApi } from './api'
 import { loadTemplates } from './templates'
@@ -52,7 +53,7 @@ export default function App() {
           <button className={state.mode === 'build' ? 'on' : ''} onClick={() => api.setMode('build')}>Build</button>
           <button className={state.mode === 'customise' ? 'on' : ''} onClick={() => api.setMode('customise')}>Customise</button>
         </div>
-        <span className="url">{state.slug}.indianweddings.com</span>
+        <span className="url">{siteHost(state.slug)}</span>
         <span className="status">● Not published</span>
         <div className="grow" />
         <button className="icon-btn" disabled={!canUndo} onClick={undo} title="Undo (Ctrl+Z)">↶</button>

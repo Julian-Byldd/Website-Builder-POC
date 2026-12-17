@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { siteHost } from '../../domain'
 import { readImage } from '../../image'
 import type { AppState, InviteLink } from '../../types'
 import type { Api } from '../../App'
@@ -56,7 +57,7 @@ function Links({ state, api, events, reg }: { state: AppState; api: Api; events:
   const [sending, setSending] = useState<string | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
   const replies = readReplies()
-  const url = (l: InviteLink) => `${state.slug}.indianweddings.com/i/${l.id}`
+  const url = (l: InviteLink) => `${siteHost(state.slug)}/i/${l.id}`
   const copy = (l: InviteLink) => { navigator.clipboard?.writeText(`https://${url(l)}`).catch(() => {}); setCopied(l.id); api.patchLink(l.id, { shared: true }); setTimeout(() => setCopied(null), 1400) }
   const whatsapp = (l: InviteLink) => { api.patchLink(l.id, { shared: true }); window.open(`https://wa.me/?text=${encodeURIComponent(`You’re invited! RSVP here: https://${url(l)}`)}`, '_blank') }
   return (
@@ -120,7 +121,7 @@ function CreateLink({ events, slug, api, onClose }: { events: Ev; slug: string; 
     setMade({ id, name: nm, events: sel })
   }
   const when = (e: Ev[number]) => [e.date ? new Date(e.date + 'T00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : '', e.time].filter(Boolean).join(' · ')
-  const url = made ? `${slug}.indianweddings.com/i/${made.id}` : ''
+  const url = made ? `${siteHost(slug)}/i/${made.id}` : ''
   return (
     <div className="gmodal" onClick={onClose}>
       <div className="gcard" role="dialog" aria-label={made ? 'Link ready' : 'New invitation link'} onClick={(e) => e.stopPropagation()}>

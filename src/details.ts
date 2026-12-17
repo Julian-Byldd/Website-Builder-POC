@@ -33,6 +33,20 @@ export function slugStatus(s: string): 'ok' | 'taken' | 'invalid' {
 
 export const slugify = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 
+/** First names only, joined: "Jennifer Lee" and "Ankush Rao" give "jennifer-and-ankush". Empty until both names are filled in. */
+export const autoSlug = (p1: string, p2: string) => {
+  const a = slugify(p1.trim().split(/\s+/)[0] ?? '')
+  const b = slugify(p2.trim().split(/\s+/)[0] ?? '')
+  return a && b ? `${a}-and-${b}` : ''
+}
+
+/** The link the site is published at: the one chosen in Build, or (while it is still the placeholder) the one made from the first names. */
+export const siteSlug = (st: AppState) => {
+  if (st.slug && st.slug !== 'your-names') return st.slug
+  const d = getDetails(st)
+  return autoSlug(d.p1, d.p2) || st.slug || 'your-names'
+}
+
 export function slugSuggestions(p1: string, p2: string, loc: string): string[] {
   const a = slugify(p1) || 'one'
   const b = slugify(p2) || 'ankush'

@@ -113,7 +113,7 @@ export interface AppState {
   rsvp?: RsvpSettings
   mode: 'build' | 'customise'
   step: 1 | 2 | 3 | 4
-  slug: string // website link: <slug>.indianweddings.com
+  slug: string // website link: <slug>.<NEXT_PUBLIC_ROOT_DOMAIN>
   guests: Household[]
   memories: string[] // photo data URLs shown in the memories gallery
   photos: string[] // uploaded photo library (data URLs)

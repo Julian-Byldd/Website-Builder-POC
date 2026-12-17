@@ -1,4 +1,5 @@
 'use client'
+import { ROOT_DOMAIN } from '../domain'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, PointerEvent as RPointerEvent, ReactNode } from 'react'
 import { createUsePuck, useGetPuck, usePuck } from '@measured/puck'
@@ -1080,6 +1081,25 @@ const autoBackground = (data: any, { changed, trigger }: any) => {
   return { props: data.props }
 }
 
+/** The countdown follows the dates on its own page (the cover's dates, or the event's date), so changing them changes the count. The fields are only used when the page has no dates. */
+function CountdownView({ p: p0 }: { p: any }) {
+  const o = useRsvpEnv()?.cd?.[p0.id]
+  const p = o ? { ...p0, date: o.date, nights: o.nights ?? p0.nights, functions: o.functions ?? p0.functions } : p0
+  const diff = Math.max(0, new Date(p.date + 'T00:00').getTime() - Date.now())
+  const Stat = ({ n, l }: { n: number; l: string }) => <div className="stat"><b>{n}</b><span>{l}</span></div>
+  return (
+    <El p={p} type="countdown">
+      {p.variant === 'days' ? (
+        <span className="days-box">{Math.ceil(diff / DAY)} days to go</span>
+      ) : p.variant === 'trip' ? (
+        <div className="stats"><Stat n={Math.ceil(diff / DAY)} l="Days" /><Stat n={p.functions} l="Functions" /><Stat n={p.nights} l="Nights" /></div>
+      ) : (
+        <div className="stats"><Stat n={Math.floor(diff / DAY)} l="Days" /><Stat n={Math.floor((diff % DAY) / 3_600_000)} l="Hours" /><Stat n={Math.floor((diff % 3_600_000) / 60_000)} l="Mins" /></div>
+      )}
+    </El>
+  )
+}
+
 const STYLE_KEYS = ['layout', 'align', 'spacing', 'bg', 'bgMode', 'bgColour', 'bgImage'] as const
 
 /** "Reuse this style": copy this page's layout, background and type to other pages, or reset to the theme's style. */
@@ -1142,7 +1162,7 @@ export const config: Config<any> = {
           </section>
           <footer className="site-foot" style={t}>
             <span className="mono">A &amp; A</span>
-            <p>Made with love · your-names.indianweddings.com</p>
+            <p>Made with love · {ROOT_DOMAIN}</p>
           </footer>
         </div>
       )
@@ -1234,26 +1254,12 @@ export const config: Config<any> = {
     },
     Countdown: {
       fields: {
-        date: { type: 'text', label: 'Date (YYYY-MM-DD)' },
+        date: { type: 'text', label: 'Date (YYYY-MM-DD) · follows the page dates when it has them' },
         variant: { type: 'radio', options: [{ label: 'Days · hrs · mins', value: 'stats' }, { label: 'Days · functions · nights', value: 'trip' }, { label: 'Days box', value: 'days' }] },
         functions: { type: 'number' }, nights: { type: 'number' }, ...elFields,
       },
       defaultProps: { date: '2027-02-12', variant: 'stats', functions: 6, nights: 4, ...elDefaults },
-      render: (p: any) => {
-        const diff = Math.max(0, new Date(p.date + 'T00:00').getTime() - Date.now())
-        const Stat = ({ n, l }: { n: number; l: string }) => <div className="stat"><b>{n}</b><span>{l}</span></div>
-        return (
-          <El p={p} type="countdown">
-            {p.variant === 'days' ? (
-              <span className="days-box">{Math.ceil(diff / DAY)} days to go</span>
-            ) : p.variant === 'trip' ? (
-              <div className="stats"><Stat n={Math.ceil(diff / DAY)} l="Days" /><Stat n={p.functions} l="Functions" /><Stat n={p.nights} l="Nights" /></div>
-            ) : (
-              <div className="stats"><Stat n={Math.floor(diff / DAY)} l="Days" /><Stat n={Math.floor((diff % DAY) / 3_600_000)} l="Hours" /><Stat n={Math.floor((diff % 3_600_000) / 60_000)} l="Mins" /></div>
-            )}
-          </El>
-        )
-      },
+      render: (p: any) => <CountdownView p={p} />,
     },
     Rsvp: {
       label: 'RSVP button',

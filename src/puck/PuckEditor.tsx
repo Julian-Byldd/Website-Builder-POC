@@ -21,6 +21,10 @@ import { PreviewCtx } from '../previewContext'
 import type { SitePreview } from '../previewContext'
 import { fromState, toState } from './adapter'
 import { setRsvpEnv } from './rsvpEnv'
+import { PublishDialog, readPublished } from './PublishDialog'
+import type { Published } from './PublishDialog'
+import { siteSlug } from '../details'
+import { siteHost } from '../domain'
 import type { AppState } from '../types'
 import { applyTemplate, applyThemeAll, applyTone, commonFunctionTheme, currentTemplate, currentTone } from './site'
 
@@ -281,9 +285,13 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
   const mobile = width < 700
   const setDevice = (m: boolean) =>
     dispatch({ type: 'setUi', ui: { viewports: { ...appState.ui.viewports, current: { width: m ? 390 : 1280, height: 'auto' } } } } as any)
+  const [showPub, setShowPub] = useState(false)
+  const [pub, setPub] = useState<Published | null>(null)
+  useEffect(() => { setPub(readPublished()) }, [])
+  const slug = siteSlug(toState(appState.data))
   const publish = () => {
     try { localStorage.setItem(KEY, JSON.stringify(appState.data)) } catch { /* too large */ }
-    alert('Saved. Publishing is not built yet: the page is stored as JSON in this browser and shown at Preview site.')
+    setShowPub(true)
   }
   return (
     <div className="puck-top">
@@ -293,9 +301,9 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
           <button className={mode === 'build' ? 'on' : ''} onClick={() => setMode('build')}><Ico d={I.grid} size={14} /> Build</button>
           <button className={mode === 'customise' ? 'on' : ''} onClick={() => setMode('customise')}><Ico d={I.pen} size={14} /> Customise</button>
         </div>
-        <span className="url"><Ico d={I.globe} size={15} /> your-names.indianweddings.com</span>
+        <span className="url"><Ico d={I.globe} size={15} /> {siteHost(slug)}</span>
         <span className="url-ico"><Ico d={I.cloud} size={16} /></span>
-        <span className="status">● Not published</span>
+        <span className={`status ${pub ? 'live' : ''}`}>{pub ? (pub.slug === slug ? '● Live' : '● Live at ' + siteHost(pub.slug)) : '● Not published'}</span>
         <div className="grow" />
         <button className="btn collab"><Ico d={I.user} size={15} /> Add collaborators</button>
         <button className="icon-btn" disabled={!history.hasPast} onClick={history.back} title="Undo"><Ico d={I.undo} size={17} /></button>
@@ -307,6 +315,7 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
         <a className="icon-btn" href="/preview" target="_blank" rel="noreferrer" title="Preview site"><Ico d={I.eye} size={17} /></a>
         <button className="btn light" onClick={publish}>Publish</button>
       </div>
+      {showPub && <PublishDialog data={appState.data} onClose={() => setShowPub(false)} onPublished={setPub} />}
       {mode === 'build' && <div className="build-overlay" style={{ top }}><BuildView onMode={setMode} /></div>}
     </div>
   )

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import { PHOTO_ART, themeOf } from '../../data'
 import { getDetails, slugStatus, slugSuggestions } from '../../details'
+import { PATH_MODE, ROOT_DOMAIN, siteHost } from '../../domain'
 import { readImage } from '../../image'
 import type { AppState } from '../../types'
 import type { Api } from '../../App'
@@ -63,12 +64,12 @@ export function DetailsStep({ state, api }: { state: AppState; api: Api }) {
       <Card title="Your website link" req sub="This goes on your save the dates, so keep it short and easy to say out loud.">
         <div className="slug">
           <input value={state.slug} onChange={(e) => api.setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''))} />
-          <span>.indianweddings.com</span>
+          <span>{PATH_MODE ? `on ${ROOT_DOMAIN}/site/` : `.${ROOT_DOMAIN}`}</span>
         </div>
         <p className={`avail ${status}`}>
           <i />
-          {status === 'ok' && `${state.slug}.indianweddings.com is available.`}
-          {status === 'taken' && `${state.slug}.indianweddings.com is already taken.`}
+          {status === 'ok' && `${siteHost(state.slug)} is available.`}
+          {status === 'taken' && `${siteHost(state.slug)} is already taken.`}
           {status === 'invalid' && 'Use 3 to 40 letters, numbers or hyphens, starting and ending with a letter or number.'}
         </p>
         <div className="fchips sm">

@@ -286,3 +286,21 @@ A floating item that takes no room is deleted straight away. Delete key and the 
 - Mobile keeps the desktop reading order (top-to-bottom, then left-to-right).
 - **Space** element: an empty block of a chosen height; add it "In the layout" to make a page taller.
 - Invitation links: create (two steps), edit (events with dates, shared-link warning) and send pop-ups; two sample groups only.
+
+## Publishing to your own subdomain (Render)
+
+**What happens on Publish:** the "Preview and publish" pop-up opens (desktop/mobile preview, checklist). "Publish website" sends the site to `/api/publish`, which stores it and returns `https://<slug>.<your domain>`. The pop-up then shows "<names> are live" with Copy link. The top bar shows `● Live`.
+
+**The link** is made from the first names ("Jennifer Lee" + "Ankush Rao" gives `jennifer-and-ankush`) until the couple type their own in Build, step 2. Publishing needs both names.
+
+**How the subdomain reaches the site:** `middleware.ts` looks at the host. `<slug>.<root domain>` is rewritten to `/site/<slug>`, which loads the stored site from `/api/sites/<slug>`. `/i/<id>` on that host is a guest's invitation link (only their events). The root domain still serves the editor.
+
+**Set up on Render**
+1. Create the Web Service (Node, `npm run build` / `npm start`). Add a persistent disk, mounted for example at `/var/data`.
+2. Environment variables (see `.env.example`): `NEXT_PUBLIC_ROOT_DOMAIN` (your domain, set before the build because it is baked in), `SITES_DIR=/var/data/sites`.
+3. Domains, either way:
+   - Add the wildcard `*.yourdomain.com` (and the root) as custom domains in Render and point DNS at it. Every published site then works at once. Nothing else is needed.
+   - Or set `RENDER_API_KEY` and `RENDER_SERVICE_ID` so each Publish adds that one subdomain through Render's API (the pop-up shows the result; if it fails the site still works at `/site/<slug>`).
+4. Local test: `NEXT_PUBLIC_ROOT_DOMAIN=localhost:3000`, then open `http://<slug>.localhost:3000`.
+
+A link belongs to the browser that first published it (a random key is kept there). Another browser publishing the same link gets "already belongs to another website". This is not real login; a real product needs accounts.

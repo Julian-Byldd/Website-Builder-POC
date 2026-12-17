@@ -1,5 +1,5 @@
 import { NEW_EVENT_TEMPLATE, libFind, themeOf, toneText, withTemplate, THEMES } from './data'
-import { householdsFor, namesTitle, getDetails } from './details'
+import { householdsFor, namesTitle, getDetails, autoSlug } from './details'
 import { moveItem } from './hooks'
 import type { AppState, El, Group, Household, Invite, InviteLink, RsvpSettings, Section, Tone } from './types'
 import type { Op } from './ai'
@@ -121,8 +121,12 @@ export function createApi(state: AppState, set: SetState, opts: { setMode?: (m: 
       set((st) => {
         const d = getDetails(st)
         const m = { ...d, ...p }
+        // the website link follows the first names until the couple chooses their own
+        const nextAuto = autoSlug(m.p1, m.p2)
+        const slug = (p.p1 !== undefined || p.p2 !== undefined) && nextAuto && (st.slug === 'your-names' || st.slug === autoSlug(d.p1, d.p2)) ? nextAuto : st.slug
         return {
           ...st,
+          slug,
           sections: st.sections.map((s) =>
             s.kind !== 'home'
               ? s

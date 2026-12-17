@@ -1,3 +1,4 @@
+import { ROOT_DOMAIN } from '../domain'
 import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { themeOf } from '../data'
@@ -111,7 +112,7 @@ export function Preview({ sections, selectedId, elSelected, device, onSelect, on
 
         <footer className="site-foot" style={homeTheme.vars as CSSProperties}>
           <span className="mono">A &amp; A</span>
-          <p>Made with love · your-names.indianweddings.com</p>
+          <p>Made with love · {ROOT_DOMAIN}</p>
         </footer>
       </div>
     </div>
