@@ -1,7 +1,7 @@
 import { NEW_EVENT_TEMPLATE, libFind, themeOf, toneText, withTemplate, THEMES } from './data'
 import { householdsFor, namesTitle, getDetails } from './details'
 import { moveItem } from './hooks'
-import type { AppState, El, Group, Household, Invite, Section, Tone } from './types'
+import type { AppState, El, Group, Household, Invite, InviteLink, RsvpSettings, Section, Tone } from './types'
 import type { Op } from './ai'
 import { applyOps } from './ai'
 
@@ -35,6 +35,12 @@ export interface Api {
   patchGuest: (id: string, p: Partial<Household>) => void
   removeGuest: (id: string) => void
   toggleGuestEvent: (id: string, eventId: string) => void
+  addLink: (name: string, events?: string[], id?: string) => void
+  sendLink: (id: string, emails: string[]) => void
+  patchLink: (id: string, p: Partial<InviteLink>) => void
+  removeLink: (id: string) => void
+  toggleLinkEvent: (id: string, eventId: string) => void
+  patchRsvp: (p: Partial<RsvpSettings>) => void
   households: (sectionId: string, invite: Invite | Group | 'everyone') => number
   remove: (id: string) => void
   applyThemeAll: (themeId: string) => void
@@ -152,6 +158,15 @@ export function createApi(state: AppState, set: SetState, opts: { setMode?: (m: 
         ...st,
         guests: st.guests.map((g) => (g.id === id ? { ...g, events: g.events.includes(ev) ? g.events.filter((x) => x !== ev) : [...g.events, ev] } : g)),
       })),
+    addLink: (name, evs, id) =>
+      set((st) => ({ ...st, links: [...(st.links ?? []), { id: id ?? `t-${Math.random().toString(36).slice(2, 6)}`, name: name || 'New group', events: evs ?? st.sections.filter((s) => s.kind === 'event' && s.visible).map((s) => s.id).slice(0, 1), shared: false, created: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), replies: 0, guests: 0 }] })),
+    sendLink: (id, emails) =>
+      set((st) => ({ ...st, links: (st.links ?? []).map((l) => (l.id === id ? { ...l, shared: true, people: (l.people ?? []).map((p) => (emails.includes(p.email) ? { ...p, sent: true } : p)) } : l)) })),
+    patchLink: (id, p) => set((st) => ({ ...st, links: (st.links ?? []).map((l) => (l.id === id ? { ...l, ...p } : l)) })),
+    removeLink: (id) => set((st) => ({ ...st, links: (st.links ?? []).filter((l) => l.id !== id) })),
+    toggleLinkEvent: (id, eventId) =>
+      set((st) => ({ ...st, links: (st.links ?? []).map((l) => (l.id === id ? { ...l, events: l.events.includes(eventId) ? l.events.filter((e) => e !== eventId) : [...l.events, eventId] } : l)) })),
+    patchRsvp: (p) => set((st) => ({ ...st, rsvp: { ...(st.rsvp as RsvpSettings), ...p } })),
     households: (sid, invite) => householdsFor(state, sid, invite),
     remove: (id) =>
       set((st) => {

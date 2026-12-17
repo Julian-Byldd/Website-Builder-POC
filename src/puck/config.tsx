@@ -11,6 +11,8 @@ import { Garland, MapArt, Sketch, ThemeDeco, decoItems } from '../components/Dec
 import type { DecoMap, DecoOverride } from '../components/Decor'
 import { contrast } from '../color'
 import { SiteNav } from '../components/SiteNav'
+import { RsvpButton } from './RsvpDialog'
+import { fmtLong, useRsvpEnv } from './rsvpEnv'
 
 /* The markup and class names below mirror components/Preview.tsx so a page looks the same in both editors. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -23,10 +25,27 @@ const WIDTH: Record<string, string> = { full: '100%', wide: '75%', half: '50%' }
 const ANIMS = [['none', 'None'], ['fade', 'Fade in'], ['slide-up', 'Slide up'], ['slide-left', 'Slide in from left'], ['slide-right', 'Slide in from right'], ['zoom', 'Zoom in'], ['float', 'Float (loops)'], ['pulse', 'Pulse (loops)']]
 
 /** Per-element position and format, same controls as the main editor's element panel, plus free placement and animation. */
+/** Text size for an element, in the right-hand panel: a slider plus an exact number, 100% = the normal size. */
+const textSizeField = {
+  type: 'custom' as const,
+  label: 'Text size',
+  render: ({ value, onChange }: any) => {
+    const v = Number(value) || 100
+    return (
+      <div className="ts-field">
+        <input type="range" min={40} max={300} step={5} value={v} onChange={(e) => onChange(Number(e.target.value))} />
+        <input type="number" min={40} max={300} step={5} value={v} onChange={(e) => onChange(Math.min(300, Math.max(40, Number(e.target.value) || 100)))} />
+        <span>%</span>
+        <button type="button" disabled={v === 100} onClick={() => onChange(100)}>Reset</button>
+      </div>
+    )
+  },
+}
 const elFields = {
   align: { type: 'radio' as const, label: 'Alignment', options: opts(['left', 'center', 'right']) },
   width: { type: 'radio' as const, options: opts(['full', 'wide', 'half']) },
   spacing: { type: 'radio' as const, options: opts(['none', 'compact', 'comfortable', 'airy']) },
+  textSize: textSizeField,
   free: { type: 'radio' as const, label: 'Position', options: [{ label: 'Flow with the page', value: 'flow' }, { label: 'Free: drag anywhere', value: 'yes' }] },
   x: { type: 'number' as const, label: 'Free position: left (%)', min: 0, max: 100, step: 0.1 },
   y: { type: 'number' as const, label: 'Free position: top (px from the top of the page)', min: 0, max: 3000, step: 1 },
@@ -39,7 +58,7 @@ const elFields = {
   animDelay: { type: 'select' as const, label: 'Animation delay', options: [0, 0.3, 0.6, 1, 1.5, 2].map((v) => ({ label: v ? `${v}s` : 'None', value: v })) },
   show: { type: 'radio' as const, label: 'Show on the page', options: [{ label: 'Show', value: 'yes' }, { label: 'Hide', value: 'no' }] },
 }
-const elDefaults = { align: 'left', width: 'full', spacing: 'comfortable', free: 'no', x: 8, y: 40, fw: 0, fh: 0, rot: 0, opacity: 100, z: 1, anim: 'none', animDelay: 0, show: 'yes' }
+const elDefaults = { align: 'left', width: 'full', spacing: 'comfortable', textSize: 100, free: 'no', x: 8, y: 40, fw: 0, fh: 0, rot: 0, opacity: 100, z: 1, anim: 'none', animDelay: 0, show: 'yes' }
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
@@ -140,8 +159,20 @@ function FreeControls({ p, target }: { p: any; target: HTMLElement }) {
   const frozenPos = useRef<CSSProperties | null>(null)
   const prevOpacity = useRef('')
   const madeRoom = useRef(false)
+  const delRef = useRef<() => void>(() => {})
+  const heldBottom = useRef<number | null>(null)
+  const [asking, setAsking] = useState(false)
+  useEffect(() => { if (!selected) setAsking(false) }, [selected])
   useEffect(() => () => { ghost.current?.remove(); target.style.display = '' }, [target])
   useScrollTick(selected ? target : null)
+  // With Position set to Flow, the outlines of the other elements on the page are shown, so you can see the layout you are working with.
+  const flowSel = selected && p.free !== 'yes' && !p.pending
+  useEffect(() => {
+    if (!flowSel) return
+    const body = target.ownerDocument.body
+    body.classList.add('mv-outlines')
+    return () => body.classList.remove('mv-outlines')
+  }, [flowSel, target])
   const [moving, setMoving] = useState(false)
   useEffect(() => {
     if (!selected) return
@@ -158,9 +189,7 @@ function FreeControls({ p, target }: { p: any; target: HTMLElement }) {
       const t = e.target as HTMLElement
       if ((e.key !== 'Delete' && e.key !== 'Backspace') || /INPUT|TEXTAREA|SELECT/.test(t?.tagName ?? '') || t?.isContentEditable) return
       e.preventDefault()
-      const data: any = getPuck().appState.data
-      dispatch({ type: 'setData', data: { ...data, content: data.content.map((pg: any) => (pg.props?.content ? { ...pg, props: { ...pg.props, content: pg.props.content.filter((c: any) => c.props?.id !== p.id) } } : pg)) } } as any)
-      dispatch({ type: 'setUi', ui: { itemSelector: null } } as any)
+      delRef.current()
     }
     // The key can arrive in the preview frame or in the editor around it (after you press a toolbar button, focus stays outside), so listen in both.
     const docs = doc === document ? [doc] : [doc, document]
@@ -198,6 +227,7 @@ function FreeControls({ p, target }: { p: any; target: HTMLElement }) {
   // A new item added to the layout of a page whose items are already free-form makes room at once: the items below it move down and the page grows. ("Float above" gives the room back.)
   useEffect(() => {
     if (!p.pending || p.free === 'yes' || p.pushed !== undefined || madeRoom.current) return
+    const confirm = autoConfirm.delete(p.id)
     const box = target.closest('.sec-inner') as HTMLElement | null
     if (!box) return
     const data: any = getPuck().appState.data
@@ -209,10 +239,28 @@ function FreeControls({ p, target }: { p: any; target: HTMLElement }) {
     const r = target.getBoundingClientRect()
     const top = Math.round(r.top - b0.top)
     const push = Math.round(r.height + (parseFloat(getComputedStyle(target).marginTop) || 18))
-    const els: Record<string, Record<string, unknown>> = { [p.id]: { pushed: push, pushTop: top } }
+    const els: Record<string, Record<string, unknown>> = { [p.id]: confirm ? { pending: false } : { pushed: push, pushTop: top } }
     free.forEach((c: any) => { if ((c.props.y ?? 0) >= top - 4) els[c.props.id] = { y: (c.props.y ?? 0) + push } })
     const next: any = patchMany(data, page.props.id, els, {})
     dispatch({ type: 'setData', data: { ...next, content: next.content.map((pg: any) => (pg.props?.id === page.props.id ? { ...pg, props: { ...pg.props, freeH: (pg.props.freeH || Math.round(b0.height)) + push } } : pg)) } } as any)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.pending, p.free])
+  // A new item dropped on a free-form page: the items below it slide down at once, exactly as the hover showed. "Float above" slides them back.
+  useEffect(() => {
+    if (!p.pending || p.free !== 'yes' || p.pushed !== undefined || madeRoom.current) return
+    const box = target.closest('.sec-inner') as HTMLElement | null
+    if (!box) return
+    madeRoom.current = true
+    const data: any = getPuck().appState.data
+    const page = data.content.find((pg: any) => pg.props?.content?.some((c: any) => c.props?.id === p.id))
+    const free = (page?.props.content ?? []).filter((c: any) => c.props.free === 'yes' && c.props.id !== p.id)
+    if (!page || !free.length) return
+    const top = Math.round(p.y ?? 0)
+    const push = Math.round(target.getBoundingClientRect().height + 18)
+    const els: Record<string, Record<string, unknown>> = { [p.id]: { pushed: push, pushTop: top } }
+    free.forEach((c: any) => { if ((c.props.y ?? 0) >= top - 4) els[c.props.id] = { y: (c.props.y ?? 0) + push } })
+    const next: any = patchMany(data, page.props.id, els, {})
+    dispatch({ type: 'setData', data: { ...next, content: next.content.map((pg: any) => (pg.props?.id === page.props.id ? { ...pg, props: { ...pg.props, freeH: Math.max(pg.props.freeH || 0, Math.round(box.getBoundingClientRect().height) + push) } } : pg)) } } as any)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.pending])
   // (the freeze below runs before the early returns so hooks keep a stable order)
@@ -303,23 +351,72 @@ function FreeControls({ p, target }: { p: any; target: HTMLElement }) {
     if (grow && need > box.clientHeight) {
       const data: any = patchElement(getPuck().appState.data, p.id, next)
       dispatch({ type: 'setData', data: { ...data, content: data.content.map((pg: any) => (pg.props?.content?.some((c: any) => c.props?.id === p.id) ? { ...pg, props: { ...pg.props, freeH: Math.max(pg.props.freeH || 0, Math.round(need)) } } : pg)) } } as any)
+    } else if (grow && heldBottom.current !== null) {
+      // Made smaller: if this item was what held the page open, the page comes back down to fit what is left (never below the lowest other item).
+      const data: any = patchElement(getPuck().appState.data, p.id, next)
+      let lowest = 0
+      box.querySelectorAll<HTMLElement>('.free-layer .el[data-eid]').forEach((e) => { if (e !== target) lowest = Math.max(lowest, e.getBoundingClientRect().bottom - b.top) })
+      const held = heldBottom.current
+      heldBottom.current = null
+      dispatch({ type: 'setData', data: { ...data, content: data.content.map((pg: any) => { if (!pg.props?.content?.some((c: any) => c.props?.id === p.id)) return pg; const fH = pg.props.freeH || 0; return held + 56 >= fH - 4 && fH ? { ...pg, props: { ...pg.props, freeH: Math.max(300, Math.round(Math.max(lowest, next.y + (fh || h)) + 56)) } } : pg }) } } as any)
     } else save(next)
   }
   // While an element is being moved, Puck's hover highlight on the page is switched off so the page doesn't light up.
-  const busy = (on: boolean) => target.ownerDocument.body.classList.toggle('mv-busy', on)
+  const busy = (on: boolean) => { const cl = target.ownerDocument.body.classList; cl.toggle('mv-busy', on); cl.toggle('mv-outlines', on || (selected && p.free !== 'yes')) }
   // Layers: one stack for the whole page (decorations, photo and free items). Each press moves this item one place, or to the front / back.
   const reorder = (mode: 'front' | 'back' | 'up' | 'down') => {
     const page = (getPuck().appState.data as any).content.find((pg: any) => pg.props?.content?.some((c: any) => c.props?.id === p.id))
     if (page) dispatch({ type: 'setData', data: reorderStack(getPuck().appState.data, page.props.id, [`e:${p.id}`], mode) } as any)
   }
-  const removeSelf = () => {
+  // Does this item take room in the layout? A flow item always does. A free item does when it pushed others down (waiting for an answer, or after "In the layout") or when it is what holds the page open at the bottom.
+  const occupiesSpace = () => {
+    if (p.free !== 'yes') return true
+    if (Number(p.pushed ?? p.room) > 0) return true
+    const bx = box.getBoundingClientRect()
+    const page = (getPuck().appState.data as any).content.find((pg: any) => pg.props?.content?.some((c: any) => c.props?.id === p.id))
+    const freeH = page?.props.freeH
+    return !!freeH && target.getBoundingClientRect().bottom - bx.top + 56 >= freeH - 4
+  }
+  // Deleting asks first when the item takes room: remove the space too, or delete only the element and keep the space it occupied.
+  const requestDelete = () => { if (occupiesSpace()) setAsking(true); else removeSelf(false) }
+  delRef.current = requestDelete
+  const removeSelf = (keepSpace = false) => {
+    setAsking(false)
     const data: any = getPuck().appState.data
-    dispatch({ type: 'setData', data: { ...data, content: data.content.map((pg: any) => (pg.props?.content ? { ...pg, props: { ...pg.props, content: pg.props.content.filter((c: any) => c.props?.id !== p.id) } } : pg)) } } as any)
+    if (keepSpace) {
+      const h = Math.round(target.getBoundingClientRect().height + (p.free === 'yes' ? 0 : parseFloat(getComputedStyle(target).marginBottom) || 0))
+      // a flow item is swapped for an empty Space of the same height, a free one is simply removed (everything stays where it is)
+      const spacer = { type: 'Spacer', props: { id: `Spacer-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, ...elDefaults, height: Math.max(4, h), spacing: 'none' } }
+      dispatch({ type: 'setData', data: { ...data, content: data.content.map((pg: any) => (pg.props?.content ? { ...pg, props: { ...pg.props, content: pg.props.content.flatMap((c: any) => (c.props?.id !== p.id ? [c] : p.free === 'yes' ? [] : [spacer])) } } : pg)) } } as any)
+      dispatch({ type: 'setUi', ui: { itemSelector: null } } as any)
+      return
+    }
+    // The space this item took goes with it: if it had made room (while waiting for an answer, or after "In the layout"), the items it pushed down move back up and the page gets its height back; if it was the item holding the page open at the bottom, the page shrinks to fit what is left.
+    const undo = Number(p.pushed ?? p.room) || 0
+    const undoTop = p.pushed !== undefined ? p.pushTop ?? 0 : p.roomTop ?? 0
+    const bx = box.getBoundingClientRect()
+    const mine = target.getBoundingClientRect().bottom - bx.top
+    let lowest = 0
+    box.querySelectorAll<HTMLElement>('.free-layer .el[data-eid]').forEach((e) => {
+      if (e === target) return
+      const moved = undo && (parseFloat(e.style.top) || 0) >= undoTop + undo - 4
+      lowest = Math.max(lowest, e.getBoundingClientRect().bottom - bx.top - (moved ? undo : 0))
+    })
+    dispatch({ type: 'setData', data: { ...data, content: data.content.map((pg: any) => {
+      if (!pg.props?.content) return pg
+      const had = pg.props.content.some((c: any) => c.props?.id === p.id)
+      let freeH = pg.props.freeH
+      if (had && freeH) {
+        if (undo) freeH = Math.max(0, freeH - undo)
+        else if (mine + 56 >= freeH - 4) freeH = Math.max(300, Math.round(lowest + 56))
+      }
+      return { ...pg, props: { ...pg.props, ...(had && freeH !== pg.props.freeH ? { freeH } : {}), content: pg.props.content.filter((c: any) => c.props?.id !== p.id).map((c: any) => (had && undo && c.props.free === 'yes' && (c.props.y ?? 0) >= undoTop + undo - 4 ? { ...c, props: { ...c.props, y: (c.props.y ?? 0) - undo } } : c)) } }
+    }) } } as any)
     dispatch({ type: 'setUi', ui: { itemSelector: null } } as any)
   }
   // On a page whose items are already free-form, a new in-flow item sits at the top of the page. Keeping it in the layout makes room for it: everything free below its top moves down by its height and the page grows.
   const keepInLayout = () => {
-    if (p.pushed !== undefined) { save({ pending: false, pushed: undefined, pushTop: undefined }); return }
+    if (p.pushed !== undefined) { save({ pending: false, room: p.pushed, roomTop: p.pushTop, pushed: undefined, pushTop: undefined }); return }
     const b0 = box.getBoundingClientRect()
     const r = target.getBoundingClientRect()
     const top = r.top - b0.top
@@ -329,10 +426,37 @@ function FreeControls({ p, target }: { p: any; target: HTMLElement }) {
     const page = data.content.find((pg: any) => pg.props?.content?.some((c: any) => c.props?.id === p.id))
     const free = (page?.props.content ?? []).filter((c: any) => c.props.free === 'yes' && c.props.id !== p.id)
     if (!page || !free.length) { save({ pending: false }); return }
-    const els: Record<string, Record<string, unknown>> = { [p.id]: { pending: false } }
+    const els: Record<string, Record<string, unknown>> = { [p.id]: { pending: false, room: push, roomTop: Math.round(top) } }
     free.forEach((c: any) => { if ((c.props.y ?? 0) >= top - 4) els[c.props.id] = { y: (c.props.y ?? 0) + push } })
     const next: any = patchMany(data, page.props.id, els, {})
     dispatch({ type: 'setData', data: { ...next, content: next.content.map((pg: any) => (pg.props?.id === page.props.id ? { ...pg, props: { ...pg.props, freeH: (pg.props.freeH || Math.round(b0.height)) + push } } : pg)) } } as any)
+  }
+  // A new item dropped at a spot on a free-form page: "In the layout" keeps it right there and moves everything below it down by its height (the same movement the hover showed), growing the page.
+  const keepFreeInLayout = () => {
+    if (p.pushed !== undefined) { save({ pending: false, room: p.pushed, roomTop: p.pushTop, pushed: undefined, pushTop: undefined }); return }
+    const b0 = box.getBoundingClientRect()
+    const r = target.getBoundingClientRect()
+    const top = Math.round(r.top - b0.top)
+    const push = Math.round(r.height + 18)
+    const data: any = getPuck().appState.data
+    const page = data.content.find((pg: any) => pg.props?.content?.some((c: any) => c.props?.id === p.id))
+    const free = (page?.props.content ?? []).filter((c: any) => c.props.free === 'yes' && c.props.id !== p.id)
+    if (!page) { save({ pending: false }); return }
+    const els: Record<string, Record<string, unknown>> = { [p.id]: { pending: false, room: push, roomTop: top } }
+    free.forEach((c: any) => { if ((c.props.y ?? 0) >= top - 4) els[c.props.id] = { y: (c.props.y ?? 0) + push } })
+    const next: any = patchMany(data, page.props.id, els, {})
+    dispatch({ type: 'setData', data: { ...next, content: next.content.map((pg: any) => (pg.props?.id === page.props.id ? { ...pg, props: { ...pg.props, freeH: Math.max(pg.props.freeH || 0, Math.round(b0.height) + push) } } : pg)) } } as any)
+  }
+  // "Float above" for an item dropped at a spot: it stays there and the items it had slid down go back up.
+  const floatFree = () => {
+    const undo = Number(p.pushed) || 0
+    if (!undo) { save({ pending: false }); return }
+    const data: any = getPuck().appState.data
+    const page = data.content.find((pg: any) => pg.props?.content?.some((c: any) => c.props?.id === p.id))
+    const els: Record<string, Record<string, unknown>> = { [p.id]: { pending: false, pushed: undefined, pushTop: undefined } }
+    ;(page?.props.content ?? []).forEach((c: any) => { if (c.props.free === 'yes' && c.props.id !== p.id && (c.props.y ?? 0) >= (p.pushTop ?? 0) + undo - 4) els[c.props.id] = { y: (c.props.y ?? 0) - undo } })
+    const next: any = patchMany(data, page.props.id, els, {})
+    dispatch({ type: 'setData', data: { ...next, content: next.content.map((pg: any) => (pg.props?.id === page.props.id ? { ...pg, props: { ...pg.props, freeH: Math.max(0, (pg.props.freeH || 0) - undo) } } : pg)) } } as any)
   }
   // Hovering "Float above" shows what it would do: the item's row closes up and a dashed outline stays where it would float.
   const preview = (on: boolean) => {
@@ -361,15 +485,15 @@ function FreeControls({ p, target }: { p: any; target: HTMLElement }) {
     <>
       {createPortal(
         <div className="mv-layer" onPointerDown={stopAll} onMouseDown={stopAll} onClick={stopAll} onDoubleClick={stopAll}>
-          {p.pending && !moving && (
+          {p.pending && !moving && !asking && (
             <div className="mv-toolbar mv-ask" style={toolbarPos}>
               <span>Place this item:</span>
-              <button type="button" title="Keep it in the page layout; the items around it make room (this is what you see now)" onPointerEnter={() => preview(false)} onPointerDown={act(() => { preview(false); keepInLayout() })}>In the layout</button>
-              <button type="button" title="Float it freely above the page: its row closes up and nothing else moves. Hover to mark where it will float." onPointerEnter={() => preview(true)} onPointerLeave={() => preview(false)} onPointerDown={act(() => { pinPage({ pending: false }, true); requestAnimationFrame(() => requestAnimationFrame(() => preview(false))) })}>Float above</button>
-              <button type="button" className="mv-del" title="Remove this item" onPointerDown={act(() => { preview(false); removeSelf() })}>🗑<span className="lbl"> Delete</span></button>
+              <button type="button" title="Keep it in the page layout; the items around it make room (this is what you see now)" onPointerEnter={() => preview(false)} onPointerDown={act(() => { preview(false); if (p.free === 'yes') keepFreeInLayout(); else keepInLayout() })}>In the layout</button>
+              <button type="button" title="Float it freely above the page: its row closes up and nothing else moves. Hover to mark where it will float." onPointerEnter={() => { if (p.free !== 'yes') preview(true) }} onPointerLeave={() => preview(false)} onPointerDown={act(() => { if (p.free === 'yes') { floatFree(); return } pinPage({ pending: false }, true); requestAnimationFrame(() => requestAnimationFrame(() => preview(false))) })}>Float above</button>
+              <button type="button" className="mv-del" title="Remove this item" onPointerDown={act(() => { preview(false); requestDelete() })}>🗑<span className="lbl"> Delete</span></button>
             </div>
           )}
-          <div className="mv-toolbar" style={moving || p.pending ? { display: 'none' } : toolbarPos}>
+          <div className="mv-toolbar" style={moving || p.pending ? { display: 'none' } : asking ? { ...toolbarPos, opacity: 0 } : toolbarPos}>
             {p.free === 'yes' && (
               <>
                 <button type="button" title="Bring to the very front" onPointerDown={act(() => reorder('front'))}>⇑<span className="lbl"> Front</span></button>
@@ -379,13 +503,21 @@ function FreeControls({ p, target }: { p: any; target: HTMLElement }) {
                 <button type="button" title="Stretch this item across the whole width of the page" onPointerDown={act(() => save({ x: 0, fw: 100, rot: 0 }))}>↔<span className="lbl"> Full width</span></button>
               </>
             )}
-            <button type="button" className="mv-del" title="Delete this item from the page" onPointerDown={act(removeSelf)}>🗑<span className="lbl"> Delete</span></button>
+            <button type="button" className="mv-del" title="Delete this item from the page" onPointerDown={act(requestDelete)}>🗑<span className="lbl"> Delete</span></button>
             <label className="mv-opacity" title="Opacity">
               Opacity
               <input type="range" min={5} max={100} step={5} value={p.opacity ?? 100} onPointerDown={(e) => e.stopPropagation()} onChange={(e) => save({ opacity: Number(e.target.value) })} />
               <b>{p.opacity ?? 100}%</b>
             </label>
           </div>
+          {asking && !moving && (
+            <div className="mv-toolbar mv-ask" style={{ ...toolbarPos, zIndex: 1001 }}>
+              <span>Delete this item:</span>
+              <button type="button" className="mv-del" title="Delete the element and give back the room it took: the items after it move up and the page gets shorter" onPointerDown={act(() => removeSelf(false))}>Remove the space too</button>
+              <button type="button" title={p.free === 'yes' ? 'Delete only the element; everything else stays where it is' : 'Delete only the element; an empty Space of the same height stays in its place'} onPointerDown={act(() => removeSelf(true))}>Keep the space</button>
+              <button type="button" onPointerDown={act(() => setAsking(false))}>Cancel</button>
+            </div>
+          )}
       <Moveable
         ref={mv}
         target={target}
@@ -408,7 +540,7 @@ function FreeControls({ p, target }: { p: any; target: HTMLElement }) {
         horizontalGuidelines={[0, box.clientHeight / 2, box.clientHeight]}
         bounds={{ left: -(target.offsetWidth - 40), top: -(target.offsetHeight - 40), right: box.clientWidth + target.offsetWidth - 40, bottom: box.clientHeight + Math.max(target.offsetHeight, 1200) }}
         onDragStart={() => { busy(true); setMoving(true) }}
-        onResizeStart={() => { busy(true); setMoving(true) }}
+        onResizeStart={() => { heldBottom.current = target.getBoundingClientRect().bottom - box.getBoundingClientRect().top; busy(true); setMoving(true) }}
         onRotateStart={() => { busy(true); setMoving(true) }}
         onDrag={(e) => { e.target.style.transform = e.transform }}
         onDragEnd={(e) => { busy(false); setMoving(false); if (e.isDrag) commit() }}
@@ -467,6 +599,8 @@ function El({ p, type, secAlign, children }: { p: any; type: string; secAlign?: 
       width: p.fw ? `${p.fw}%` : p.width && p.width !== 'full' ? WIDTH[p.width] : 'min(55%, 420px)',
     })
     if (p.fh) st.height = `${p.fh}px`
+    // reading order for narrow screens: top to bottom, then left to right, as on the wide page
+    ;(st as any)['--ord'] = Math.round((p.y ?? 40) * 1000 + (p.x ?? 8) * 10)
   } else if (p.width && p.width !== 'full') {
     st.width = WIDTH[p.width]
     st.marginLeft = align === 'left' ? 0 : 'auto'
@@ -482,7 +616,7 @@ function El({ p, type, secAlign, children }: { p: any; type: string; secAlign?: 
   const body = (
     <div ref={ref} className={cls} data-eid={p.id} data-fullw={free && (p.x ?? 0) <= 0.5 && (p.fw ?? 0) >= 99.5 ? 'yes' : undefined} data-group={p.group || undefined} data-align={align} style={st} {...(free && editing ? { onPointerDown: stopAll, onMouseDown: stopAll, onClick: stopAll } : {})}>
       {off && <span className="off-badge">Hidden</span>}
-      <div key={`${anim}-${p.animDelay}`} className={inner} style={anim && p.animDelay ? { animationDelay: `${p.animDelay}s` } : undefined}>{children}</div>
+      <div key={`${anim}-${p.animDelay}`} className={inner} style={{ ...(anim && p.animDelay ? { animationDelay: `${p.animDelay}s` } : {}), ...(p.textSize && p.textSize !== 100 ? { zoom: p.textSize / 100 } : {}) }}>{children}</div>
       {editing && node && p.id && <FreeControls p={p} target={node} />}
     </div>
   )
@@ -531,6 +665,13 @@ function BreakApart() {
     </div>
   )
 }
+/** Shown under the RSVP button's fields: what the button does, and a shortcut to Build step 4. */
+function RsvpNote() {
+  const env = useRsvpEnv()
+  return <div className="rsvp-note">One RSVP covers every function a guest is invited to.{env?.rsvp.replyBy ? ` Replies close on ${fmtLong(env.rsvp.replyBy)}.` : ''}</div>
+}
+const rsvpNoteField = { type: 'custom' as const, label: 'How it works', render: () => <RsvpNote /> }
+const rsvpSettingsField = { type: 'custom' as const, label: 'Settings', render: () => <button type="button" className="btn" onClick={() => window.dispatchEvent(new CustomEvent('wb-open-build', { detail: { step: 4, tab: 'rsvp' } }))}>Guests and RSVP settings</button> }
 const splitField = { type: 'custom' as const, label: 'Pieces', render: () => <BreakApart /> }
 
 /* ---------- Selecting several things at once (shift-click), grouping, and editing the template's decoration ---------- */
@@ -539,7 +680,7 @@ const splitField = { type: 'custom' as const, label: 'Pieces', render: () => <Br
 let msel: { page: string; ids: string[] } = { page: '', ids: [] }
 const mselSubs = new Set<() => void>()
 const getMsel = () => msel
-const setMsel = (page: string, ids: string[]) => { msel = { page, ids }; mselSubs.forEach((f) => f()) }
+export const setMsel = (page: string, ids: string[]) => { msel = { page, ids }; mselSubs.forEach((f) => f()) }
 const subMsel = (f: () => void) => { mselSubs.add(f); return () => { mselSubs.delete(f) } }
 const useMsel = () => useSyncExternalStore(subMsel, getMsel, getMsel)
 
@@ -972,6 +1113,17 @@ function ReuseStyle() {
 }
 const sectionDefaults = { show: 'yes', inMenu: 'yes', invite: 'everyone', themeId: 'linen', layout: 'right', align: 'left', spacing: 'comfortable', bg: 'theme', bgMode: 'theme', bgColour: '#1d3b57', bgImage: 'sea', photo: 'arch', freeH: 0 }
 
+function RsvpBlock() {
+  const env = useRsvpEnv()
+  return (
+    <>
+      <p className="eyebrow">{env?.rsvp.replyBy ? `Kindly reply by ${fmtLong(env.rsvp.replyBy)}` : 'Kindly reply'}</p>
+      <h2 className="title sz-m">Will you celebrate with us?</h2>
+      <p className="meta">One reply covers every celebration you’re invited to.</p>
+      <RsvpButton label="RSVP" className="pink" />
+    </>
+  )
+}
 const NAV = SUGGESTED_EVENTS.map((e) => e.name)
 const dates = SUGGESTED_EVENTS.map((e) => e.date).sort()
 
@@ -986,10 +1138,7 @@ export const config: Config<any> = {
           <SiteNav style={t} links={SUGGESTED_EVENTS.map((e) => ({ id: e.id, name: e.name }))} />
           {children}
           <section className="sec rsvp-block" style={t}>
-            <p className="eyebrow">Kindly reply by 11 Jan 2027</p>
-            <h2 className="title sz-m">Will you celebrate with us?</h2>
-            <p className="meta">One reply covers every celebration you’re invited to.</p>
-            <span className="btn-rsvp pink">RSVP</span>
+            <RsvpBlock />
           </section>
           <footer className="site-foot" style={t}>
             <span className="mono">A &amp; A</span>
@@ -1001,7 +1150,7 @@ export const config: Config<any> = {
   },
   categories: {
     pages: { title: 'Pages', components: ['Cover', 'Event'] },
-    elements: { title: 'Page elements', components: ['Heading', 'Welcome', 'Dates', 'Details', 'Rsvp', 'Eyebrow', 'Title', 'InfoLine'] },
+    elements: { title: 'Page elements', components: ['Heading', 'Welcome', 'Dates', 'Details', 'Rsvp', 'Eyebrow', 'Title', 'InfoLine', 'Spacer'] },
     // These all have a tile in the Add tab, so they are hidden from the block list to avoid showing them twice.
     library: { title: 'Library', visible: false, components: ['Countdown', 'Text', 'Garland', 'Sketch', 'Map', 'Monogram', 'DressCode', 'PapelPicado', 'MarigoldGarland', 'SketchCactus', 'SketchMarigold', 'SketchPaisley', 'SketchMoon', 'SketchMandap', 'SketchChandelier'] },
   },
@@ -1043,6 +1192,13 @@ export const config: Config<any> = {
       fields: { text: { type: 'text' }, size: { type: 'radio', options: opts(['s', 'm', 'l']) }, ...elFields },
       defaultProps: { text: 'Title', size: 'm', ...elDefaults },
       render: (p: any) => <El p={p} type="title"><h2 className={`title sz-${p.size}`}>{p.text}</h2></El>,
+    },
+    Spacer: {
+      label: 'Space',
+      fields: { height: { type: 'number', label: 'Space height (px)', min: 4, max: 1200, step: 4 }, ...elFields },
+      defaultProps: { height: 80, ...elDefaults, spacing: 'none' },
+      // Empty room. In the layout it pushes the next elements down and makes the page taller; free-form it is a box you can resize. It is shown hatched in the editor and invisible on the site.
+      render: (p: any) => <El p={p} type="spacer"><div className={`spacer ${p.puck?.isEditing ? 'spacer-edit' : ''}`} style={{ height: p.fh ? '100%' : `${p.height ?? 80}px`, minHeight: p.fh ? undefined : undefined }}>{p.puck?.isEditing && <span>Space · {p.fh ? Math.round(p.fh) : p.height ?? 80}px</span>}</div></El>,
     },
     InfoLine: {
       label: 'Info line',
@@ -1101,9 +1257,9 @@ export const config: Config<any> = {
     },
     Rsvp: {
       label: 'RSVP button',
-      fields: { label: { type: 'text' }, ...elFields },
-      defaultProps: { label: 'RSVP', ...elDefaults },
-      render: (p: any) => <El p={p} type="rsvp"><span className="btn-rsvp">{p.label}</span></El>,
+      fields: { label: { type: 'text', label: 'Button label' }, style: { type: 'radio', label: 'Style', options: [{ label: 'Solid', value: 'solid' }, { label: 'Outline', value: 'outline' }] }, colour: { type: 'text', label: 'Colour (hex, empty = theme colour)' }, note: rsvpNoteField, settings: rsvpSettingsField, ...elFields },
+      defaultProps: { label: 'RSVP', style: 'solid', colour: '', ...elDefaults },
+      render: (p: any) => <El p={p} type="rsvp"><RsvpButton label={p.label} outline={p.style === 'outline'} colour={p.colour || undefined} editing={!!p.puck?.isEditing} /></El>,
     },
     Text: {
       fields: { text: { type: 'textarea' }, ...elFields },
@@ -1140,6 +1296,35 @@ export const config: Config<any> = {
 }
 
 /** Set by the Add tab when you tap an item and choose where it goes, so the insert that follows needs no further question. */
+/** Where the pointer is (in the editor canvas's own coordinates) while something is dragged in, so a drop on a free-form page lands exactly where it was shown. Kept up to date by the top bar. */
+export const dragPointer: { x: number; y: number; t: number } = { x: 0, y: 0, t: 0 }
+/** Items that have just been switched from floating to "In the layout": once the room is made they need no further question. */
+const autoConfirm = new Set<string>()
+/** Where a new item dragged over a free-form page would sit: centred on the pointer, at its own size. null when the pointer is not over such a page. */
+let lastSpot: { t: number; v: NonNullable<ReturnType<typeof dropSpotNow>> } | null = null
+/** The spot the hover outline showed last (kept for a moment, so a drop whose pointer ended over the nav or a gap still lands where the outline was). */
+export function dropSpot() {
+  return dropSpotNow()
+}
+/** Called by the hover outline each frame, so the drop uses exactly the spot that was shown. */
+export const rememberSpot = (v: ReturnType<typeof dropSpotNow>) => { lastSpot = v ? { t: Date.now(), v } : null }
+export const recentSpot = () => (lastSpot && Date.now() - lastSpot.t < 2500 ? lastSpot.v : null)
+function dropSpotNow() {
+  const doc = (document.querySelector('iframe') as HTMLIFrameElement | null)?.contentDocument
+  if (!doc || Date.now() - dragPointer.t > 5000) return null
+  const sec = [...doc.querySelectorAll<HTMLElement>('.sec')].find((s) => { const r = s.getBoundingClientRect(); return dragPointer.x >= r.left && dragPointer.x <= r.right && dragPointer.y >= r.top && dragPointer.y <= r.bottom })
+  const inner = sec?.querySelector<HTMLElement>('.sec-inner')
+  if (!inner || !inner.querySelector('.free-layer .el[data-eid]')) return null
+  const cs = doc.documentElement.style
+  const box = inner.getBoundingClientRect()
+  const h = parseFloat(cs.getPropertyValue('--ph-h')) || 56
+  const pw = cs.getPropertyValue('--ph-w')
+  const wpx = !pw || pw.endsWith('%') ? box.width : parseFloat(pw) || box.width
+  const fw = wpx >= box.width - 1 ? 100 : round1((wpx / box.width) * 100)
+  const x = fw === 100 ? 0 : round1(clamp(((dragPointer.x - box.left - wpx / 2) / box.width) * 100, 0, 100 - fw))
+  const y = Math.max(0, Math.round(dragPointer.y - box.top - h / 2))
+  return { inner, box, x, y, fw, h }
+}
 export const placement: { next: null | { mode: 'layout' | 'float'; props?: Record<string, unknown> } } = { next: null }
 // An item dragged in from the Components list is marked `pending` once (on insert only, never on load), so the editor can ask where to place it.
 for (const c of Object.values(config.components as Record<string, any>)) {
@@ -1147,7 +1332,11 @@ for (const c of Object.values(config.components as Record<string, any>)) {
     if (trigger !== 'insert') return { props: d.props }
     const m = placement.next
     placement.next = null
-    return m ? { props: { ...d.props, ...(m.mode === 'float' ? m.props : {}) } } : { props: { ...d.props, pending: true } }
+    if (m) return { props: { ...d.props, ...(m.mode === 'float' ? m.props : {}) } }
+    // Dropped on a page whose items are already free-form: the item starts exactly where the pointer was (its centre on the pointer), still waiting for "In the layout / Float above".
+    const spot = (lastSpot && Date.now() - lastSpot.t < 1500 ? lastSpot.v : null) ?? dropSpot()
+    if (spot) return { props: { ...d.props, free: 'yes', x: spot.x, y: spot.y, fw: spot.fw, pending: true, grow: spot.y + spot.h + 56 > spot.box.height ? true : undefined } }
+    return { props: { ...d.props, pending: true } }
   }
 }
 

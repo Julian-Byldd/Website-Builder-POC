@@ -1,4 +1,4 @@
-import type { Tone, AppState, El, ElType, Household, Section, Theme } from './types'
+import type { Tone, AppState, El, ElType, Household, InviteLink, RsvpSettings, Section, Theme } from './types'
 import rajwada from '../templates/rajwada.json'
 import sheeshMahal from '../templates/sheesh-mahal.json'
 import linen from '../templates/linen.json'
@@ -157,8 +157,18 @@ export const DEFAULT_GUESTS: Household[] = [
   { id: 'g3', name: 'Mehta family', size: 5, group: 'family', events: ['reception'] },
   { id: 'g4', name: 'College friends', size: 6, group: 'friends', events: ['reception'] },
   { id: 'g5', name: 'Work friends', size: 4, group: 'friends', events: ['reception'] },
-  { id: 'g6', name: 'Wedding party', size: 8, group: 'party', events: ['reception'] },
 ]
+
+export const DEFAULT_LINKS: InviteLink[] = [
+  { id: 'l1', name: 'Family & close friends', events: ['reception'], shared: false, created: '6 Dec', replies: 0, guests: 0,
+    people: [{ name: 'Asha Verma', email: 'asha.verma@example.com' }, { name: 'Rohan Mehta', email: 'rohan.mehta@example.com' }, { name: 'Priya Nair', email: 'priya.nair@example.com' }, { name: 'Kabir Shah', email: 'kabir.shah@example.com' }] },
+  { id: 'l2', name: 'Wedding guests', events: ['reception'], shared: false, created: '7 Dec', replies: 0, guests: 0,
+    people: [{ name: 'Meera Iyer', email: 'meera.iyer@example.com' }, { name: 'Dev Kapoor', email: 'dev.kapoor@example.com' }, { name: 'Sara Khan', email: 'sara.khan@example.com' }] },
+]
+export const DEFAULT_RSVP: RsvpSettings = {
+  replyBy: '2027-11-11', onlyOwn: true, password: false, passcode: '',
+  questions: { reception: { ask: 'Will you join us?', follow: 'Shuttle back to the hotel?' } },
+}
 
 export const initialState = (): AppState => ({
   mode: 'build',
@@ -167,6 +177,8 @@ export const initialState = (): AppState => ({
   guests: structuredClone(DEFAULT_GUESTS),
   memories: [],
   photos: [],
+  links: structuredClone(DEFAULT_LINKS),
+  rsvp: structuredClone(DEFAULT_RSVP),
   sections: [HOME, ...SUGGESTED_EVENTS.map((s) => structuredClone(s))],
   selectedId: 'reception',
   elSelected: null,

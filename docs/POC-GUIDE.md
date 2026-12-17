@@ -187,6 +187,19 @@ Build edits the same JSON as Customise. For example, a name typed in step 2 upda
 
 How it connects: `adapter.ts` presents the Puck pages as the app state the Build steps already understand (`toState`) and writes any change back into the pages (`fromState`). `createApi` in `src/api.ts` holds the operations; the Build steps call them and never touch Puck directly.
 
+### Step 4 in detail: invitation links and RSVP
+
+- **Guests & RSVP tab:** Invitation links (one per group, with its events, Copy link, Share on WhatsApp, Preview, Edit, More), Households, Responses, RSVP (reply-by date, status, a question and optional follow-up per event) and Privacy (show only the events on each link, optional password). **Photos & memories** is the second tab.
+- **Connected to the RSVP button:** the button on the site (and the RSVP block at the bottom) uses these settings. The reply-by date is shown on the site and the button turns into "RSVP closed" after it. On the live site the button opens a reply form with the questions from step 4. With "Only show the events on each link" on, a guest who opened `?link=<id>` sees only that link's events. Replies are kept in this browser and counted in Responses.
+- In Customise, selecting an RSVP button shows Button label, Style (Solid/Outline), Colour, a note with the reply-by date and a **Guests and RSVP settings** button that opens Build step 4.
+
+### Placement, outlines and deleting
+
+- **Drop where you hover:** dragging a new item over a page with free-form items shows a dashed box at the exact spot and slides the items below it down. The item lands there. *In the layout* keeps the shift; *Float above* slides the others back.
+- **Which page:** while you drag a new item, a blue badge at the top of the page under the pointer says where it will go, for example "Adding to Event 1 · Welcome party · top of the page". The pointer decides the page and whether the item goes above the first element or after the last. Dropping in the top or bottom margin of a page (or in the gap between pages) keeps it on that page.
+- **Outlines:** a dashed outline is drawn around every element, photo and decoration on the pages while you drag a new item, while you move an element, and while the selected element's Position is *Flow with the page*.
+- **Deleting gives the space back:** deleting an item that made room (waiting for an answer, or placed *In the layout*) moves the items below it back up and restores the page height. Deleting the item that held a page open at the bottom shrinks the page to fit what is left.
+
 ## Interactions
 
 - **Reorder pages:** drag the grip in Structure, or use the arrows. The cover stays first.
@@ -256,3 +269,20 @@ Possible next steps:
 - [ ] Remove the classic editor once Puck covers everything
 - [ ] Turn the AI editing back on in the UI
 - [ ] Export the site as static HTML
+
+## Deleting an item that takes room
+
+When you delete an item that takes room in the layout (a flow item, a free item you placed "In the layout", or the item holding the page open at the bottom), a bar asks what to do:
+
+- **Remove the space too**: the items below move up and the page gets shorter.
+- **Keep the space**: only the element goes. A flow item is replaced by an empty Space of the same height; a free item is removed and everything else stays where it is.
+- **Cancel**: nothing is deleted.
+
+A floating item that takes no room is deleted straight away. Delete key and the toolbar Delete button behave the same.
+
+## Also added
+
+- Text size (S/M/L slider, 50–300%) in the right panel for every element.
+- Mobile keeps the desktop reading order (top-to-bottom, then left-to-right).
+- **Space** element: an empty block of a chosen height; add it "In the layout" to make a page taller.
+- Invitation links: create (two steps), edit (events with dates, shared-link warning) and send pop-ups; two sample groups only.

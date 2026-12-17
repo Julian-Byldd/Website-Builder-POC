@@ -87,7 +87,30 @@ export interface Household {
   events: string[] // ids of events this household is invited to
 }
 
+/** A shareable invitation link: one per group of guests, with just their events. */
+export interface Person { name: string; email: string; sent?: boolean }
+export interface InviteLink {
+  people?: Person[] // who this link is for (sample names, no real people)
+  id: string
+  name: string
+  events: string[] // ids of the events on this link
+  shared: boolean
+  created: string // e.g. '6 Dec'
+  replies: number
+  guests: number
+}
+export interface RsvpQuestion { ask: string; follow: string }
+export interface RsvpSettings {
+  replyBy: string // ISO date, replies close after it
+  onlyOwn: boolean // each link shows only its own events
+  password: boolean
+  passcode: string
+  questions: Record<string, RsvpQuestion> // per event id
+}
+
 export interface AppState {
+  links?: InviteLink[]
+  rsvp?: RsvpSettings
   mode: 'build' | 'customise'
   step: 1 | 2 | 3 | 4
   slug: string // website link: <slug>.indianweddings.com

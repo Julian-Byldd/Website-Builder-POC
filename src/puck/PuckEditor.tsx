@@ -3,7 +3,7 @@ import { Drawer, Puck, Render, useGetPuck, usePuck } from '@measured/puck'
 import type { Data } from '@measured/puck'
 import '@measured/puck/puck.css'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { LIB_COMPONENT, config, initialData, newEvent, placement } from './config'
+import { LIB_COMPONENT, config, initialData, newEvent, placement, dragPointer, dropSpot, recentSpot, rememberSpot, setMsel } from './config'
 import { LIBRARY, SKETCHES } from '../data'
 import { LIB_VARS, Thumb } from '../components/LeftPanel'
 import { PHOTO_ART, THEMES, themeOf } from '../data'
@@ -20,6 +20,7 @@ import { createApi } from '../api'
 import { PreviewCtx } from '../previewContext'
 import type { SitePreview } from '../previewContext'
 import { fromState, toState } from './adapter'
+import { setRsvpEnv } from './rsvpEnv'
 import type { AppState } from '../types'
 import { applyTemplate, applyThemeAll, applyTone, commonFunctionTheme, currentTemplate, currentTone } from './site'
 
@@ -151,12 +152,86 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
     return () => window.removeEventListener('resize', f)
   })
   const { appState, dispatch, history } = usePuck()
+  // A press on the empty canvas around the pages (outside every page and its controls) deselects whatever is selected.
+  useEffect(() => {
+    const doc = (document.querySelector('iframe') as HTMLIFrameElement | null)?.contentDocument
+    if (!doc) return
+    const off = (e: PointerEvent) => {
+      const t = e.target as HTMLElement | null
+      if (!t || t.closest('.sec, .mv-toolbar, .moveable-control-box, .rsvp-modal, [data-puck-component], [data-puck-dropzone], [class*="ActionBar"], [class*="DropZone"], [class*="Overlay"]')) return
+      setMsel('', [])
+      dispatch({ type: 'setUi', ui: { itemSelector: null } } as any)
+    }
+    doc.addEventListener('pointerdown', off, true)
+    return () => doc.removeEventListener('pointerdown', off, true)
+  })
+  // The RSVP button's "Guests and RSVP settings" opens Build at step 4.
+  useEffect(() => {
+    const open = (e: Event) => {
+      const d = (e as CustomEvent).detail ?? {}
+      try { sessionStorage.setItem('wb-guests-tab', d.tab ?? '') } catch { /* ignore */ }
+      const cur = appState.data
+      dispatch({ type: 'setData', data: fromState(cur, { ...toState(cur), step: d.step ?? 4 }) } as any)
+      setMode('build')
+    }
+    window.addEventListener('wb-open-build', open)
+    return () => window.removeEventListener('wb-open-build', open)
+  })
   // While an item is being dragged, the page under the pointer is lit up (CSS .puck-dragging), border included, to show it can be dropped there.
   const dragging = !!(appState.ui as any).isDragging
+  const pagesRef = useRef<any[]>([])
+  pagesRef.current = ((appState.data as any).content ?? []).filter((c: any) => c.type === 'Cover' || c.type === 'Event')
   useEffect(() => {
     const body = (document.querySelector('iframe') as HTMLIFrameElement | null)?.contentDocument?.body
     body?.classList.toggle('puck-dragging', dragging)
+    body?.classList.toggle('mv-outlines', dragging)
     // The drop area of a page is only as tall as its elements, so the empty space under the last element was not a drop target and the item landed somewhere else than where it was shown. While dragging, every page's drop area is stretched down to the bottom edge of its page (padding and negative margin cancel out, so nothing moves).
+    // remember where the pointer is, in the canvas's own coordinates, so the drop can land exactly there
+    const ifr = document.querySelector('iframe') as HTMLIFrameElement | null
+    const track = (inFrame: boolean) => (e: PointerEvent) => {
+      if (inFrame) { dragPointer.x = e.clientX; dragPointer.y = e.clientY } else if (ifr) { const fr = ifr.getBoundingClientRect(); const k = fr.width / ifr.clientWidth || 1; dragPointer.x = (e.clientX - fr.left) / k; dragPointer.y = (e.clientY - fr.top) / k }
+      dragPointer.t = Date.now()
+    }
+    // While a NEW item is dragged over a free-form page: a dashed box shows where it will sit and the items below it slide down to make room (what "In the layout" will do). "Float above" leaves them where they were.
+    let raf = 0
+    const shifted: HTMLElement[] = []
+    const clearHover = () => { shifted.forEach((e) => { e.style.translate = '' }); shifted.length = 0; ifr?.contentDocument?.querySelectorAll('.mv-drop-ghost, .mv-page-badge').forEach((g) => g.remove()) }
+    const hover = () => {
+      raf = 0
+      if (!(window as any).__wbNewDrag) return
+      const sp = dropSpot()
+      rememberSpot(sp)
+      clearHover()
+      // Say which page the item will go into (the page under the pointer, or the nearest one when the pointer is in a gap), so dropping at the top or bottom of a page is a clear choice.
+      const doc = ifr?.contentDocument
+      const secs = doc ? Array.from(doc.querySelectorAll<HTMLElement>('.sec:not(.rsvp-block)')) : []
+      if (secs.length) {
+        let best = 0, bd = Infinity
+        secs.forEach((e, i) => { const r = e.getBoundingClientRect(); const d = dragPointer.y < r.top ? r.top - dragPointer.y : dragPointer.y > r.bottom ? dragPointer.y - r.bottom : 0; if (d < bd) { bd = d; best = i } })
+        const pg = pagesRef.current[best]
+        const r = secs[best].getBoundingClientRect()
+        const zone = dragPointer.y < r.top + 40 ? 'top' : dragPointer.y > r.bottom - 40 ? 'bottom' : ''
+        const badge = doc!.createElement('div')
+        badge.className = 'mv-page-badge'
+        badge.textContent = `Adding to ${pg ? (pg.type === 'Cover' ? 'Page 1 · Cover' : `Event ${pagesRef.current.slice(0, best).filter((x) => x.type === 'Event').length + 1} · ${pg.props?.name || 'Event'}`) : 'this page'}${zone ? ` · ${zone} of the page` : ''}`
+        secs[best].appendChild(badge)
+      }
+      if (!sp) return
+      const layer = sp.inner.querySelector<HTMLElement>('.free-layer')
+      if (!layer) return
+      const push = Math.round(sp.h + 18)
+      layer.querySelectorAll<HTMLElement>('.el[data-eid]').forEach((e) => {
+        if ((parseFloat(e.style.top) || 0) >= sp.y - 4) { e.style.translate = `0 ${push}px`; shifted.push(e) }
+      })
+      const g = layer.ownerDocument.createElement('div')
+      g.className = 'mv-drop-ghost'
+      g.style.cssText = `left:${sp.x}%;top:${sp.y}px;width:${sp.fw}%;height:${sp.h}px`
+      layer.appendChild(g)
+    }
+    const kick = () => { if (!raf) raf = requestAnimationFrame(hover) }
+    const tIn = track(true), tOut = track(false)
+    const mIn = (e: PointerEvent) => { tIn(e); kick() }, mOut = (e: PointerEvent) => { tOut(e); kick() }
+    if (dragging) { ifr?.contentDocument?.addEventListener('pointermove', mIn, true); document.addEventListener('pointermove', mOut, true) }
     const stretched: HTMLElement[] = []
     if (dragging && body) {
       body.querySelectorAll<HTMLElement>('.sec [data-puck-dropzone]').forEach((t) => {
@@ -166,21 +241,41 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
         if (extra > 0) { t.style.paddingBottom = `${extra}px`; t.style.marginBottom = `-${extra}px`; stretched.push(t) }
       })
     }
-    return () => { body?.classList.remove('puck-dragging'); stretched.forEach((t) => { t.style.paddingBottom = ''; t.style.marginBottom = '' }) }
+    return () => { cancelAnimationFrame(raf); clearHover(); if (dragging) (window as any).__wbNewDrag = false; ifr?.contentDocument?.removeEventListener('pointermove', mIn, true); document.removeEventListener('pointermove', mOut, true); body?.classList.remove('puck-dragging', 'mv-outlines'); stretched.forEach((t) => { t.style.paddingBottom = ''; t.style.marginBottom = '' }) }
   }, [dragging])
   // An item dropped in the gap between pages would sit outside any page, with no toolbar. Move it into the page above it (or below, for the first), marked as just added so the prompt asks where it goes.
   useEffect(() => {
     const content: any[] = (appState.data as any).content ?? []
     const bad = content.findIndex((c) => c.type !== 'Cover' && c.type !== 'Event')
     if (bad < 0) return
-    const pageAt = bad > 0 ? bad - 1 : content.findIndex((c) => c.type === 'Cover' || c.type === 'Event')
+    let pageAt = bad > 0 ? bad - 1 : content.findIndex((c) => c.type === 'Cover' || c.type === 'Event')
+    // Where the pointer was decides the page (and whether it goes above the first element or after the last), so a drop in the top or bottom margin of a page stays on that page.
+    let atTop = false
+    const doc = (document.querySelector('iframe') as HTMLIFrameElement | null)?.contentDocument
+    if (doc && Date.now() - dragPointer.t < 5000) {
+      const secs = Array.from(doc.querySelectorAll<HTMLElement>('.sec:not(.rsvp-block)'))
+      let best = -1, bd = Infinity
+      secs.forEach((e, i) => { const r = e.getBoundingClientRect(); const d = dragPointer.y < r.top ? r.top - dragPointer.y : dragPointer.y > r.bottom ? dragPointer.y - r.bottom : 0; if (d < bd) { bd = d; best = i } })
+      if (best >= 0) {
+        const pages = content.map((c, i) => [c, i] as const).filter(([c]) => c.type === 'Cover' || c.type === 'Event')
+        if (pages[best]) {
+          pageAt = pages[best][1]
+          const first = secs[best].querySelector<HTMLElement>('.sec-text .el:not(.is-free)')
+          atTop = dragPointer.y < secs[best].getBoundingClientRect().top + (first ? first.getBoundingClientRect().top - secs[best].getBoundingClientRect().top : 60) / 2 + 8 && dragPointer.y < (first ? first.getBoundingClientRect().top : 1e9)
+        }
+      }
+    }
     const page = content[pageAt]
     if (!page) return
-    const item = { ...content[bad], props: { ...content[bad].props, pending: true } }
-    const next = content.filter((_, i) => i !== bad).map((c) => (c === page ? { ...c, props: { ...c.props, content: [...(c.props.content ?? []), item] } } : c))
+    // The page already has free items: the item goes exactly where the hover outline was (same spot, same page), not into the flow.
+    const spot = recentSpot()
+    const freePage = (page.props.content ?? []).some((c: any) => c.props?.free === 'yes')
+    const place = spot && freePage && content[bad].props?.free !== 'yes' ? { free: 'yes', x: spot.x, y: spot.y, fw: spot.fw, grow: spot.y + spot.h + 56 > spot.box.height ? true : undefined } : {}
+    const item = { ...content[bad], props: { ...content[bad].props, ...place, pending: true } }
+    const next = content.filter((_, i) => i !== bad).map((c) => (c === page ? { ...c, props: { ...c.props, content: atTop ? [item, ...(c.props.content ?? [])] : [...(c.props.content ?? []), item] } } : c))
     dispatch({ type: 'setData', data: { ...(appState.data as any), content: next } } as any)
     const zone = `${page.props.id}:content`
-    setTimeout(() => dispatch({ type: 'setUi', ui: { itemSelector: { index: (page.props.content ?? []).length, zone } } } as any), 80)
+    setTimeout(() => dispatch({ type: 'setUi', ui: { itemSelector: { index: atTop ? 0 : (page.props.content ?? []).length, zone } } } as any), 80)
   }, [appState.data, dispatch])
   const width = appState.ui.viewports.current.width
   const mobile = width < 700
@@ -219,7 +314,7 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
 
 const ELNAME: Record<string, string> = {
   Heading: 'Names / heading', Welcome: 'Welcome text', Dates: 'Dates & location', Details: 'Event details', Countdown: 'Countdown',
-  Rsvp: 'RSVP button', Eyebrow: 'Small heading', Title: 'Title', InfoLine: 'Info line', Text: 'Text', Garland: 'Garland', Sketch: 'Sketch', Map: 'Map',
+  Rsvp: 'RSVP button', Eyebrow: 'Small heading', Title: 'Title', InfoLine: 'Info line', Spacer: 'Space', Text: 'Text', Garland: 'Garland', Sketch: 'Sketch', Map: 'Map',
 }
 
 /** Left panel: Website settings, cover and events, same layout as the main editor's Structure tab. */
@@ -384,6 +479,8 @@ function Photos() {
 /** Add tab: library tiles (tap to add, or drag onto a page), then Puck's own page and element blocks. */
 /** While an item is dragged over a page, Puck shows the dragged tile in the page. Tell the page how tall the real item will be (the same kind of item already on the page), so the placeholder takes exactly the room the item will. */
 function measureDrop(name: string) {
+  ;(window as any).__wbNewDrag = true
+  document.addEventListener('pointerup', () => { (window as any).__wbNewDrag = false }, { once: true, capture: true })
   const doc = (document.querySelector('iframe') as HTMLIFrameElement | null)?.contentDocument
   if (!doc) return
   // How each kind of item really sits on a page: its own width (full = the whole row) and height, in px.
@@ -395,7 +492,7 @@ function measureDrop(name: string) {
     : n === 'Map' ? { type: 'map', w: 420, h: 210 }
     : n === 'Countdown' ? { type: 'countdown', w: 210, h: 52 }
     : n === 'Rsvp' ? { type: 'rsvp', w: 200, h: 39 }
-    : { type: n.toLowerCase(), w: 'full', h: { Eyebrow: 14, Title: 50, InfoLine: 22, Heading: 74, Welcome: 92, Dates: 30, Details: 104, Text: 60 }[n] ?? 60 }
+    : { type: n.toLowerCase(), w: 'full', h: { Eyebrow: 14, Title: 50, InfoLine: 22, Heading: 74, Welcome: 92, Dates: 30, Details: 104, Text: 60, Spacer: 80 }[n] ?? 60 }
   const k = kind(name)
   const el = doc.querySelector<HTMLElement>(`.el-${k.type}`)
   // (Puck's wrapper adds the same gap around the placeholder that the real item gets, so only the item's own size is set here.)
@@ -406,7 +503,7 @@ function measureDrop(name: string) {
 }
 
 /** The page-element blocks (besides the library tiles above): each can be tapped or dragged. */
-const BLOCKS = ['Heading', 'Welcome', 'Dates', 'Details', 'Rsvp', 'Eyebrow', 'Title', 'InfoLine']
+const BLOCKS = ['Heading', 'Welcome', 'Dates', 'Details', 'Rsvp', 'Eyebrow', 'Title', 'InfoLine', 'Spacer']
 
 function AddTab({ children }: { children: React.ReactNode }) {
   const { appState, dispatch } = usePuck()
@@ -499,6 +596,7 @@ export default function PuckEditor() {
     return initialData()
   })
   // templates come from /api/templates; re-mount Puck only if that changed the list (before any edit is made)
+  useEffect(() => { setRsvpEnv(data) }, [data])
   const [tplCount, setTplCount] = useState(THEMES.length)
   useEffect(() => { loadTemplates().then(setTplCount) }, [])
   return (
@@ -507,7 +605,7 @@ export default function PuckEditor() {
         key={tplCount}
         config={config}
         data={data}
-        onChange={(d) => { try { localStorage.setItem(KEY, JSON.stringify(d)) } catch { /* too large */ } }}
+        onChange={(d) => { setRsvpEnv(d); try { localStorage.setItem(KEY, JSON.stringify(d)) } catch { /* too large */ } }}
         onPublish={(d) => { localStorage.setItem(KEY, JSON.stringify(d)); alert('Saved. Publishing is not built yet: the page is stored as JSON in this browser and shown at Preview site.') }}
         overrides={{
           fields: SettingsFields as any,

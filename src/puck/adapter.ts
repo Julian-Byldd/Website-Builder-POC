@@ -1,6 +1,6 @@
 import type { Data } from '@measured/puck'
-import { DEFAULT_GUESTS, themeOf } from './../data'
-import type { AppState, Household, Section, Tone } from '../types'
+import { DEFAULT_GUESTS, DEFAULT_LINKS, DEFAULT_RSVP, themeOf } from './../data'
+import type { AppState, Household, InviteLink, RsvpSettings, Section, Tone } from '../types'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
@@ -15,11 +15,21 @@ export interface Extra {
   step: 1 | 2 | 3 | 4
   templateId?: string
   tone?: Tone
+  links: InviteLink[]
+  rsvp: RsvpSettings
 }
 
-export const defaultExtra = (): Extra => ({ slug: 'your-names', guests: structuredClone(DEFAULT_GUESTS), memories: [], photos: [], step: 1, templateId: 'rajwada', tone: 'classic' })
+export const defaultExtra = (): Extra => ({ slug: 'your-names', guests: structuredClone(DEFAULT_GUESTS), memories: [], photos: [], step: 1, templateId: 'rajwada', tone: 'classic', links: structuredClone(DEFAULT_LINKS), rsvp: structuredClone(DEFAULT_RSVP) })
 
-export const getExtra = (d: Data): Extra => ({ ...defaultExtra(), ...((d.root as any)?.props?.extra ?? {}) })
+export const getExtra = (d: Data): Extra => {
+  const x: Extra = { ...defaultExtra(), ...((d.root as any)?.props?.extra ?? {}) }
+  // saved before the sample guests existed: swap the old four sample links for the two with names and emails
+  if (x.links.length && x.links.every((l) => !l.people) && x.links.every((l) => ['l1', 'l2', 'l3', 'l4'].includes(l.id))) x.links = structuredClone(DEFAULT_LINKS)
+  // drop the old sample groups (Bridesmaids, Groomsmen)
+  x.links = x.links.filter((l) => l.id !== 'l3' && l.id !== 'l4')
+  x.links = x.links.map((l) => (l.people ? l : { ...l, people: structuredClone(DEFAULT_LINKS.find((d) => d.id === l.id)?.people ?? []) }))
+  return x
+}
 
 const child = (page: any, type: string) => (page.props.content ?? []).find((c: any) => c.type === type)
 const yes = (v: unknown) => v !== 'no'
@@ -49,7 +59,7 @@ export function toState(d: Data): AppState {
       }
     })
   return {
-    mode: 'customise', step: x.step, slug: x.slug, guests: x.guests, memories: x.memories, photos: x.photos,
+    mode: 'customise', step: x.step, slug: x.slug, guests: x.guests, memories: x.memories, photos: x.photos, links: x.links, rsvp: x.rsvp,
     sections, selectedId: sections[1]?.id ?? 'cover', templateId: x.templateId, elSelected: null, tone: x.tone, device: 'desktop',
   }
 }
@@ -83,6 +93,7 @@ function pageFor(s: Section): any {
 
 /** Write the (possibly changed) AppState back into Puck's data, keeping everything the state doesn't describe. */
 export function fromState(prev: Data, st: AppState): Data {
+  const prevExtra = getExtra(prev)
   const old = new Map((prev.content as any[]).map((p) => [p.props.id, p]))
   const content = st.sections.map((s) => {
     const p = old.get(s.id)
@@ -103,7 +114,7 @@ export function fromState(prev: Data, st: AppState): Data {
       : patchChild(patchChild(out, 'Details', { date: s.date, time: s.time, venue: s.venue, dress: s.dress }), 'Countdown', { date: s.date })
     return out
   })
-  const extra: Extra = { slug: st.slug, guests: st.guests, memories: st.memories, photos: st.photos, step: st.step, templateId: st.templateId, tone: st.tone }
+  const extra: Extra = { slug: st.slug, guests: st.guests, memories: st.memories, photos: st.photos, step: st.step, templateId: st.templateId, tone: st.tone, links: st.links ?? prevExtra.links, rsvp: st.rsvp ?? prevExtra.rsvp }
   const root: any = prev.root ?? { props: {} }
   return { ...prev, root: { ...root, props: { ...(root.props ?? {}), extra, template: st.templateId ?? root.props?.template, tone: st.tone } }, content } as Data
 }
