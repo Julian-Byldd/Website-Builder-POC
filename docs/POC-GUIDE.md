@@ -257,7 +257,7 @@ How it works (`src/puck/config.tsx`):
 - **Photo is a page setting**, not a separate element on the canvas.
 - **Tone overwrites** hand-edited welcome text on event pages.
 - **Classic editor** (`/classic`) keeps its own saved data (`wb-poc-v4`) and is not synced with Puck.
-- **AI editing** (a prompt that proposes validated changes, with an offline keyword fallback) is written but turned off in the UI. The route needs `ANTHROPIC_API_KEY` to use Claude.
+- **AI editing** (a prompt that proposes validated changes, with an offline keyword fallback) is written but turned off in the UI. The route needs `OPENAI_API_KEY` to use Claude.
 - **Puck CSS is matched by partial class names** to restyle its header, so a Puck upgrade may need those rules checked.
 - **Not tried in a browser by the author:** most Puck screens and the Build flow on Puck data were checked only by type-check and page-load tests. Walk through them and report anything that doesn't update.
 
@@ -304,3 +304,28 @@ A floating item that takes no room is deleted straight away. Delete key and the 
 4. Local test: `NEXT_PUBLIC_ROOT_DOMAIN=localhost:3000`, then open `http://<slug>.localhost:3000`.
 
 A link belongs to the browser that first published it (a random key is kept there). Another browser publishing the same link gets "already belongs to another website". This is not real login; a real product needs accounts.
+
+## Backgrounds and blocks
+
+**Backgrounds** (select a page, Background): Theme, Colour, **Gradient** (14 presets or two custom colours and an angle), **Pattern** (14 patterns, any base colour, pattern colour and size), **Image** (the art, or your own upload; tint, blur, fixed/parallax) and **Video** (an .mp4 address, with tint). Text colour follows the background automatically.
+
+**Blocks** (Add tab): Image, Video, Button, Divider, Columns, and under "More blocks": Photo gallery, Slideshow, Quote, Schedule, Questions (FAQ), Social links, Embed (maps, Spotify, forms), Music, Hashtag, Card, Callout, Scrolling text, Contact, Gift registry, Icon list, Big numbers. All of them place freely, resize, animate and hide like the other elements. Code: `src/puck/blocks.tsx`, `src/puck/backgrounds.tsx`.
+
+## AI assistant: rebranding and placement
+
+- Needs `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`, default `gpt-4o`) in `.env`. Without a key it falls back to a simple offline keyword mode.
+- **Rebrand**: ask for a whole new theme ("make it Harry Potter friendly"). The AI runs `createTheme` (colours, Google font, frame/divider/button style, up to 5 sketch decorations, background pattern), then `setBackground`, rewrites each page's wording (`patchBlock`), renames events (`renamePage`) and adds a few themed blocks. It runs a second "finish this redesign" round automatically when the first reply only changed the look. The whole thing is one Undo.
+- The new look is saved in the site data (last 6 custom themes) and appears in each page's Theme dropdown. The header, footer and RSVP follow it, and the header lists the renamed events.
+- **Placement**: on free-placed items the AI can move and resize (`placeBlock`: x %, y px, width %, height, rotate, opacity, layer). Values are clamped to the page.
+- 19 extra sketch decorations (owl, castle, wand, book, diya, lotus, rings, crown…) are available to the AI and to the Sketch block.
+- The AI is told not to quote books, films or songs, and not to attribute quotes to famous people.
+
+## Moodboard
+
+A free-form board at `/moodboard` (React Flow + html-to-image). AI create can make 1 to 4 pictures at once, and Summarise / Suggest read the board as JSON plus a screenshot. Full details (props, API routes, env vars, adding a card type, board `version`) are in [MOODBOARD.md](MOODBOARD.md).
+
+## AI assistant: changing names and the monogram
+
+- The AI is sent the real text of every block (`texts` in the page context), so it can read what is on the site.
+- `replaceText` (find, replace) changes a name or word everywhere: titles, eyebrows, welcome text, event names, list items. Example: "Change Ankush to Rajat".
+- The header monogram and any Monogram block still showing "A · A" follow the initials of the cover title ("Jennifer & Rajat" gives "J & R").

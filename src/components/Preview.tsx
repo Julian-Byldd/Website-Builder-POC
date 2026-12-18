@@ -10,6 +10,7 @@ import type { El, Section } from '../types'
 import { Garland, MapArt, Sketch, ThemeDeco } from './Decor'
 import { PhotoArt } from './PhotoArt'
 import { SiteNav } from './SiteNav'
+import { initialsOf } from '../details'
 
 const noop = () => {}
 const DAY = 86_400_000
@@ -47,6 +48,7 @@ export function Preview({ sections, selectedId, elSelected, device, onSelect, on
       <div className={`frame ${device}`}>
         <SiteNav
           style={homeTheme.vars as CSSProperties}
+          mono={initialsOf(home?.title ?? '')}
           links={visible.filter((s) => s.inMenu).map((s) => ({ id: s.id, name: s.name, href: readOnly ? `#${idp}${s.id}` : undefined }))}
           onPick={(id) => !readOnly && onSelect(id)}
         />

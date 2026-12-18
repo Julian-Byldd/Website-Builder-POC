@@ -21,6 +21,8 @@ import { PreviewCtx } from '../previewContext'
 import type { SitePreview } from '../previewContext'
 import { fromState, toState } from './adapter'
 import { setRsvpEnv } from './rsvpEnv'
+import { AiChat } from './AiChat'
+import { BLOCK_LABEL, BLOCK_NAMES, BLOCK_TYPE } from './blocks'
 import { PublishDialog, readPublished } from './PublishDialog'
 import type { Published } from './PublishDialog'
 import { siteSlug } from '../details'
@@ -315,6 +317,7 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
         <a className="icon-btn" href="/preview" target="_blank" rel="noreferrer" title="Preview site"><Ico d={I.eye} size={17} /></a>
         <button className="btn light" onClick={publish}>Publish</button>
       </div>
+      <AiChat />
       {showPub && <PublishDialog data={appState.data} onClose={() => setShowPub(false)} onPublished={setPub} />}
       {mode === 'build' && <div className="build-overlay" style={{ top }}><BuildView onMode={setMode} /></div>}
     </div>
@@ -323,7 +326,7 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
 
 const ELNAME: Record<string, string> = {
   Heading: 'Names / heading', Welcome: 'Welcome text', Dates: 'Dates & location', Details: 'Event details', Countdown: 'Countdown',
-  Rsvp: 'RSVP button', Eyebrow: 'Small heading', Title: 'Title', InfoLine: 'Info line', Spacer: 'Space', Text: 'Text', Garland: 'Garland', Sketch: 'Sketch', Map: 'Map',
+  Rsvp: 'RSVP button', Eyebrow: 'Small heading', Title: 'Title', InfoLine: 'Info line', Spacer: 'Space', Image: 'Image', Video: 'Video', Button: 'Button', Divider: 'Divider', Columns: 'Columns', Text: 'Text', Garland: 'Garland', Sketch: 'Sketch', Map: 'Map',
 }
 
 /** Left panel: Website settings, cover and events, same layout as the main editor's Structure tab. */
@@ -501,7 +504,9 @@ function measureDrop(name: string) {
     : n === 'Map' ? { type: 'map', w: 420, h: 210 }
     : n === 'Countdown' ? { type: 'countdown', w: 210, h: 52 }
     : n === 'Rsvp' ? { type: 'rsvp', w: 200, h: 39 }
-    : { type: n.toLowerCase(), w: 'full', h: { Eyebrow: 14, Title: 50, InfoLine: 22, Heading: 74, Welcome: 92, Dates: 30, Details: 104, Text: 60, Spacer: 80 }[n] ?? 60 }
+    : n === 'Button' ? { type: 'button', w: 160, h: 42 }
+    : BLOCK_TYPE[n] ? { type: BLOCK_TYPE[n], w: 'full', h: ({ Gallery: 220, Slideshow: 280, Quote: 110, Timeline: 190, Faq: 150, Social: 44, Embed: 300, Audio: 64, Hashtag: 70, Card: 300, Callout: 80, Ticker: 34, Contact: 110, Registry: 170, IconList: 120, Stats: 70 } as Record<string, number>)[n] ?? 120 }
+    : { type: n.toLowerCase(), w: 'full', h: { Eyebrow: 14, Title: 50, InfoLine: 22, Heading: 74, Welcome: 92, Dates: 30, Details: 104, Text: 60, Spacer: 80, Image: 220, Video: 240, Divider: 20, Columns: 90 }[n] ?? 60 }
   const k = kind(name)
   const el = doc.querySelector<HTMLElement>(`.el-${k.type}`)
   // (Puck's wrapper adds the same gap around the placeholder that the real item gets, so only the item's own size is set here.)
@@ -512,7 +517,7 @@ function measureDrop(name: string) {
 }
 
 /** The page-element blocks (besides the library tiles above): each can be tapped or dragged. */
-const BLOCKS = ['Heading', 'Welcome', 'Dates', 'Details', 'Rsvp', 'Eyebrow', 'Title', 'InfoLine', 'Spacer']
+const BLOCKS = ['Heading', 'Welcome', 'Dates', 'Details', 'Rsvp', 'Eyebrow', 'Title', 'InfoLine', 'Spacer', 'Image', 'Video', 'Button', 'Divider', 'Columns']
 
 function AddTab({ children }: { children: React.ReactNode }) {
   const { appState, dispatch } = usePuck()
@@ -572,6 +577,17 @@ function AddTab({ children }: { children: React.ReactNode }) {
           {BLOCKS.map((name) => (
             <Drawer.Item key={name} name={name}>
               {() => <div className="tile text-tile" onPointerDown={() => measureDrop(name)} onClick={() => add(name)} title={`Add ${(config.components as any)[name].label ?? name} to the selected page`}><span>{(config.components as any)[name].label ?? name}</span></div>}
+            </Drawer.Item>
+          ))}
+        </div>
+      </Drawer>
+      <h3 className="lib-h">More blocks</h3>
+      <p className="hint tight">Gallery, slideshow, schedule, questions, gift registry and more.</p>
+      <Drawer>
+        <div className="tiles blocks">
+          {BLOCK_NAMES.map((name) => (
+            <Drawer.Item key={name} name={name}>
+              {() => <div className="tile text-tile" onPointerDown={() => measureDrop(name)} onClick={() => add(name)} title={`Add ${BLOCK_LABEL[name]} to the selected page`}>{BLOCK_LABEL[name]}</div>}
             </Drawer.Item>
           ))}
         </div>

@@ -62,7 +62,7 @@ export function AiPanel({ state, api, onClose }: { state: AppState; api: Api; on
                 </>
               ) : <p className="note">No changes found for that request. Try naming an event, a theme or a template.</p>}
               {res.skipped.length > 0 && <p className="note">Skipped {res.skipped.length} invalid change{res.skipped.length === 1 ? '' : 's'}.</p>}
-              {res.source === 'offline' && <p className="note">Offline mode: no AI key is set on the server, so simple keyword rules were used. Add <code>ANTHROPIC_API_KEY</code> for full AI edits.</p>}
+              {res.source === 'offline' && <p className="note">Offline mode: no AI key is set on the server, so simple keyword rules were used. Add <code>OPENAI_API_KEY</code> for full AI edits.</p>}
             </div>
           )}
         </div>

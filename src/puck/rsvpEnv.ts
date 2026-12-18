@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import type { Data } from '@measured/puck'
 import { getExtra } from './adapter'
+import { registerCustomThemes } from '../data'
+import { initialsOf } from '../details'
 import type { InviteLink, RsvpSettings } from '../types'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -10,6 +12,8 @@ export interface RsvpEnv {
   links: InviteLink[]
   events: { id: string; name: string }[]
   slug: string
+  /** The couple's initials from the cover title, for the header monogram. */
+  mono: [string, string]
   /** Each countdown follows the dates on its own page: the cover's Dates, or an event's Details. */
   cd: Record<string, { date: string; nights?: number; functions?: number }>
 }
@@ -20,6 +24,7 @@ const subs = new Set<() => void>()
 
 /** Called by whoever holds the data (the editor, the preview page). Only notifies when something relevant changed. */
 export function setRsvpEnv(d: Data) {
+  registerCustomThemes((d.root as any)?.props?.customThemes)
   const x = getExtra(d)
   const events = ((d.content as any[]) ?? []).filter((p) => p.type === 'Event' && p.props?.show !== 'no').map((p) => ({ id: p.props.id as string, name: (p.props.name as string) || 'Event' }))
   const cd: RsvpEnv['cd'] = {}
@@ -33,7 +38,10 @@ export function setRsvpEnv(d: Data) {
       else if (details?.date) cd[c.props.id] = { date: details.date }
     }
   }
-  const next: RsvpEnv = { rsvp: x.rsvp, links: x.links, events, slug: x.slug, cd }
+  const cover = ((d.content as any[]) ?? []).find((p) => p.type === 'Cover')
+  const kids: any[] = cover?.props?.content ?? []
+  const title = kids.find((c) => c.type === 'Heading')?.props?.title ?? kids.find((c) => c.type === 'Title')?.props?.text ?? ''
+  const next: RsvpEnv = { rsvp: x.rsvp, links: x.links, events, slug: x.slug, cd, mono: initialsOf(String(title)) }
   const k = JSON.stringify(next)
   if (k === key) return
   key = k; env = next

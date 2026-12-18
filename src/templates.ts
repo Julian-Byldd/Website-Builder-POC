@@ -1,4 +1,4 @@
-import { THEMES } from './data'
+import { SKETCH_VARIANTS, THEMES } from './data'
 import type { Theme } from './types'
 
 /**
@@ -94,7 +94,7 @@ export async function loadTemplates(): Promise<number> {
 }
 
 const ART_IMAGES = ['arch', 'sea', 'mandala', 'marigold']
-const ART_SKETCHES = ['cactus', 'marigold', 'paisley', 'moon', 'mandap', 'chandelier']
+const ART_SKETCHES = SKETCH_VARIANTS
 const ART_GARLANDS = ['marigold', 'papel']
 const ART_POSITIONS = ['top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right']
 

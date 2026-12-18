@@ -56,6 +56,14 @@ export function PublishDialog({ data, onClose, onPublished }: { data: Data; onCl
   }
   const copy = async () => { try { await navigator.clipboard.writeText(res?.url ?? siteUrl(slug)) } catch { /* blocked */ } setCopied(true); setTimeout(() => setCopied(false), 1600) }
   const open = (step: 2 | 4) => { onClose(); setTimeout(() => window.dispatchEvent(new CustomEvent('wb-open-build', { detail: { step } })), 50) }
+  // A fresh, empty website. The published one stays live at its own address; only the draft in this browser is cleared.
+  const startNew = () => {
+    const live = readPublished()
+    const msg = live ? `Start a completely new website?\n\n${siteHost(live.slug)} stays live as it is. This only clears the draft in this editor, so you can no longer edit that site from here.` : 'Start a completely new website? The current draft in this editor will be cleared.'
+    if (!confirm(msg)) return
+    localStorage.removeItem('wb-puck-v4'); localStorage.removeItem(PUB); localStorage.removeItem('wb-puck-mode')
+    location.reload()
+  }
   const liveUrl = res?.url ?? siteUrl(slug)
 
   return createPortal(
@@ -88,6 +96,7 @@ export function PublishDialog({ data, onClose, onPublished }: { data: Data; onCl
                 <p className="pub-note">Your edits are saved. Guests can’t see anything until you publish.</p>
                 <button className="pub-main" disabled={phase === 'busy' || !!problem} onClick={publish}>{phase === 'busy' ? 'Publishing…' : was && was.slug === slug ? 'Publish changes' : 'Publish website'}</button>
                 <button className="pub-second" onClick={onClose}>Customize more first</button>
+                <button className="pub-link plain" onClick={startNew}>Start a new website</button>
               </>
             ) : (
               <>
@@ -99,6 +108,7 @@ export function PublishDialog({ data, onClose, onPublished }: { data: Data; onCl
                 {res && res.domain.status === 'error' && <p className="pub-note">Meanwhile the site works at <a href={res.pathUrl} target="_blank" rel="noreferrer">{res.pathUrl}</a>.</p>}
                 <button className="pub-main" onClick={() => open(4)}>Send save the dates</button>
                 <button className="pub-second" onClick={onClose}>Keep editing</button>
+                <button className="pub-link plain" onClick={startNew}>Start a new website</button>
               </>
             )}
           </aside>

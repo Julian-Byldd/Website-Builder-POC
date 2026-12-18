@@ -72,3 +72,10 @@ export const stepDone = (st: AppState): boolean[] => [
 
 export const householdsFor = (st: AppState, eventId: string, group?: string) =>
   st.guests.filter((g) => g.events.includes(eventId) && (!group || group === 'everyone' || g.group === group)).length
+
+/** "Jennifer & Rajat" gives ["J", "R"]. A placeholder ("Partner one") or an empty side falls back to "A". */
+export function initialsOf(title: string): [string, string] {
+  const parts = (title || '').split(/&|\band\b/i).map((x) => x.trim())
+  const one = (x = '') => (!x || x === PH1 || x === PH2 ? 'A' : x[0].toUpperCase())
+  return [one(parts[0]), one(parts[1])]
+}

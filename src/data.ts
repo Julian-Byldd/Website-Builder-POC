@@ -26,6 +26,16 @@ export const FUNCTION_THEMES: Theme[] = [
 ]
 export const ALL_THEMES: Theme[] = [...THEMES, ...FUNCTION_THEMES]
 
+/** Themes made by the AI are saved inside the site (root.props.customThemes) and added here when the site is opened. */
+export const themeListeners = new Set<() => void>()
+export function registerCustomThemes(list: Theme[] | undefined) {
+  let changed = false
+  for (const t of list ?? []) {
+    const i = ALL_THEMES.findIndex((x) => x.id === t.id)
+    if (i >= 0) { if (JSON.stringify(ALL_THEMES[i]) !== JSON.stringify(t)) { ALL_THEMES[i] = t; changed = true } } else { ALL_THEMES.push(t); changed = true }
+  }
+  if (changed) themeListeners.forEach((f) => f())
+}
 export const themeOf = (id: string) => ALL_THEMES.find((t) => t.id === id) ?? THEMES[0]
 
 export const ADD_MIME = 'application/x-wb-add'
@@ -40,7 +50,8 @@ export const LIBRARY: LibItem[] = [
   { key: 'dresscode', label: 'Dress code', type: 'dresscode' },
   { key: 'text', label: 'Text', type: 'text', text: 'Add your own words here.' },
 ]
-export const SKETCHES: LibItem[] = ['cactus', 'marigold', 'paisley', 'moon', 'mandap', 'chandelier'].map((v) => ({
+export const SKETCH_VARIANTS = ['cactus', 'marigold', 'paisley', 'moon', 'mandap', 'chandelier', 'owl', 'candle', 'castle', 'stars', 'wand', 'book', 'key', 'diya', 'lotus', 'elephant', 'rings', 'palm', 'sun', 'heart', 'feather', 'lightning', 'clapper', 'balloon', 'crown']
+export const SKETCHES: LibItem[] = SKETCH_VARIANTS.map((v) => ({
   key: `sketch-${v}`, label: v[0].toUpperCase() + v.slice(1), type: 'sketch' as ElType, variant: v,
 }))
 export const libFind = (key: string) => [...LIBRARY, ...SKETCHES].find((l) => l.key === key)

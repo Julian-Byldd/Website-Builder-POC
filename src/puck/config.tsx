@@ -1,12 +1,15 @@
 'use client'
 import { ROOT_DOMAIN } from '../domain'
+import { BLOCK_NAMES, makeBlocks } from './blocks'
+import { BgLayer, bgBase, bgFields, gradOf, isPaintedBg } from './backgrounds'
+import { readImage } from '../image'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, PointerEvent as RPointerEvent, ReactNode } from 'react'
 import { createUsePuck, useGetPuck, usePuck } from '@measured/puck'
 import { createPortal } from 'react-dom'
 import Moveable from 'react-moveable'
 import type { Config, Data } from '@measured/puck'
-import { ALL_THEMES, PHOTO_ART, SUGGESTED_EVENTS, HOME, themeOf } from '../data'
+import { ALL_THEMES, PHOTO_ART, SUGGESTED_EVENTS, HOME, themeOf, themeListeners, SKETCH_VARIANTS } from '../data'
 import { PhotoArt } from '../components/PhotoArt'
 import { Garland, MapArt, Sketch, ThemeDeco, decoItems } from '../components/Decor'
 import type { DecoMap, DecoOverride } from '../components/Decor'
@@ -1002,6 +1005,31 @@ function DecoEditor({ p }: { p: any }) {
   )
 }
 
+/** Turns a pasted video link into something that can be shown: YouTube and Vimeo become an embed, a direct file plays as a video. */
+function videoSrc(url?: string): { kind: 'frame' | 'file'; url: string } | null {
+  const u = (url ?? '').trim()
+  if (!u) return null
+  const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/)
+  if (yt) return { kind: 'frame', url: `https://www.youtube.com/embed/${yt[1]}` }
+  const vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/)
+  if (vm) return { kind: 'frame', url: `https://player.vimeo.com/video/${vm[1]}` }
+  if (/^https?:\/\//.test(u) && /\.(mp4|webm|ogg)(\?|$)/i.test(u)) return { kind: 'file', url: u }
+  return null
+}
+/** Picture field: choose a file (it is shrunk and kept inside the site) or paste an address. */
+const imageField = {
+  type: 'custom' as const,
+  label: 'Picture',
+  render: ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
+    <div className="img-field">
+      {value && <img src={value} alt="" />}
+      <label className="btn wide">{value ? 'Change picture' : 'Choose a picture'}<input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) onChange(await readImage(f)) }} /></label>
+      <input type="text" placeholder="…or paste an image address" value={value?.startsWith('data:') ? '' : value ?? ''} onChange={(e) => onChange(e.target.value)} />
+      {value && <button type="button" className="btn wide" onClick={() => onChange('')}>Remove picture</button>}
+    </div>
+  ),
+}
+
 function SectionShell({ p, children }: { p: any; children: ReactNode }) {
   const theme = themeOf(p.themeId)
   const off = p.show === 'no'
@@ -1021,13 +1049,15 @@ function SectionShell({ p, children }: { p: any; children: ReactNode }) {
   if (num(p.padSide) !== undefined) { innerStyle.paddingLeft = p.padSide; innerStyle.paddingRight = p.padSide }
   if (num(p.gap) !== undefined) innerStyle.gap = p.gap
   const style: CSSProperties = { ...(theme.vars as CSSProperties) }
-  if (p.bgMode === 'colour') {
-    const ink = contrast(p.bgColour)
-    Object.assign(style, { '--bg': p.bgColour, '--bg2': p.bgColour, '--ink': ink, '--muted': ink, '--accent-ink': p.bgColour })
+  const base = bgBase(p)
+  let bgInk = '#ffffff'
+  if (base) {
+    bgInk = contrast(base)
+    Object.assign(style, { '--bg': base, '--bg2': p.bgMode === 'gradient' ? gradOf(p).b : base, '--ink': bgInk, '--muted': bgInk, '--accent-ink': base })
   }
   return (
     <section id={`pg-${p.id}`} className={`sec ${off ? 'is-off' : ''}`} data-theme={p.themeId} data-layout={hasPhoto ? p.layout : 'text'} data-align={p.align} data-spacing={p.spacing} data-bg={p.bgMode === 'theme' || !p.bgMode ? p.bg : 'theme'} data-photo-shape={theme.style?.photoShape} data-frame={theme.style?.frame} data-divider={theme.style?.divider} data-button={theme.style?.button} data-title={theme.style?.title} data-pattern={theme.style?.pattern} style={style}>
-      {p.bgMode === 'image' && <div className="sec-bgimg"><PhotoArt src={p.bgImage} /></div>}
+      <BgLayer p={p} ink={bgInk} />
       {off && <span className="off-badge">Hidden from your website</span>}
       <ThemeDeco themeId={p.themeId} bgMode={p.bgMode} deco={p.deco} editing={!!p.puck?.isEditing} />
       {p.puck?.isEditing && <DecoEditor p={p} />}
@@ -1053,13 +1083,13 @@ const sectionFields = {
   layout: { type: 'radio' as const, options: opts(['right', 'left', 'top', 'text']) },
   align: { type: 'radio' as const, options: opts(['left', 'center']) },
   spacing: { type: 'radio' as const, options: opts(['compact', 'comfortable', 'airy']) },
-  bgMode: { type: 'radio' as const, label: 'Background', options: opts(['theme', 'colour', 'image']) },
+  bgMode: { type: 'radio' as const, label: 'Background', options: opts(['theme', 'colour', 'gradient', 'pattern', 'image', 'video']) },
   bg: { type: 'radio' as const, label: 'Theme style (when Background is Theme)', options: [{ label: 'Default', value: 'theme' }, ...opts(['pattern', 'plain', 'accent'])] },
   bgColour: {
-    type: 'custom' as const, label: 'Colour (when Background is Colour)',
+    type: 'custom' as const, label: 'Colour (Colour, Pattern, or first colour of a Custom gradient)',
     render: ({ value, onChange }: any) => <input type="color" value={value || '#1d3b57'} onChange={(e) => onChange(e.target.value)} style={{ width: '100%', height: 36, background: 'none', border: 0 }} />,
   },
-  bgImage: { type: 'select' as const, label: 'Image (when Background is Image)', options: PHOTO_ART.map((p) => ({ label: p.label, value: p.id })) },
+  ...bgFields(imageField, PHOTO_ART.map((p) => ({ label: p.label, value: p.id }))),
   photo: { type: 'select' as const, options: PHOTO_ART.map((p) => ({ label: p.label, value: p.id })) },
   reuse: { type: 'custom' as const, label: 'Reuse this style', render: () => <ReuseStyle /> },
   show: { type: 'radio' as const, label: 'Visibility', options: [{ label: 'Show this page', value: 'yes' }, { label: 'Hide this page', value: 'no' }] },
@@ -1073,10 +1103,13 @@ const sectionFields = {
   content: { type: 'slot' as const },
 }
 
+// themes made by the AI appear in the page's Theme list
+themeListeners.add(() => { const o = sectionFields.themeId.options as { label: string; value: string }[]; o.splice(0, o.length, ...ALL_THEMES.map((t) => ({ label: t.name, value: t.id }))) })
+
 /** Picking a colour or an image is a clear request for that background, so switch the Background mode to match. */
 const autoBackground = (data: any, { changed, trigger }: any) => {
   if (trigger !== 'replace') return { props: data.props }
-  if (changed?.bgColour && data.props.bgMode !== 'colour') return { props: { ...data.props, bgMode: 'colour' } }
+  if (changed?.bgColour && !isPaintedBg(data.props.bgMode)) return { props: { ...data.props, bgMode: 'colour' } }
   if (changed?.bgImage && data.props.bgMode !== 'image') return { props: { ...data.props, bgMode: 'image' } }
   return { props: data.props }
 }
@@ -1100,7 +1133,7 @@ function CountdownView({ p: p0 }: { p: any }) {
   )
 }
 
-const STYLE_KEYS = ['layout', 'align', 'spacing', 'bg', 'bgMode', 'bgColour', 'bgImage'] as const
+const STYLE_KEYS = ['layout', 'align', 'spacing', 'bg', 'bgMode', 'bgColour', 'bgImage', 'bgGradient', 'bgColour2', 'bgAngle', 'bgPattern', 'bgPatternColour', 'bgScale', 'bgUpload', 'bgFixed', 'bgOverlay', 'bgBlur', 'bgVideo'] as const
 
 /** "Reuse this style": copy this page's layout, background and type to other pages, or reset to the theme's style. */
 function ReuseStyle() {
@@ -1131,7 +1164,7 @@ function ReuseStyle() {
     </div>
   )
 }
-const sectionDefaults = { show: 'yes', inMenu: 'yes', invite: 'everyone', themeId: 'linen', layout: 'right', align: 'left', spacing: 'comfortable', bg: 'theme', bgMode: 'theme', bgColour: '#1d3b57', bgImage: 'sea', photo: 'arch', freeH: 0 }
+const sectionDefaults = { show: 'yes', inMenu: 'yes', invite: 'everyone', themeId: 'linen', layout: 'right', align: 'left', spacing: 'comfortable', bg: 'theme', bgMode: 'theme', bgColour: '#1d3b57', bgImage: 'sea', bgGradient: 'marigold-sunset', bgColour2: '#0b1a28', bgPattern: 'dots', bgOverlay: 55, bgFixed: 'scroll', bgScale: 1, photo: 'arch', freeH: 0 }
 
 function RsvpBlock() {
   const env = useRsvpEnv()
@@ -1144,6 +1177,18 @@ function RsvpBlock() {
     </>
   )
 }
+/** The monogram block shows the couple's initials from the cover while its text is still the default "A · A"; typing your own text overrides it. */
+function MonogramView({ p }: { p: any }) {
+  const env = useRsvpEnv()
+  const auto = /^A\s*[·&]\s*A$/.test(String(p.text ?? '').trim())
+  return <El p={p} type="monogram"><span className="monogram">{auto && env ? `${env.mono[0]} · ${env.mono[1]}` : p.text}</span></El>
+}
+/** The site header lists the real event pages (so a renamed or added event shows up in the menu). */
+function SiteNavLive({ style }: { style: CSSProperties }) {
+  const env = useRsvpEnv()
+  const links = env?.events.length ? env.events : SUGGESTED_EVENTS.map((e) => ({ id: e.id, name: e.name }))
+  return <SiteNav style={style} links={links} mono={env?.mono} />
+}
 const NAV = SUGGESTED_EVENTS.map((e) => e.name)
 const dates = SUGGESTED_EVENTS.map((e) => e.date).sort()
 
@@ -1155,7 +1200,7 @@ export const config: Config<any> = {
       const t = th.vars as CSSProperties
       return (
         <div className="frame desktop puck-site" data-theme={th.id}>
-          <SiteNav style={t} links={SUGGESTED_EVENTS.map((e) => ({ id: e.id, name: e.name }))} />
+          <SiteNavLive style={t} />
           {children}
           <section className="sec rsvp-block" style={t}>
             <RsvpBlock />
@@ -1170,7 +1215,7 @@ export const config: Config<any> = {
   },
   categories: {
     pages: { title: 'Pages', components: ['Cover', 'Event'] },
-    elements: { title: 'Page elements', components: ['Heading', 'Welcome', 'Dates', 'Details', 'Rsvp', 'Eyebrow', 'Title', 'InfoLine', 'Spacer'] },
+    elements: { title: 'Page elements', components: ['Heading', 'Welcome', 'Dates', 'Details', 'Rsvp', 'Eyebrow', 'Title', 'InfoLine', 'Spacer', 'Image', 'Video', 'Button', 'Divider', 'Columns'] },
     // These all have a tile in the Add tab, so they are hidden from the block list to avoid showing them twice.
     library: { title: 'Library', visible: false, components: ['Countdown', 'Text', 'Garland', 'Sketch', 'Map', 'Monogram', 'DressCode', 'PapelPicado', 'MarigoldGarland', 'SketchCactus', 'SketchMarigold', 'SketchPaisley', 'SketchMoon', 'SketchMandap', 'SketchChandelier'] },
   },
@@ -1278,14 +1323,14 @@ export const config: Config<any> = {
       render: (p: any) => <El p={p} type="garland"><Garland variant={p.variant} /></El>,
     },
     Sketch: {
-      fields: { variant: { type: 'select', options: opts(['cactus', 'marigold', 'paisley', 'moon', 'mandap', 'chandelier']) }, ...elFields },
+      fields: { variant: { type: 'select', options: opts(SKETCH_VARIANTS) }, ...elFields },
       defaultProps: { variant: 'paisley', ...elDefaults },
       render: (p: any) => <El p={p} type="sketch"><Sketch variant={p.variant} /></El>,
     },
     Monogram: {
       fields: { text: { type: 'text' }, ...elFields },
       defaultProps: { text: 'A · A', ...elDefaults },
-      render: (p: any) => <El p={p} type="monogram"><span className="monogram">{p.text}</span></El>,
+      render: (p: any) => <MonogramView p={p} />,
     },
     DressCode: {
       label: 'Dress code',
@@ -1298,8 +1343,83 @@ export const config: Config<any> = {
       defaultProps: { label: 'Venue', ...elDefaults },
       render: (p: any) => <El p={p} type="map"><MapArt label={p.label} /></El>,
     },
+    Image: {
+      label: 'Image',
+      fields: {
+        src: imageField,
+        alt: { type: 'text', label: 'Description (for screen readers)' },
+        fit: { type: 'radio', label: 'Fit', options: [{ label: 'Fill', value: 'cover' }, { label: 'Whole picture', value: 'contain' }] },
+        shape: { type: 'radio', label: 'Shape', options: [{ label: 'Square', value: 'square' }, { label: 'Rounded', value: 'rounded' }, { label: 'Arch', value: 'arch' }, { label: 'Circle', value: 'circle' }] },
+        height: { type: 'number', label: 'Height (px)', min: 40, max: 1200, step: 10 },
+        ...elFields,
+      },
+      defaultProps: { src: '', alt: '', fit: 'cover', shape: 'rounded', height: 220, ...elDefaults },
+      render: (p: any) => (
+        <El p={p} type="image">
+          <div className={`blk-img shape-${p.shape}`} style={{ height: p.fh ? '100%' : `${p.height ?? 220}px` }}>
+            {p.src ? <img src={p.src} alt={p.alt ?? ''} style={{ objectFit: p.fit }} draggable={false} /> : <span>{p.puck?.isEditing ? 'Add an image in the panel on the right' : ''}</span>}
+          </div>
+        </El>
+      ),
+    },
+    Video: {
+      label: 'Video',
+      fields: { url: { type: 'text', label: 'Video link (YouTube, Vimeo or a .mp4)' }, height: { type: 'number', label: 'Height (px)', min: 80, max: 1000, step: 10 }, ...elFields },
+      defaultProps: { url: '', height: 240, ...elDefaults },
+      render: (p: any) => {
+        const src = videoSrc(p.url)
+        return (
+          <El p={p} type="video">
+            <div className="blk-video" style={{ height: p.fh ? '100%' : `${p.height ?? 240}px` }}>
+              {src?.kind === 'frame' ? <iframe src={src.url} title="Video" allow="fullscreen; picture-in-picture" allowFullScreen /> : src?.kind === 'file' ? <video src={src.url} controls playsInline /> : <span>{p.puck?.isEditing ? 'Paste a video link in the panel on the right' : ''}</span>}
+            </div>
+          </El>
+        )
+      },
+    },
+    Button: {
+      label: 'Button',
+      fields: {
+        label: { type: 'text', label: 'Button text' },
+        href: { type: 'text', label: 'Link (https://… or #page)' },
+        style: { type: 'radio', label: 'Style', options: [{ label: 'Solid', value: 'solid' }, { label: 'Outline', value: 'outline' }] },
+        colour: { type: 'text', label: 'Colour (hex, empty = theme colour)' },
+        ...elFields,
+      },
+      defaultProps: { label: 'Learn more', href: '', style: 'solid', colour: '', ...elDefaults },
+      render: (p: any) => (
+        <El p={p} type="button">
+          <a className={`blk-btn ${p.style}`} href={p.href || undefined} target={/^https?:/.test(p.href ?? '') ? '_blank' : undefined} rel="noreferrer" style={p.colour ? ({ '--bc': p.colour } as CSSProperties) : undefined} onClick={(e) => { if (p.puck?.isEditing || !p.href) e.preventDefault() }}>{p.label}</a>
+        </El>
+      ),
+    },
+    Divider: {
+      label: 'Divider',
+      fields: { style: { type: 'radio', label: 'Style', options: [{ label: 'Line', value: 'line' }, { label: 'Dots', value: 'dots' }, { label: 'Ornament', value: 'ornament' }] }, ...elFields },
+      defaultProps: { style: 'line', ...elDefaults },
+      render: (p: any) => <El p={p} type="divider"><div className={`blk-div ${p.style}`}>{p.style === 'ornament' ? <span>❖</span> : null}</div></El>,
+    },
+    Columns: {
+      label: 'Columns',
+      fields: {
+        count: { type: 'radio', label: 'Columns', options: [{ label: '2', value: 2 }, { label: '3', value: 3 }] },
+        col1: { type: 'textarea', label: 'Column 1' }, col2: { type: 'textarea', label: 'Column 2' }, col3: { type: 'textarea', label: 'Column 3 (when 3 columns)' },
+        ...elFields,
+      },
+      defaultProps: { count: 2, col1: 'First column. Write something here.', col2: 'Second column. Write something here.', col3: 'Third column.', ...elDefaults },
+      render: (p: any) => (
+        <El p={p} type="columns">
+          <div className="blk-cols" style={{ gridTemplateColumns: `repeat(${Number(p.count) === 3 ? 3 : 2}, minmax(0, 1fr))` }}>
+            {[p.col1, p.col2, p.col3].slice(0, Number(p.count) === 3 ? 3 : 2).map((t, i) => <p key={i} className="welcome free">{t}</p>)}
+          </div>
+        </El>
+      ),
+    },
   },
 }
+
+Object.assign(config.components as Record<string, any>, makeBlocks(El as any, elFields, elDefaults, imageField))
+;(config.categories as any).blocks = { title: 'More blocks', components: BLOCK_NAMES }
 
 /** Set by the Add tab when you tap an item and choose where it goes, so the insert that follows needs no further question. */
 /** Where the pointer is (in the editor canvas's own coordinates) while something is dragged in, so a drop on a free-form page lands exactly where it was shown. Kept up to date by the top bar. */
@@ -1354,12 +1474,12 @@ const alias = (base: string, label: string, props: Record<string, unknown>) => {
 const C = config.components as any
 C.PapelPicado = alias('Garland', 'Papel picado', { variant: 'papel' })
 C.MarigoldGarland = alias('Garland', 'Marigold garland', { variant: 'marigold' })
-for (const v of ['cactus', 'marigold', 'paisley', 'moon', 'mandap', 'chandelier']) C[`Sketch${v[0].toUpperCase()}${v.slice(1)}`] = alias('Sketch', v, { variant: v })
+for (const v of SKETCH_VARIANTS) C[`Sketch${v[0].toUpperCase()}${v.slice(1)}`] = alias('Sketch', v, { variant: v })
 
 /** Puck component name for each Add-tab library item. */
 export const LIB_COMPONENT: Record<string, string> = {
   papel: 'PapelPicado', 'marigold-garland': 'MarigoldGarland', monogram: 'Monogram', countdown: 'Countdown', map: 'Map', dresscode: 'DressCode', text: 'Text',
-  'sketch-cactus': 'SketchCactus', 'sketch-marigold': 'SketchMarigold', 'sketch-paisley': 'SketchPaisley', 'sketch-moon': 'SketchMoon', 'sketch-mandap': 'SketchMandap', 'sketch-chandelier': 'SketchChandelier',
+  ...Object.fromEntries(SKETCH_VARIANTS.map((v) => [`sketch-${v}`, `Sketch${v[0].toUpperCase()}${v.slice(1)}`])),
 }
 
 let n = 0
