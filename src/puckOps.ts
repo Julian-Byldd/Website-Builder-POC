@@ -19,6 +19,8 @@ export type PuckOp =
   | { op: 'addEvent'; name?: string }
   | { op: 'renamePage'; pageId: string; name: string }
   | { op: 'replaceText'; find: string; replace: string }
+  | { op: 'setDates'; pageId: string; date?: string; end?: string; time?: string }
+  | { op: 'shiftDates'; days: number; pageId?: string }
   | { op: 'createTheme'; theme: Record<string, any>; apply?: 'all' | 'events' | 'cover' }
 
 const comps = () => config.components as Record<string, any>
@@ -107,6 +109,19 @@ function checkField(f: any, v: unknown): unknown {
 }
 
 const pageFilter = (data: any, pageId: string) => (p: any) => (p.type === 'Cover' || p.type === 'Event') && (pageId === 'all' || (pageId === 'all-events' ? p.type === 'Event' : p.props.id === pageId))
+const ISO = /^\d{4}-\d{2}-\d{2}$/
+const isoOk = (v: unknown): v is string => typeof v === 'string' && ISO.test(v) && !Number.isNaN(new Date(v + 'T00:00:00Z').getTime()) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v
+const addDays = (iso: string, n: number) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
+const kid = (p: any, type: string) => (p.props.content ?? []).find((c: any) => c.type === type)
+/** A block's settings including the defaults it shows when the saved data leaves them out (the cover's Dates block is saved empty and shows the defaults). */
+const eff = (c: any) => (c ? { ...(comps()[c.type]?.defaultProps ?? {}), ...c.props } : undefined)
+const setKid = (p: any, type: string, patch: Record<string, unknown>) => ({ ...p, props: { ...p.props, content: (p.props.content ?? []).map((c: any) => (c.type === type ? { ...c, props: { ...c.props, ...patch } } : c)) } })
+/** The cover's first and last day follow the earliest and latest event date. */
+function syncCover(data: any) {
+  const days = data.content.filter((p: any) => p.type === 'Event').map((p: any) => eff(kid(p, 'Details'))?.date).filter(isoOk).sort()
+  if (!days.length) return data
+  return { ...data, content: data.content.map((p: any) => (p.type === 'Cover' && kid(p, 'Dates') ? setKid(p, 'Dates', { start: days[0], end: days[days.length - 1] }) : p)) }
+}
 const rid = (t: string) => `${t}-${Math.random().toString(36).slice(2, 8)}`
 
 /** Validate and apply. Returns the new data and a readable list of what happened. */
@@ -232,6 +247,48 @@ export function applyPuckOps(data: any, ops: PuckOp[]): { data: any; done: strin
         if (!n) { cur = before; n = run('gi') }
         if (!n) { bad(`“${find}” is not on the site`); break }
         done.push(`Replaced “${find}” with “${rep}” (${n} place${n === 1 ? '' : 's'})`)
+        break
+      }
+      case 'setDates': {
+        const targets = cur.content.filter(pageFilter(cur, o.pageId))
+        if (!targets.length) { bad('unknown page'); break }
+        if (o.date !== undefined && !isoOk(o.date)) { bad('date must be YYYY-MM-DD'); break }
+        if (o.end !== undefined && !isoOk(o.end)) { bad('end date must be YYYY-MM-DD'); break }
+        if (o.date === undefined && o.end === undefined && typeof o.time !== 'string') { bad('no date given'); break }
+        cur = { ...cur, content: cur.content.map((p: any) => {
+          if (!pageFilter(cur, o.pageId)(p)) return p
+          if (p.type === 'Cover') return kid(p, 'Dates') ? setKid(p, 'Dates', { ...(o.date ? { start: o.date } : {}), ...(o.end ? { end: o.end } : {}) }) : p
+          let q = p
+          if (o.date && kid(q, 'Details')) q = setKid(q, 'Details', { date: o.date, ...(typeof o.time === 'string' && o.time.length <= 30 ? { time: o.time } : {}) })
+          else if (typeof o.time === 'string' && o.time.length <= 30 && kid(q, 'Details')) q = setKid(q, 'Details', { time: o.time })
+          if (o.date && kid(q, 'Countdown')) q = setKid(q, 'Countdown', { date: o.date })
+          return q
+        }) }
+        if (o.date && targets.every((p: any) => p.type === 'Event')) cur = syncCover(cur)
+        done.push(`Set the date of ${targets.map(pageName).join(', ')} to ${[o.date, o.end].filter(Boolean).join(' – ') || o.time}`)
+        break
+      }
+      case 'shiftDates': {
+        const days = Math.round(Number(o.days))
+        if (!Number.isFinite(days) || days === 0 || Math.abs(days) > 730) { bad('days must be a number between -730 and 730'); break }
+        const scope = o.pageId || 'all'
+        const targets = cur.content.filter(pageFilter(cur, scope))
+        if (!targets.length) { bad('unknown page'); break }
+        let n = 0
+        const mv = (v: unknown) => (isoOk(v) ? addDays(v, days) : v)
+        cur = { ...cur, content: cur.content.map((p: any) => {
+          if (!pageFilter(cur, scope)(p)) return p
+          let q = p
+          if (p.type === 'Cover') { const d = eff(kid(q, 'Dates')); if (d) { q = setKid(q, 'Dates', { start: mv(d.start), end: mv(d.end) }); n++ } return q }
+          const d = eff(kid(q, 'Details'))
+          if (d && isoOk(d.date)) { q = setKid(q, 'Details', { date: mv(d.date) }); n++ }
+          const c = eff(kid(q, 'Countdown'))
+          if (c && isoOk(c.date)) q = setKid(q, 'Countdown', { date: mv(c.date) })
+          return q
+        }) }
+        if (!n) { bad('no dates to move'); break }
+        if (targets.some((p: any) => p.type === 'Event')) cur = syncCover(cur)
+        done.push(`Moved ${n} date${n === 1 ? '' : 's'} ${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'} ${days > 0 ? 'later' : 'earlier'}`)
         break
       }
       case 'createTheme': {

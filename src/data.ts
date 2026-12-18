@@ -36,6 +36,8 @@ export function registerCustomThemes(list: Theme[] | undefined) {
   }
   if (changed) themeListeners.forEach((f) => f())
 }
+/** The looks made by the AI assistant for this site (they sit in ALL_THEMES after the built-in templates and function themes). */
+export const customThemes = (): Theme[] => ALL_THEMES.filter((t) => !THEMES.some((x) => x.id === t.id) && !FUNCTION_THEMES.some((x) => x.id === t.id))
 export const themeOf = (id: string) => ALL_THEMES.find((t) => t.id === id) ?? THEMES[0]
 
 export const ADD_MIME = 'application/x-wb-add'

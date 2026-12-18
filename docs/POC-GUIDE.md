@@ -329,3 +329,19 @@ A free-form board at `/moodboard` (React Flow + html-to-image). AI create can ma
 - The AI is sent the real text of every block (`texts` in the page context), so it can read what is on the site.
 - `replaceText` (find, replace) changes a name or word everywhere: titles, eyebrows, welcome text, event names, list items. Example: "Change Ankush to Rajat".
 - The header monogram and any Monogram block still showing "A · A" follow the initials of the cover title ("Jennifer & Rajat" gives "J & R").
+
+## Why a published site can show "not published yet"
+
+Published sites are files in `SITES_DIR` on the server. On Render without a persistent disk, that folder is wiped on every deploy, so the link says "This website has not been published yet" even though your browser remembers publishing. Fix: add a Render disk (for example mounted at `/var/data`) and set `SITES_DIR=/var/data/sites` (and `MOODBOARD_DIR=/var/data/moodboard`), then publish again. The editor now checks the server when it opens and shows "Not published" if the copy is gone.
+
+## Saving your work on a database (no login)
+
+By default a draft lives in the browser's `localStorage`, so another browser starts empty. With `MONGODB_URI` set (a MongoDB Atlas free cluster works), the app also saves to the database:
+
+- **Project link.** The first visit makes a long secret token and puts it in the address (`/?projectId=…`). The "Copy project link" button in the top bar copies it. Opening that link in any browser loads the same project: the website, the moodboards (`/moodboard?projectId=…`), and what you published. Only a hash of the token is stored. Anyone who has the link can edit, so treat it like a password.
+- **Newest copy wins.** On opening, the server's copy is used if it is newer than the browser's, otherwise the browser's copy is uploaded. Edits are saved about 1.5 seconds after you stop.
+- **Published sites and moodboard pictures** are stored in the database too, so they survive redeploys without a Render disk (`SITES_DIR` / `MOODBOARD_DIR` are then not needed).
+- **Not synced yet:** RSVP replies given on a published site (still in the guest's browser).
+- Collections are created automatically on first use: `projects`, `sites`, `images`.
+- **Render has no managed MongoDB.** Create a free cluster on MongoDB Atlas, add a database user, allow network access (0.0.0.0/0 for a POC), copy the connection string, and set it on the Render web service as `MONGODB_URI` (optionally `MONGODB_DB`).
+- **Without `MONGODB_URI`** (for example on your own computer) everything is saved as files under `.data/`, as before.

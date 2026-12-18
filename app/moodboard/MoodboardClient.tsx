@@ -1,6 +1,7 @@
 'use client'
 import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
+import { projectToken, pullProject, pushProject, debouncer } from '../../src/projectSync'
 import { migrateBoard, type BoardData, type Brief, type GenerateArgs, type MoodboardHandle } from '../../src/components/moodboard/types'
 
 const Moodboard = dynamic(() => import('../../src/components/moodboard/Moodboard'), { ssr: false })
@@ -46,19 +47,35 @@ export default function MoodboardClient() {
   const ref = useRef<MoodboardHandle>(null)
   const KEY = useRef('wb-moodboard-haldi')
 
+  const token = useRef('')
+  const later = useRef(debouncer(1200))
   useEffect(() => {
     const q = new URLSearchParams(location.search)
     const id = (q.get('id') || 'haldi').replace(/[^a-z0-9-]/gi, '').slice(0, 40) || 'haldi'
     KEY.current = 'wb-moodboard-' + id
     setReadOnly(q.get('view') === '1')
-    let b: BoardData | undefined
-    try { b = migrateBoard(JSON.parse(localStorage.getItem(KEY.current) || 'null')) } catch { /* ignore */ }
-    setBoard(b ?? demoBoard())
     ;(window as unknown as { __moodboard?: unknown }).__moodboard = { get: () => ref.current }
+    ;(async () => {
+      const t = (token.current = projectToken())
+      let local: BoardData | undefined
+      try { local = migrateBoard(JSON.parse(localStorage.getItem(KEY.current) || 'null')) } catch { /* ignore */ }
+      const localAt = Number(localStorage.getItem(KEY.current + '-at')) || 0
+      const server = await pullProject(t)
+      const remote = server && server !== 'error' ? server.moodboards?.[id] : undefined
+      // the copy on the server wins when it is newer (a new browser has no local copy); otherwise this browser's copy is uploaded
+      if (remote && (!local || remote.at > localAt)) {
+        const b = migrateBoard(remote.board)
+        if (b) { try { localStorage.setItem(KEY.current, JSON.stringify(b)); localStorage.setItem(KEY.current + '-at', String(remote.at)) } catch { /* too large */ } ; setBoard(b); return }
+      }
+      if (local && server !== 'error') pushProject(t, { moodboard: { id, board: local, at: localAt || Date.now() } })
+      setBoard(local ?? demoBoard())
+    })()
   }, [])
 
   const save = (b: BoardData) => {
-    try { localStorage.setItem(KEY.current, JSON.stringify(b)) } catch { alert('The board is too big to save in this browser. Remove a few large pictures.') }
+    const at = Date.now()
+    try { localStorage.setItem(KEY.current, JSON.stringify(b)); localStorage.setItem(KEY.current + '-at', String(at)) } catch { alert('The board is too big to save in this browser. Remove a few large pictures.') }
+    later.current(() => { pushProject(token.current, { moodboard: { id: KEY.current.replace('wb-moodboard-', ''), board: b, at } }) })
   }
 
   if (!board) return <div style={{ height: '100vh', background: '#11110E' }} />

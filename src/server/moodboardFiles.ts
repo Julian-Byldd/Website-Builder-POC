@@ -1,6 +1,7 @@
 import { promises as fs } from 'fs'
 import path from 'path'
 import { randomBytes } from 'crypto'
+import { db, hasDb } from './db'
 
 /**
  * Moodboard pictures are stored as plain files in one folder. On Render, attach a persistent disk and point MOODBOARD_DIR at it
@@ -28,13 +29,21 @@ export async function saveImage(buf: Buffer): Promise<string> {
   if (buf.length > MAX_BYTES) throw new Error('That picture is too big (8 MB at most).')
   const ext = sniff(buf)
   if (!ext) throw new Error('That file is not a picture I can use (jpg, png, webp or gif).')
-  await fs.mkdir(dir(), { recursive: true })
   const name = `${randomBytes(12).toString('hex')}.${ext}`
+  if (hasDb()) {
+    await (await db()).collection<{ _id: string }>('images').insertOne({ _id: name, type: MIME[ext], bytes: buf, createdAt: new Date() } as never)
+    return `/api/moodboard/image/${name}`
+  }
+  await fs.mkdir(dir(), { recursive: true })
   await fs.writeFile(path.join(dir(), name), buf)
   return `/api/moodboard/image/${name}`
 }
 
 export async function readImage(name: string): Promise<{ data: Buffer; type: string } | null> {
   if (!isImageName(name)) return null
+  if (hasDb()) {
+    const r = await (await db()).collection<{ _id: string; type: string; bytes: { value(): Uint8Array } }>('images').findOne({ _id: name })
+    return r ? { data: Buffer.from(r.bytes.value()), type: r.type } : null
+  }
   try { return { data: await fs.readFile(path.join(dir(), name)), type: MIME[name.split('.')[1]] } } catch { return null }
 }

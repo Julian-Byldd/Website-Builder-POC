@@ -9,7 +9,7 @@ import { applyPuckOps, localPuckOps, puckContext, puckSchema } from '../puckOps'
 import type { PuckOp } from '../puckOps'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-interface Msg { role: 'user' | 'ai'; text: string; done?: string[]; skipped?: number; offline?: boolean; undone?: boolean }
+interface Msg { role: 'user' | 'ai'; text: string; done?: string[]; skipped?: number; offline?: boolean; undone?: boolean; before?: unknown }
 
 const IDEAS = [
   'Make the sangeet more playful',
@@ -24,7 +24,7 @@ const IDEAS = [
 /** A floating button that opens a chat sidebar. Each message becomes a short list of typed edits that are checked and applied to the site (Undo takes them back). */
 export function AiChat() {
   const getPuck = useGetPuck()
-  const { dispatch, history } = usePuck()
+  const { dispatch } = usePuck()
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -35,12 +35,23 @@ export function AiChat() {
   const send = async (t = text) => {
     const prompt = t.trim()
     if (!prompt || busy) return
+    // Typing "undo" must do what the Undo button does: put the page back exactly as it was before the last AI change
+    // (the model can only apply new changes, so it would restyle but leave the added blocks behind).
+    if (/^\s*(please\s+)?(undo|revert|go back|take (that|it) back)( that| it| the last (change|one))?\s*[.!]?\s*$/i.test(prompt)) {
+      let last = -1
+      msgs.forEach((m, k) => { if (m.role === 'ai' && m.before && !m.undone) last = k })
+      setText('')
+      if (last < 0) { setMsgs((m) => [...m, { role: 'user', text: prompt }, { role: 'ai', text: 'There is no AI change left to undo. Use the Undo arrow at the top for your own edits.' }]); return }
+      undo(last)
+      setMsgs((m) => [...m, { role: 'user', text: prompt }, { role: 'ai', text: 'Done. I put the page back exactly as it was before my last change.' }])
+      return
+    }
     setText(''); setBusy(true)
     const hist = msgs.slice(1).slice(-6).map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }))
     setMsgs((m) => [...m, { role: 'user', text: prompt }])
     try {
       const cur = getPuck().appState.data
-      const PUCK = ['addBlock', 'patchBlock', 'removeBlock', 'placeBlock', 'setBackground', 'addEvent', 'renamePage', 'createTheme', 'replaceText']
+      const PUCK = ['addBlock', 'patchBlock', 'removeBlock', 'placeBlock', 'setBackground', 'addEvent', 'renamePage', 'createTheme', 'replaceText', 'setDates', 'shiftDates']
       // One round = one request to the model plus checking and applying what it returned. Everything is kept in memory and put into the page once, so a single Undo takes the whole reply back.
       const round = async (text: string, data: any, history: { role: string; content: string }[]) => {
         const st = toState(data)
@@ -64,9 +75,10 @@ export function AiChat() {
         work = more.data; done = [...done, ...more.done]; skipped = [...skipped, ...more.skipped]
         res = { ...more, message: res.message || more.message }
       }
-      if (done.length) dispatch({ type: 'setData', data: work } as any)
+      // recordHistory so the editor's own Undo/Redo also see this change; `before` lets the chat's Undo put the page back exactly
+      if (done.length) dispatch({ type: 'setData', data: work, recordHistory: true } as any)
       setMsgs((m) => [...m.filter((x) => !x.text.startsWith('Look designed.')), {
-        role: 'ai', offline: res.offline, done, skipped: skipped.length,
+        role: 'ai', offline: res.offline, done, skipped: skipped.length, before: done.length ? cur : undefined,
         text: res.message || (done.length ? 'Done. I made these changes:' : res.offline ? 'I couldn’t work that out without an AI key. Try naming an event, a template or a theme.' : 'I didn’t find a change to make for that. Try naming an event, a theme or a template.'),
       }])
     } catch (e) {
@@ -74,7 +86,12 @@ export function AiChat() {
     }
     setBusy(false)
   }
-  const undo = (i: number) => { history.back(); setMsgs((m) => m.map((x, k) => (k === i ? { ...x, undone: true } : x))) }
+  const undo = (i: number) => {
+    const before = msgs[i]?.before
+    if (!before) return
+    dispatch({ type: 'setData', data: before, recordHistory: true } as any)
+    setMsgs((m) => m.map((x, k) => (k === i ? { ...x, undone: true } : x)))
+  }
 
   return createPortal(
     <>

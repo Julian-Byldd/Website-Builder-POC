@@ -7,6 +7,7 @@ import { fmtLong } from './rsvpEnv'
 import { autoSlug, getDetails, siteSlug, slugStatus } from '../details'
 import { siteHost, siteUrl } from '../domain'
 import { useTemplates } from '../useTemplates'
+import { projectToken, pushProject } from '../projectSync'
 
 export interface Published { slug: string; url: string; at: string }
 const PUB = 'wb-published'
@@ -15,7 +16,7 @@ export const readPublished = (): Published | null => { try { return JSON.parse(l
 /** A random key kept in this browser: it proves later publishes of the same link come from the same editor. */
 const publishKey = () => {
   let k = localStorage.getItem(KEYK)
-  if (!k) { k = (crypto.randomUUID?.() ?? String(Math.random()).slice(2) + Date.now()).replace(/-/g, '') + 'k'; localStorage.setItem(KEYK, k) }
+  if (!k) { k = (crypto.randomUUID?.() ?? String(Math.random()).slice(2) + Date.now()).replace(/-/g, '') + 'k'; localStorage.setItem(KEYK, k); pushProject(projectToken(), { meta: { publishKey: k } }) }
   return k
 }
 

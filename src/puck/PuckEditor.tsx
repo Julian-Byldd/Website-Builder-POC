@@ -24,6 +24,7 @@ import { setRsvpEnv } from './rsvpEnv'
 import { AiChat } from './AiChat'
 import { BLOCK_LABEL, BLOCK_NAMES, BLOCK_TYPE } from './blocks'
 import { PublishDialog, readPublished } from './PublishDialog'
+import { AT_KEY, debouncer, projectLink, projectToken, pullProject, pushProject } from '../projectSync'
 import type { Published } from './PublishDialog'
 import { siteSlug } from '../details'
 import { siteHost } from '../domain'
@@ -289,8 +290,18 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
     dispatch({ type: 'setUi', ui: { viewports: { ...appState.ui.viewports, current: { width: m ? 390 : 1280, height: 'auto' } } } } as any)
   const [showPub, setShowPub] = useState(false)
   const [pub, setPub] = useState<Published | null>(null)
-  useEffect(() => { setPub(readPublished()) }, [])
+  const [lost, setLost] = useState(false)
+  useEffect(() => {
+    const p = readPublished()
+    setPub(p)
+    // "Live" is remembered in this browser, so check the server really still has the site (a redeploy without a disk wipes it)
+    if (p) fetch(`/api/sites/${encodeURIComponent(p.slug)}`, { cache: 'no-store' }).then((r) => {
+      if (r.status === 404) { localStorage.removeItem('wb-published'); setPub(null); setLost(true) }
+    }).catch(() => { /* offline: keep what we know */ })
+  }, [])
   const slug = siteSlug(toState(appState.data))
+  const [copied, setCopied] = useState(false)
+  const copyLink = async () => { try { await navigator.clipboard.writeText(projectLink()) } catch { window.prompt('Copy your project link', projectLink()) } setCopied(true); setTimeout(() => setCopied(false), 1800) }
   const publish = () => {
     try { localStorage.setItem(KEY, JSON.stringify(appState.data)) } catch { /* too large */ }
     setShowPub(true)
@@ -304,8 +315,8 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
           <button className={mode === 'customise' ? 'on' : ''} onClick={() => setMode('customise')}><Ico d={I.pen} size={14} /> Customise</button>
         </div>
         <span className="url"><Ico d={I.globe} size={15} /> {siteHost(slug)}</span>
-        <span className="url-ico"><Ico d={I.cloud} size={16} /></span>
-        <span className={`status ${pub ? 'live' : ''}`}>{pub ? (pub.slug === slug ? '● Live' : '● Live at ' + siteHost(pub.slug)) : '● Not published'}</span>
+        <button className="btn collab" onClick={copyLink} title="Open this link in any browser to continue this project"><Ico d={I.cloud} size={15} /> {copied ? 'Link copied' : 'Copy project link'}</button>
+        <span className={`status ${pub ? 'live' : ''}`}>{pub ? (pub.slug === slug ? '● Live' : '● Live at ' + siteHost(pub.slug)) : lost ? '● Not published (the live copy is gone, publish again)' : '● Not published'}</span>
         <div className="grow" />
         <button className="btn collab"><Ico d={I.user} size={15} /> Add collaborators</button>
         <button className="icon-btn" disabled={!history.hasPast} onClick={history.back} title="Undo"><Ico d={I.undo} size={17} /></button>
@@ -318,7 +329,7 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
         <button className="btn light" onClick={publish}>Publish</button>
       </div>
       <AiChat />
-      {showPub && <PublishDialog data={appState.data} onClose={() => setShowPub(false)} onPublished={setPub} />}
+      {showPub && <PublishDialog data={appState.data} onClose={() => setShowPub(false)} onPublished={(p) => { setLost(false); setPub(p); pushProject(projectToken(), { meta: { published: p } }) }} />}
       {mode === 'build' && <div className="build-overlay" style={{ top }}><BuildView onMode={setMode} /></div>}
     </div>
   )
@@ -616,21 +627,55 @@ const KEY = 'wb-puck-v4'
 export default function PuckEditor() {
   const [mode, setMode] = useState<Mode>(() => { try { return localStorage.getItem('wb-puck-mode') === 'customise' ? 'customise' : 'build' } catch { return 'build' } })
   const changeMode = (m: Mode) => { setMode(m); try { localStorage.setItem('wb-puck-mode', m) } catch { /* ignore */ } }
-  const [data] = useState<Data>(() => {
-    try { const r = localStorage.getItem(KEY); if (r) return JSON.parse(r) } catch { /* ignore */ }
-    return initialData()
-  })
+  const [data, setData] = useState<Data | null>(null)
+  const token = useRef('')
+  const save = useRef(debouncer(1500))
+  // Load: the copy on the server wins if it is newer than the one in this browser (a new browser has none), otherwise this browser's copy is uploaded.
+  useEffect(() => {
+    let live = true
+    ;(async () => {
+      const t = (token.current = projectToken())
+      const server = await pullProject(t)
+      let raw: string | null = null
+      try { raw = localStorage.getItem(KEY) } catch { /* blocked */ }
+      const localAt = Number((() => { try { return localStorage.getItem(AT_KEY) } catch { return 0 } })()) || 0
+      let d: Data | null = null
+      if (server && server !== 'error' && server.data && Array.isArray(server.data.content) && (!raw || server.updatedAt > localAt)) {
+        d = server.data as Data
+        try { localStorage.setItem(KEY, JSON.stringify(d)); localStorage.setItem(AT_KEY, String(server.updatedAt)) } catch { /* too large */ }
+      } else {
+        try { if (raw) d = JSON.parse(raw) } catch { /* ignore */ }
+        if (d && server !== 'error') pushProject(t, { data: d }).then((at) => { if (at) try { localStorage.setItem(AT_KEY, String(at)) } catch { /* ignore */ } })
+      }
+      // what was published and the key that proves it is yours travel with the project
+      if (server && server !== 'error') {
+        try {
+          if (server.meta?.published) localStorage.setItem('wb-published', JSON.stringify(server.meta.published))
+          if (server.meta?.publishKey) localStorage.setItem('wb-publish-key', server.meta.publishKey)
+        } catch { /* ignore */ }
+      }
+      const key = (() => { try { return localStorage.getItem('wb-publish-key') } catch { return null } })()
+      if (key && server !== 'error' && !(server && server.meta?.publishKey)) pushProject(t, { meta: { publishKey: key } })
+      if (live) setData(d ?? initialData())
+    })()
+    return () => { live = false }
+  }, [])
   // templates come from /api/templates; re-mount Puck only if that changed the list (before any edit is made)
-  useEffect(() => { setRsvpEnv(data) }, [data])
+  useEffect(() => { if (data) setRsvpEnv(data) }, [data])
   const [tplCount, setTplCount] = useState(THEMES.length)
   useEffect(() => { loadTemplates().then(setTplCount) }, [])
+  if (!data) return <div className="puck-skin" style={{ display: 'grid', placeItems: 'center', height: '100vh', color: '#8d8a7a', font: '15px Inter, system-ui, sans-serif' }}>Loading your project…</div>
   return (
     <div className="puck-skin">
       <Puck
         key={tplCount}
         config={config}
         data={data}
-        onChange={(d) => { setRsvpEnv(d); try { localStorage.setItem(KEY, JSON.stringify(d)) } catch { /* too large */ } }}
+        onChange={(d) => {
+          setRsvpEnv(d)
+          try { localStorage.setItem(KEY, JSON.stringify(d)); localStorage.setItem(AT_KEY, String(Date.now())) } catch { /* too large */ }
+          save.current(() => { pushProject(token.current, { data: d }).then((at) => { if (at) try { localStorage.setItem(AT_KEY, String(at)) } catch { /* ignore */ } }) })
+        }}
         onPublish={(d) => { localStorage.setItem(KEY, JSON.stringify(d)); alert('Saved. Publishing is not built yet: the page is stored as JSON in this browser and shown at Preview site.') }}
         overrides={{
           fields: SettingsFields as any,

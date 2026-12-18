@@ -16,7 +16,7 @@ const TOOL = {
         items: {
           type: 'object',
           properties: {
-            op: { type: 'string', enum: ['setTone', 'applyTemplate', 'applyThemeAll', 'setTheme', 'patchSection', 'setVisible', 'patchElement', 'addElement', 'addBlock', 'patchBlock', 'removeBlock', 'placeBlock', 'setBackground', 'addEvent', 'renamePage', 'createTheme', 'replaceText'] },
+            op: { type: 'string', enum: ['setTone', 'applyTemplate', 'applyThemeAll', 'setTheme', 'patchSection', 'setVisible', 'patchElement', 'addElement', 'addBlock', 'patchBlock', 'removeBlock', 'placeBlock', 'setBackground', 'addEvent', 'renamePage', 'createTheme', 'replaceText', 'setDates', 'shiftDates'] },
             tone: { type: 'string' }, templateId: { type: 'string' }, themeId: { type: 'string' },
             sectionId: { type: 'string', description: 'a section id, or "all-events"' },
             elementId: { type: 'string' }, libKey: { type: 'string' }, visible: { type: 'boolean' },
@@ -39,6 +39,10 @@ const TOOL = {
             name: { type: 'string', description: 'event name for addEvent' },
             find: { type: 'string', description: 'replaceText: the exact word or name to find on the site (as shown in CURRENT PAGES)' },
             replace: { type: 'string', description: 'replaceText: what to put instead' },
+            date: { type: 'string', description: 'setDates: the event date (or the cover first day) as YYYY-MM-DD' },
+            end: { type: 'string', description: 'setDates on the cover: the last day, YYYY-MM-DD' },
+            time: { type: 'string', description: 'setDates: time of day as text, for example 7:00 pm' },
+            days: { type: 'number', description: 'shiftDates: days to move later (positive) or earlier (negative)' },
           },
           required: ['op'],
         },
@@ -66,6 +70,7 @@ export async function POST(req: Request) {
     'To add content use addBlock with a block from SCHEMA.blocks and write the real text yourself (schedule items, FAQ answers, quotes and so on) in props. For looks use setBackground (gradient, pattern, colour, image art, video). Never invent pictures or links: leave picture fields out. ' +
     'To move or resize an item use placeBlock, only on blocks marked free:true in CURRENT PAGES (x, y, width, height are their current values). x and width are percentages of the page width, y and height are pixels; to centre an item set x to (100 - width) / 2. Keep items inside the page and do not overlap others unless asked. If an item is not free, say so in your message instead of moving it. ' +
     'To change a name or word that appears in several places (for example the couple\'s name "Ankush" to "Rajat"), use ONE replaceText op with find and replace: it updates every title, eyebrow, welcome text, event name and the monogram on all pages. Read the real current words from the "texts" of each block in CURRENT PAGES; never invent names or write placeholders such as [other name]. If the word is not on the site, say so in message. ' +
+    'DATES: never use patchBlock for dates. When the person names ONE event ("make the wedding on 14th March", "move the Haldi") use setDates for that event only; use shiftDates only when they ask to move several events or everything together. To set one event use setDates with pageId and date (YYYY-MM-DD); it also updates that event\'s countdown and the cover\'s first and last day follow the earliest and latest event. For the cover\'s first and last day use setDates with pageId "cover", date and end. To move events together ("a week later", "two days earlier") use ONE shiftDates with days (and pageId "all" for cover and events, or "all-events"); it moves the cover range too, so do not also edit the cover. To put the events into a month ("make all events happen in April"), use setDates for each event with real dates in that month, keeping the order and the gaps between them. Read the current dates from the "texts" in CURRENT PAGES. When the person gives no year use the next occurrence after today (today is ' + new Date().toISOString().slice(0, 10) + '). ' +
     'WHEN ASKED TO THEME OR REBRAND THE SITE (for example "make it Harry Potter friendly", "make it look like a Bollywood film", "tropical beach"): do the whole job in one reply, as a designer would. ' +
     '1) createTheme first: pick colours, a font and shapes that clearly belong to that world (for a wizarding school: deep burgundy and gold, a Cinzel or IM Fell English font, arch frames, candle and moon decorations). Do not just recolour. ' +
     '2) setBackground for the pages: a pattern or gradient from the schema that fits (stars, lotus, diamonds, a dark gradient), ' +

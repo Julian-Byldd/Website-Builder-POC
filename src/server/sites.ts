@@ -2,6 +2,7 @@ import { promises as fs } from 'fs'
 import path from 'path'
 import { createHash } from 'crypto'
 import { PATH_MODE } from '../domain'
+import { db, hasDb } from './db'
 
 /**
  * Published sites are stored as one JSON file per site. On Render, attach a persistent disk and point SITES_DIR at it
@@ -14,6 +15,10 @@ const hash = (k: string) => createHash('sha256').update(k).digest('hex')
 export interface StoredSite { data: unknown; publishedAt: string; keyHash: string }
 
 export const readSite = async (slug: string): Promise<StoredSite | null> => {
+  if (hasDb()) {
+    const r = await (await db()).collection<{ _id: string; data: unknown; keyHash: string; publishedAt: Date }>('sites').findOne({ _id: slug })
+    return r ? { data: r.data, keyHash: r.keyHash, publishedAt: r.publishedAt.toISOString() } : null
+  }
   try { return JSON.parse(await fs.readFile(file(slug), 'utf8')) } catch { return null }
 }
 
@@ -21,6 +26,10 @@ export const readSite = async (slug: string): Promise<StoredSite | null> => {
 export async function saveSite(slug: string, data: unknown, key: string): Promise<'ok' | 'taken'> {
   const old = await readSite(slug)
   if (old && old.keyHash !== hash(key)) return 'taken'
+  if (hasDb()) {
+    await (await db()).collection<{ _id: string }>('sites').updateOne({ _id: slug }, { $set: { data: JSON.parse(JSON.stringify(data)), keyHash: hash(key), publishedAt: new Date() } } as never, { upsert: true })
+    return 'ok'
+  }
   await fs.mkdir(dir(), { recursive: true })
   const site: StoredSite = { data, publishedAt: new Date().toISOString(), keyHash: hash(key) }
   await fs.writeFile(file(slug), JSON.stringify(site))
@@ -31,6 +40,7 @@ export async function removeSite(slug: string, key: string): Promise<'ok' | 'den
   const old = await readSite(slug)
   if (!old) return 'missing'
   if (old.keyHash !== hash(key)) return 'denied'
+  if (hasDb()) { await (await db()).collection<{ _id: string }>('sites').deleteOne({ _id: slug }); return 'ok' }
   await fs.unlink(file(slug))
   return 'ok'
 }

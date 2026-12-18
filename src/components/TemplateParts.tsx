@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { THEMES, withTemplate } from '../data'
+import { ALL_THEMES, THEMES, withTemplate } from '../data'
 import type { Theme, AppState } from '../types'
 import type { Api } from '../App'
 import { Preview } from './Preview'
@@ -51,7 +51,7 @@ export function TemplateThumb({ id }: { id: string }) {
     )
   if (id !== 'linen') {
     // templates added through the API have no hand-drawn thumbnail: draw one from their own colours
-    const t = THEMES.find((x) => x.id === id)
+    const t = THEMES.find((x) => x.id === id) ?? ALL_THEMES.find((x) => x.id === id)
     const v = t?.vars ?? {}
     const shape = t?.style?.photoShape ?? 'rect'
     const fill = v['--accent'] ?? '#ccc'
@@ -83,7 +83,7 @@ export function TemplateThumb({ id }: { id: string }) {
 export function TemplatePreview({ tplId, state, api, onClose }: { tplId: string; state: AppState; api: Api; onClose: () => void }) {
   const sitePreview = useSitePreview()
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop')
-  const t = THEMES.find((x) => x.id === tplId)!
+  const t = (THEMES.find((x) => x.id === tplId) ?? ALL_THEMES.find((x) => x.id === tplId))!
   const themed = withTemplate(state.sections, tplId)
   const noop = () => {}
   return (

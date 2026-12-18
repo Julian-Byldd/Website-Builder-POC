@@ -5,13 +5,15 @@ import type { AppState } from '../../types'
 import type { Api } from '../../App'
 import { TemplateCard, TemplatePreview } from '../TemplateParts'
 
-const FILTERS = ['All templates', 'Royal & traditional', 'Modern & minimal', 'Floral & romantic', 'Luxury & editorial', 'Contemporary & elegant']
+const BASE_FILTERS = ['All templates', 'Royal & traditional', 'Modern & minimal', 'Floral & romantic', 'Luxury & editorial', 'Contemporary & elegant']
 
 export function TemplateStep({ state, api }: { state: AppState; api: Api }) {
-  const [filter, setFilter] = useState(FILTERS[0])
+  const [filter, setFilter] = useState(BASE_FILTERS[0])
   const [view, setView] = useState<string | null>(null)
   const current = api.templateId()
   const all = useTemplates()
+  // a chip for the looks the AI assistant made, shown once there is one
+  const FILTERS = all.some((t) => t.category === 'AI looks') ? [...BASE_FILTERS, 'AI looks'] : BASE_FILTERS
   const list = all.filter((t) => filter === FILTERS[0] || t.category === filter)
 
   return (
