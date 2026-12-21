@@ -70,6 +70,29 @@ export interface Theme {
   style?: TemplateStyle
   art?: TemplateArt
   preset?: Preset
+  /** Ready-made pieces this template puts on the cover page (stickers, polaroids, the envelope...). */
+  starter?: Starter
+  /** layout = a page per event; scrapbook = one card, events live in the Details sheet; website = one illustrated scrolling page with a section per event. Worked out from the template when missing. */
+  kind?: TemplateKind
+}
+export type TemplateKind = 'layout' | 'scrapbook' | 'website'
+export const KIND_LABEL: Record<TemplateKind, string> = { layout: 'Layouts', scrapbook: 'Scrapbook invitations', website: 'Illustrated websites' }
+export const KIND_NOTE: Record<TemplateKind, string> = {
+  layout: 'Classic designs. Every event you add becomes its own page.',
+  scrapbook: 'One illustrated card. Tap Details to see the events: a new event is added to that list, not as a page.',
+  website: 'One long illustrated page. A new event becomes a new section on it.',
+}
+export const templateKind = (t?: { id: string; kind?: TemplateKind; starter?: Starter }): TemplateKind =>
+  t?.kind ?? (t?.id.startsWith('garden-') ? 'website' : t?.starter?.cover?.some((b) => b.type === 'TapSticker') ? 'scrapbook' : 'layout')
+
+export interface Starter {
+  cover: { type: string; props: Record<string, unknown> }[]
+  /** Extra settings for the cover page itself (for example the narrow card shape). */
+  coverProps?: Record<string, unknown>
+  /** Existing cover pieces that stay and are moved into place, by block type. */
+  keep?: Record<string, Record<string, unknown>>
+  /** An opening page guests see first (a letter, an envelope...): its own page, laid out freely like the cover. */
+  opening?: { props?: Record<string, unknown>; content: { type: string; props: Record<string, unknown> }[] }
 }
 
 /** Layout a template applies to the pages (templates with different structure). */

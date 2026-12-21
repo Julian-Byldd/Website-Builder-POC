@@ -3,7 +3,7 @@ import { Drawer, Puck, Render, useGetPuck, usePuck } from '@measured/puck'
 import type { Data } from '@measured/puck'
 import '@measured/puck/puck.css'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { LIB_COMPONENT, config, initialData, newEvent, placement, dragPointer, dropSpot, recentSpot, rememberSpot, setMsel } from './config'
+import { MoodboardPicker, LIB_COMPONENT, config, initialData, newEvent, placement, dragPointer, dropSpot, recentSpot, rememberSpot, setMsel } from './config'
 import { LIBRARY, SKETCHES } from '../data'
 import { LIB_VARS, Thumb } from '../components/LeftPanel'
 import { PHOTO_ART, THEMES, themeOf } from '../data'
@@ -12,7 +12,7 @@ import { useTemplates } from '../useTemplates'
 import { readImage } from '../image'
 import { PhotoArt } from '../components/PhotoArt'
 import { useReorder } from '../hooks'
-import { TemplateCard } from '../components/TemplateParts'
+import { KindGroups, TemplateCard } from '../components/TemplateParts'
 import { SettingsPanel } from '../components/SettingsParts'
 import { BuildMode } from '../components/BuildMode'
 import { RightPanel } from '../components/RightPanel'
@@ -20,16 +20,19 @@ import { createApi } from '../api'
 import { PreviewCtx } from '../previewContext'
 import type { SitePreview } from '../previewContext'
 import { fromState, toState } from './adapter'
+import { canonOf, inDesktopView, needsView, settleView, toDesktopView } from './device'
 import { setRsvpEnv } from './rsvpEnv'
 import { AiChat } from './AiChat'
 import { BLOCK_LABEL, BLOCK_NAMES, BLOCK_TYPE } from './blocks'
+import { SCRAP_LABEL, STICKER_CATS, STICKER_IDS, StickerArt, stickerCat, stickerComponent, stickerLabel, stickerWidth } from './scrapbook'
+import { INTRO_KINDS } from './art'
 import { PublishDialog, readPublished } from './PublishDialog'
 import { AT_KEY, debouncer, projectLink, projectToken, pullProject, pushProject } from '../projectSync'
 import type { Published } from './PublishDialog'
 import { siteSlug } from '../details'
 import { siteHost } from '../domain'
 import type { AppState } from '../types'
-import { applyTemplate, applyThemeAll, applyTone, commonFunctionTheme, currentTemplate, currentTone } from './site'
+import { applyTemplate, applyThemeAll, exportTemplate, newEventFor, applyTone, commonFunctionTheme, currentTemplate, currentTone, migrateOpening, migrateCountdown } from './site'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** Page settings for a selected page: the same Theme / Layout / Background / Reuse / Visibility groups as the main editor. */
@@ -40,7 +43,8 @@ function PageSettings({ pageId }: { pageId: string }) {
   const state = useMemo(() => toState(data), [data])
   const set = useCallback(
     (fn: (s: AppState) => AppState) => {
-      const cur = getPuck().appState.data
+      // always work on the saved form: the desktop view swaps positions around (device.ts), and a template or other change must not see that swap
+      const cur = canonOf(getPuck().appState.data)
       dispatch({ type: 'setData', data: fromState(cur, fn(toState(cur))) } as any)
     },
     [dispatch, getPuck],
@@ -62,15 +66,15 @@ function SettingsFields({ children, itemSelector }: { children: React.ReactNode;
     const all: any[] = data.content
     const inPage = sel.zone && sel.zone !== 'default-zone'
     const page = inPage ? all.find((p) => sel.zone === `${p.props.id}:content`) : all[sel.index]
-    const pageName = !page ? '' : page.type === 'Cover' ? 'Home · cover' : page.props.name || page.props.content?.find((c: any) => c.type === 'Heading')?.props.title || 'Event'
+    const pageName = !page ? '' : page.type === 'Cover' ? 'Home · cover' : page.type === 'Opening' ? 'Opening page' : page.props.name || page.props.content?.find((c: any) => c.type === 'Heading')?.props.title || 'Event'
     const el = inPage && page ? page.props.content?.[sel.index] : null
     if (!el && page) return <PageSettings key={page.props.id} pageId={page.props.id} />
     return (
       <>
         <div className="sel-title">
           <small className="caps2">{el ? 'Element' : 'Page settings'}</small>
-          <h3>{el ? (ELNAME[el.type] ?? el.type) : pageName}</h3>
-          {el && <small className="crumb">{pageName} › {ELNAME[el.type] ?? el.type}</small>}
+          <h3>{el ? elName(el) : pageName}</h3>
+          {el && <small className="crumb">{pageName} › {elName(el)}</small>}
         </div>
         {children}
       </>
@@ -100,12 +104,10 @@ function SettingsFields({ children, itemSelector }: { children: React.ReactNode;
               <button className="icon close" onClick={() => setBrowse(false)}>✕</button>
             </div>
             <div className="modal-body">
-              <div className="tgrid">
-                {all.map((t) => (
-                  <TemplateCard key={t.id} t={t} on={t.id === template} useLabel="Use this template" onLabel="In use" disableOn
-                    onUse={() => (set(applyTemplate(data, t.id)), setBrowse(false))} />
-                ))}
-              </div>
+              <KindGroups list={all} render={(t) => (
+                <TemplateCard key={t.id} t={t} on={t.id === template} useLabel="Use this template" onLabel="In use" disableOn
+                  onUse={() => (set(applyTemplate(canonOf(data), t.id)), setBrowse(false))} />
+              )} />
             </div>
           </div>
         </div>
@@ -136,13 +138,13 @@ function BuildView({ onMode }: { onMode: (m: Mode) => void }) {
   const state = useMemo(() => toState(data), [data])
   const set = useCallback(
     (fn: (s: AppState) => AppState) => {
-      const cur = getPuck().appState.data
+      const cur = canonOf(getPuck().appState.data)
       dispatch({ type: 'setData', data: fromState(cur, fn(toState(cur))) } as any)
     },
     [dispatch, getPuck],
   )
   const api = useMemo(() => createApi(state, set, { setMode: onMode }), [state, set, onMode])
-  const preview: SitePreview = (sections) => <Render config={config} data={fromState(data, { ...state, sections })} />
+  const preview: SitePreview = (sections) => <Render config={config} data={fromState(canonOf(data), { ...state, sections })} />
   return (
     <PreviewCtx.Provider value={preview}>
       <BuildMode state={state} api={api} />
@@ -187,7 +189,7 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
   // While an item is being dragged, the page under the pointer is lit up (CSS .puck-dragging), border included, to show it can be dropped there.
   const dragging = !!(appState.ui as any).isDragging
   const pagesRef = useRef<any[]>([])
-  pagesRef.current = ((appState.data as any).content ?? []).filter((c: any) => c.type === 'Cover' || c.type === 'Event')
+  pagesRef.current = ((appState.data as any).content ?? []).filter((c: any) => c.type === 'Cover' || c.type === 'Event' || c.type === 'Opening')
   useEffect(() => {
     const body = (document.querySelector('iframe') as HTMLIFrameElement | null)?.contentDocument?.body
     body?.classList.toggle('puck-dragging', dragging)
@@ -220,7 +222,7 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
         const zone = dragPointer.y < r.top + 40 ? 'top' : dragPointer.y > r.bottom - 40 ? 'bottom' : ''
         const badge = doc!.createElement('div')
         badge.className = 'mv-page-badge'
-        badge.textContent = `Adding to ${pg ? (pg.type === 'Cover' ? 'Page 1 · Cover' : `Event ${pagesRef.current.slice(0, best).filter((x) => x.type === 'Event').length + 1} · ${pg.props?.name || 'Event'}`) : 'this page'}${zone ? ` · ${zone} of the page` : ''}`
+        badge.textContent = `Adding to ${pg ? (pg.type === 'Opening' ? 'Opening page' : pg.type === 'Cover' ? 'Page 1 · Cover' : `Event ${pagesRef.current.slice(0, best).filter((x) => x.type === 'Event').length + 1} · ${pg.props?.name || 'Event'}`) : 'this page'}${zone ? ` · ${zone} of the page` : ''}`
         secs[best].appendChild(badge)
       }
       if (!sp) return
@@ -253,9 +255,9 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
   // An item dropped in the gap between pages would sit outside any page, with no toolbar. Move it into the page above it (or below, for the first), marked as just added so the prompt asks where it goes.
   useEffect(() => {
     const content: any[] = (appState.data as any).content ?? []
-    const bad = content.findIndex((c) => c.type !== 'Cover' && c.type !== 'Event')
+    const bad = content.findIndex((c) => c.type !== 'Cover' && c.type !== 'Event' && c.type !== 'Opening')
     if (bad < 0) return
-    let pageAt = bad > 0 ? bad - 1 : content.findIndex((c) => c.type === 'Cover' || c.type === 'Event')
+    let pageAt = bad > 0 ? bad - 1 : content.findIndex((c) => c.type === 'Cover' || c.type === 'Event' || c.type === 'Opening')
     // Where the pointer was decides the page (and whether it goes above the first element or after the last), so a drop in the top or bottom margin of a page stays on that page.
     let atTop = false
     const doc = (document.querySelector('iframe') as HTMLIFrameElement | null)?.contentDocument
@@ -264,7 +266,7 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
       let best = -1, bd = Infinity
       secs.forEach((e, i) => { const r = e.getBoundingClientRect(); const d = dragPointer.y < r.top ? r.top - dragPointer.y : dragPointer.y > r.bottom ? dragPointer.y - r.bottom : 0; if (d < bd) { bd = d; best = i } })
       if (best >= 0) {
-        const pages = content.map((c, i) => [c, i] as const).filter(([c]) => c.type === 'Cover' || c.type === 'Event')
+        const pages = content.map((c, i) => [c, i] as const).filter(([c]) => c.type === 'Cover' || c.type === 'Event' || c.type === 'Opening')
         if (pages[best]) {
           pageAt = pages[best][1]
           const first = secs[best].querySelector<HTMLElement>('.sec-text .el:not(.is-free)')
@@ -286,6 +288,13 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
   }, [appState.data, dispatch])
   const width = appState.ui.viewports.current.width
   const mobile = width < 700
+  // Pages with their own wide layout show their DESKTOP version when the canvas is wide and the MOBILE one when it is narrow (see device.ts).
+  // Anything new that arrives in saved form (a template, an added event, the AI) is brought into the right version here.
+  useEffect(() => {
+    const d = appState.data
+    if (mobile) { if (inDesktopView(d)) dispatch({ type: 'setData', data: canonOf(d) } as any) }
+    else if (needsView(d)) dispatch({ type: 'setData', data: settleView(d) } as any)
+  }, [mobile, appState.data, dispatch])
   const setDevice = (m: boolean) =>
     dispatch({ type: 'setUi', ui: { viewports: { ...appState.ui.viewports, current: { width: m ? 390 : 1280, height: 'auto' } } } } as any)
   const [showPub, setShowPub] = useState(false)
@@ -303,7 +312,7 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
   const [copied, setCopied] = useState(false)
   const copyLink = async () => { try { await navigator.clipboard.writeText(projectLink()) } catch { window.prompt('Copy your project link', projectLink()) } setCopied(true); setTimeout(() => setCopied(false), 1800) }
   const publish = () => {
-    try { localStorage.setItem(KEY, JSON.stringify(appState.data)) } catch { /* too large */ }
+    try { localStorage.setItem(KEY, JSON.stringify(canonOf(appState.data))) } catch { /* too large */ }
     setShowPub(true)
   }
   return (
@@ -329,7 +338,7 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
         <button className="btn light" onClick={publish}>Publish</button>
       </div>
       <AiChat />
-      {showPub && <PublishDialog data={appState.data} onClose={() => setShowPub(false)} onPublished={(p) => { setLost(false); setPub(p); pushProject(projectToken(), { meta: { published: p } }) }} />}
+      {showPub && <PublishDialog data={canonOf(appState.data)} onClose={() => setShowPub(false)} onPublished={(p) => { setLost(false); setPub(p); pushProject(projectToken(), { meta: { published: p } }) }} />}
       {mode === 'build' && <div className="build-overlay" style={{ top }}><BuildView onMode={setMode} /></div>}
     </div>
   )
@@ -338,6 +347,25 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
 const ELNAME: Record<string, string> = {
   Heading: 'Names / heading', Welcome: 'Welcome text', Dates: 'Dates & location', Details: 'Event details', Countdown: 'Countdown',
   Rsvp: 'RSVP button', Eyebrow: 'Small heading', Title: 'Title', InfoLine: 'Info line', Spacer: 'Space', Image: 'Image', Video: 'Video', Button: 'Button', Divider: 'Divider', Columns: 'Columns', Text: 'Text', Garland: 'Garland', Sketch: 'Sketch', Map: 'Map',
+}
+
+/** What an element is called in the lists: stickers by their picture, the template's own pieces by what they do. */
+const elName = (c: any) => (/^Sticker/.test(c.type) ? `Sticker · ${stickerLabel(c.props?.sticker ?? 'lemon')}` : SCRAP_LABEL[c.type] ?? ELNAME[c.type] ?? c.type)
+/** A short reminder of the values inside it, shown under the name. */
+const elHint = (c: any) => {
+  const p = c.props ?? {}
+  const cut = (v: unknown, n = 34) => { const t = String(v ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t }
+  switch (c.type) {
+    case 'TapSticker': return `“${cut(p.title, 18)}” · ${({ details: 'opens details', rsvp: 'opens RSVP', story: 'opens a story', link: 'opens a link' } as Record<string, string>)[p.action] ?? p.action}${p.action === 'details' ? ` · ${(p.rows ?? []).length} extra rows` : ''}`
+    case 'InviteCard': return cut(p.names || p.line1)
+    case 'Polaroid': return cut(p.caption)
+    case 'EnvelopeIntro': return INTRO_KINDS[p.kind] ?? p.kind
+    case 'Particles': return `${p.kind} · ${p.count}`
+    case 'Heading': return cut(p.title)
+    case 'Welcome': case 'Title': return cut(p.text)
+    case 'Details': return cut([p.date, p.time, p.venue].filter(Boolean).join(' · '))
+    default: return ''
+  }
 }
 
 /** Left panel: Website settings, cover and events, same layout as the main editor's Structure tab. */
@@ -357,7 +385,7 @@ function Structure() {
     move(z, +fi, +ti)
   })
   const cover = pages.findIndex((p) => p.type === 'Cover')
-  const label = (c: any) => ELNAME[c.type] ?? c.type
+  const label = elName
   const toggle = (page: any, k: number) => {
     const content = pages.map((q) => (q === page ? { ...q, props: { ...q.props, content: q.props.content.map((c: any, j: number) => (j === k ? { ...c, props: { ...c.props, show: c.props.show === 'no' ? 'yes' : 'no' } } : c)) } } : q))
     dispatch({ type: 'setData', data: { ...data, content } } as any)
@@ -367,14 +395,15 @@ function Structure() {
   const rowFor = (p: any, i: number) => {
     const open = selectedPage === p
     const zone = `${p.props.id}:content`
-    const isCover = p.type === 'Cover'
+    const isOpening = p.type === 'Opening'
+    const isCover = p.type === 'Cover' || isOpening
     return (
       <div key={p.props.id} className={`ev ${p.props.show === 'no' ? 'off' : ''} ${pageDrag.over === String(i) ? 'drop' : ''} ${pageDrag.dragging === String(i) ? 'dragging' : ''}`} {...(isCover ? {} : pageDrag.dropProps(String(i)))}>
         <div className={`ev-head ${open && sel?.zone === pageZone ? 'active' : ''}`} onClick={() => (isCover ? select(Math.max(0, (p.props.content ?? []).findIndex((c: any) => c.type === 'Heading')), zone) : select(i, pageZone))}>
           {!isCover && <span className="grip" title="Drag to reorder" {...pageDrag.dragProps(String(i))}>⠿</span>}
           <div className="grow">
-            <b>{isCover ? 'Home · cover' : p.props.name || p.props.title || 'Event'}</b>
-            <small>{isCover ? 'Names, dates, cover photo' : p.props.show === 'no' ? 'Hidden · ' + themeOf(p.props.themeId).name : themeOf(p.props.themeId).name}</small>
+            <b>{isOpening ? 'Opening page' : isCover ? 'Home · cover' : p.props.name || p.props.title || 'Event'}</b>
+            <small>{isOpening ? 'The letter guests tap first' : isCover ? 'Names, dates, cover photo' : p.props.show === 'no' ? 'Hidden · ' + themeOf(p.props.themeId).name : themeOf(p.props.themeId).name}</small>
           </div>
           {!isCover && (
             <>
@@ -383,7 +412,7 @@ function Structure() {
             </>
           )}
         </div>
-        {open && isCover && (
+        {open && isCover && !isOpening && (
           <div className="el-list home-sub">
             <div className="el-row" onClick={() => (setPage(p, { layout: p.props.layout === 'text' ? 'right' : p.props.layout }), select(i, pageZone))}>
               <span className="grow">Cover photo</span>
@@ -399,7 +428,7 @@ function Structure() {
                 <div key={c.props.id} className={`el-row ${c.props.show === 'no' ? 'off' : ''} ${active ? 'active' : ''} ${elDrag.over === key ? 'drop' : ''} ${elDrag.dragging === key ? 'dragging' : ''}`}
                   onClick={() => select(k, zone)} {...elDrag.dropProps(key)}>
                   <span className="grip" {...elDrag.dragProps(key)}>⠿</span>
-                  <span className="grow">{label(c)}</span>
+                  <span className="grow">{label(c)}{elHint(c) && <small className="el-hint">{elHint(c)}</small>}</span>
                   <button className="icon" title={c.props.show === 'no' ? 'Show element' : 'Hide element'}
                     onClick={(ev) => (ev.stopPropagation(), toggle(p, k))}>{c.props.show === 'no' ? '○' : '◉'}</button>
                 </div>
@@ -420,6 +449,7 @@ function Structure() {
           <small>Collection, invitation tone, one theme for all</small>
         </button>
       </div>
+      <div className="events">{pages.map((p, i) => (p.type === 'Opening' ? rowFor(p, i) : null))}</div>
       <div className="events">{pages.map((p, i) => (p.type === 'Cover' ? rowFor(p, i) : null))}</div>
       <h6 className="caps">Events</h6>
       <div className="events">{pages.map((p, i) => (p.type === 'Event' ? rowFor(p, i) : null))}</div>
@@ -435,13 +465,23 @@ function Templates() {
   const [view, setView] = useState<string | null>(null)
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop')
   const all = useTemplates()
-  const use = (id: string) => dispatch({ type: 'setData', data: applyTemplate(data, id) })
+  const use = (id: string) => dispatch({ type: 'setData', data: applyTemplate(canonOf(data), id) })
   return (
     <div className="scroll">
       <p className="hint">Your details stay when you switch.</p>
-      {all.map((t) => (
+      <button className="btn wide" title="Downloads a template file of this cover: its stickers, card, tap stickers and animations" onClick={() => {
+        const name = window.prompt('Name this template', 'My cover')
+        if (!name) return
+        const t = exportTemplate(canonOf(data), name)
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(t, null, 1)], { type: 'application/json' }))
+        a.download = `${t.id}.json`
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+      }}>⬇ Save this cover as a template file</button>
+      <KindGroups list={all} grid={false} render={(t) => (
         <TemplateCard key={t.id} t={t} on={t.id === current} useLabel="Use this template" onLabel="In use" disableOn onUse={() => use(t.id)} onView={() => setView(t.id)} />
-      ))}
+      )} />
       {view && (
         <div className="modal-back" onClick={() => setView(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -456,7 +496,7 @@ function Templates() {
               <button className="btn light" onClick={() => (use(view), setView(null))}>Use this template</button>
             </div>
             <div className="modal-body">
-              <div className={`tpl-render ${device}`}><Render config={config} data={applyTemplate(data, view)} /></div>
+              <div className={`tpl-render ${device}`}><Render config={config} data={applyTemplate(canonOf(data), view)} /></div>
             </div>
           </div>
         </div>
@@ -471,12 +511,12 @@ function Photos() {
   const data = appState.data as any
   const sel = (appState.ui as any).itemSelector as { index: number; zone?: string } | null
   const pages: any[] = data.content
-  const page = (sel && (sel.zone && sel.zone !== 'default-zone' ? pages.find((p) => sel.zone === `${p.props.id}:content`) : pages[sel.index])) || pages[0]
+  const page = (sel && (sel.zone && sel.zone !== 'default-zone' ? pages.find((p) => sel.zone === `${p.props.id}:content`) : pages[sel.index])) || pages.find((p) => p.type === 'Cover') || pages[0]
   const setPhoto = (photo: string) => {
     const content = pages.map((p) => (p === page ? { ...p, props: { ...p.props, photo, layout: p.props.layout === 'text' ? 'right' : p.props.layout } } : p))
     dispatch({ type: 'setData', data: { ...data, content } })
   }
-  const name = page.type === 'Cover' ? 'Home · cover' : page.props.name || page.props.title
+  const name = page.type === 'Cover' ? 'Home · cover' : page.type === 'Opening' ? 'Opening page' : page.props.name || page.props.title
   return (
     <div className="scroll">
       <p className="hint">Photo for “{name}”</p>
@@ -494,6 +534,7 @@ function Photos() {
         Upload your own
         <input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPhoto(await readImage(f)) }} />
       </label>
+      <div className="img-field" style={{ marginTop: 8 }}><MoodboardPicker onPick={(src) => setPhoto(src)} /></div>
       <p className="note">Pages set to “Text only” switch to a photo layout when you choose one.</p>
     </div>
   )
@@ -509,6 +550,7 @@ function measureDrop(name: string) {
   // How each kind of item really sits on a page: its own width (full = the whole row) and height, in px.
   const kind = (n: string): { type: string; w: number | 'full'; h: number } =>
     n.startsWith('Sketch') ? { type: 'sketch', w: 64, h: 64 }
+    : n.startsWith('Sticker') ? { type: 'sticker', w: stickerWidth(n === 'Sticker' ? 'lemon' : STICKER_IDS.find((i) => stickerComponent(i) === n) ?? 'lemon'), h: 80 }
     : n === 'Garland' || n === 'PapelPicado' || n === 'MarigoldGarland' ? { type: 'garland', w: 'full', h: 34 }
     : n === 'Monogram' ? { type: 'monogram', w: 99, h: 48 }
     : n === 'DressCode' ? { type: 'dresscode', w: 194, h: 30 }
@@ -516,7 +558,7 @@ function measureDrop(name: string) {
     : n === 'Countdown' ? { type: 'countdown', w: 210, h: 52 }
     : n === 'Rsvp' ? { type: 'rsvp', w: 200, h: 39 }
     : n === 'Button' ? { type: 'button', w: 160, h: 42 }
-    : BLOCK_TYPE[n] ? { type: BLOCK_TYPE[n], w: 'full', h: ({ Gallery: 220, Slideshow: 280, Quote: 110, Timeline: 190, Faq: 150, Social: 44, Embed: 300, Audio: 64, Hashtag: 70, Card: 300, Callout: 80, Ticker: 34, Contact: 110, Registry: 170, IconList: 120, Stats: 70 } as Record<string, number>)[n] ?? 120 }
+    : BLOCK_TYPE[n] ? { type: BLOCK_TYPE[n], w: 'full', h: ({ Gallery: 220, Slideshow: 280, Quote: 110, Timeline: 190, Faq: 150, Social: 44, Embed: 300, Audio: 64, Hashtag: 70, Card: 300, Callout: 80, Ticker: 34, Contact: 110, Registry: 170, IconList: 120, Stats: 70, InviteCard: 300, TapSticker: 140, Polaroid: 200, EnvelopeIntro: 70, Particles: 60 } as Record<string, number>)[n] ?? 120 }
     : { type: n.toLowerCase(), w: 'full', h: { Eyebrow: 14, Title: 50, InfoLine: 22, Heading: 74, Welcome: 92, Dates: 30, Details: 104, Text: 60, Spacer: 80, Image: 220, Video: 240, Divider: 20, Columns: 90 }[n] ?? 60 }
   const k = kind(name)
   const el = doc.querySelector<HTMLElement>(`.el-${k.type}`)
@@ -536,7 +578,7 @@ function AddTab({ children }: { children: React.ReactNode }) {
   const data = appState.data as any
   const sel = (appState.ui as any).itemSelector as { index: number; zone?: string } | null
   const pages: any[] = data.content
-  const target = (sel && (sel.zone && sel.zone !== 'default-zone' ? pages.find((p) => sel.zone === `${p.props.id}:content`) : pages[sel.index])) || pages.find((p) => p.type === 'Event') || pages[0]
+  const target = (sel && (sel.zone && sel.zone !== 'default-zone' ? pages.find((p) => sel.zone === `${p.props.id}:content`) : pages[sel.index])) || pages.find((p) => p.type === 'Event') || pages.find((p) => p.type === 'Cover') || pages[0]
   // Tapping an item puts it at the end of the page in the layout, so you see the result and the new spacing straight away. A prompt next to it then asks: keep it in the layout, or float it above (hover an answer to preview it).
   const add = (name: string) => {
     const zone = `${target.props.id}:content`
@@ -571,7 +613,7 @@ function AddTab({ children }: { children: React.ReactNode }) {
       </Drawer.Item>
     )
   }
-  const tName = target.type === 'Cover' ? 'Home · cover' : target.props.name || target.props.title
+  const tName = target.type === 'Cover' ? 'Home · cover' : target.type === 'Opening' ? 'Opening page' : target.props.name || target.props.title
   return (
     <div className="scroll" style={LIB_VARS}>
       <p className="hint">Drag onto a page, or tap to add to {tName}.</p>
@@ -579,8 +621,24 @@ function AddTab({ children }: { children: React.ReactNode }) {
       <h3 className="lib-h">Sketches</h3>
       <p className="hint tight">Line art that takes the page colour.</p>
       <Drawer><div className="tiles">{SKETCHES.map(tile)}</div></Drawer>
+      <h3 className="lib-h">Stickers</h3>
+      <p className="hint tight">Hand-drawn extras. Float them anywhere and make them bob or pop in.</p>
+      {STICKER_CATS.map((cat) => (
+        <div key={cat}>
+          <p className="hint tight"><b>{cat}</b></p>
+          <Drawer>
+            <div className="tiles stickers">
+              {STICKER_IDS.filter((id) => stickerCat(id) === cat).map((id) => (
+                <Drawer.Item key={id} name={stickerComponent(id)}>
+                  {() => <div className="tile sticker-tile" onPointerDown={() => measureDrop(stickerComponent(id))} onClick={() => add(stickerComponent(id))} title={`Add ${stickerLabel(id)} to the selected page`}><StickerArt id={id} /><span>{stickerLabel(id)}</span></div>}
+                </Drawer.Item>
+              ))}
+            </div>
+          </Drawer>
+        </div>
+      ))}
       <h3 className="lib-h">Events</h3>
-      <button className="btn wide" onClick={() => dispatch({ type: 'setData', data: { ...data, content: [...pages, newEvent(pages.filter((p) => p.type === 'Event').length + 1)] } } as any)}>+ New custom event</button>
+      <button className="btn wide" onClick={() => dispatch({ type: 'setData', data: { ...data, content: [...pages, newEventFor(data)] } } as any)}>+ New custom event</button>
       <h3 className="lib-h">Pages &amp; page elements</h3>
       <p className="hint tight">Tap to add to {tName}, or drag onto a page.</p>
       <Drawer>
@@ -656,7 +714,10 @@ export default function PuckEditor() {
       }
       const key = (() => { try { return localStorage.getItem('wb-publish-key') } catch { return null } })()
       if (key && server !== 'error' && !(server && server.meta?.publishKey)) pushProject(t, { meta: { publishKey: key } })
-      if (live) setData(d ?? initialData())
+      await loadTemplates() // the template list decides where each piece belongs
+      const mig = d ? migrateCountdown(migrateOpening(d)) : d
+      if (d && mig !== d) { d = mig; try { localStorage.setItem(KEY, JSON.stringify(d)) } catch { /* too large */ } if (server !== 'error') pushProject(t, { data: d }) }
+      if (live) setData(toDesktopView(d ?? initialData()))
     })()
     return () => { live = false }
   }, [])
@@ -672,11 +733,12 @@ export default function PuckEditor() {
         config={config}
         data={data}
         onChange={(d) => {
-          setRsvpEnv(d)
-          try { localStorage.setItem(KEY, JSON.stringify(d)); localStorage.setItem(AT_KEY, String(Date.now())) } catch { /* too large */ }
-          save.current(() => { pushProject(token.current, { data: d }).then((at) => { if (at) try { localStorage.setItem(AT_KEY, String(at)) } catch { /* ignore */ } }) })
+          const c = canonOf(d)
+          setRsvpEnv(c)
+          try { localStorage.setItem(KEY, JSON.stringify(c)); localStorage.setItem(AT_KEY, String(Date.now())) } catch { /* too large */ }
+          save.current(() => { pushProject(token.current, { data: c }).then((at) => { if (at) try { localStorage.setItem(AT_KEY, String(at)) } catch { /* ignore */ } }) })
         }}
-        onPublish={(d) => { localStorage.setItem(KEY, JSON.stringify(d)); alert('Saved. Publishing is not built yet: the page is stored as JSON in this browser and shown at Preview site.') }}
+        onPublish={(d) => { localStorage.setItem(KEY, JSON.stringify(canonOf(d))); alert('Saved. Publishing is not built yet: the page is stored as JSON in this browser and shown at Preview site.') }}
         overrides={{
           fields: SettingsFields as any,
           drawer: LeftTabs as any,

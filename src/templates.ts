@@ -51,6 +51,15 @@ export function validateTemplate(x: unknown): { ok: true; template: Theme } | { 
     }
     style = x.style as Theme['style']
   }
+  let starter: Theme['starter']
+  if (x.starter !== undefined) {
+    const st = x.starter
+    const okBlock = (b: unknown) => isObj(b) && isStr(b.type, 60) && /^[A-Za-z]+$/.test(b.type) && isObj(b.props)
+    if (!isObj(st) || !Array.isArray(st.cover) || st.cover.length > 60 || !st.cover.every(okBlock)) return { ok: false, error: 'starter.cover must be a list of { type, props } blocks (at most 60)' }
+    if (st.coverProps !== undefined && !isObj(st.coverProps)) return { ok: false, error: 'starter.coverProps must be an object' }
+    if (st.keep !== undefined && !(isObj(st.keep) && Object.values(st.keep).every(isObj))) return { ok: false, error: 'starter.keep must map a block type to settings' }
+    starter = st as Theme['starter']
+  }
   let art: Theme['art']
   if (x.art !== undefined) {
     const r = validateArt(x.art)
@@ -61,7 +70,7 @@ export function validateTemplate(x: unknown): { ok: true; template: Theme } | { 
   for (const [k, v] of Object.entries(x.vars)) if (k.startsWith('--') && isStr(v, 200)) vars[k] = v
   return {
     ok: true,
-    template: { id: x.id, name: x.name, blurb: x.blurb, category: x.category, swatch: x.swatch as string[], vars, order: typeof x.order === 'number' ? x.order : 999, ...(preset ? { preset } : {}), ...(style ? { style } : {}), ...(art ? { art } : {}) },
+    template: { id: x.id, name: x.name, blurb: x.blurb, category: x.category, swatch: x.swatch as string[], vars, order: typeof x.order === 'number' ? x.order : 999, ...(preset ? { preset } : {}), ...(style ? { style } : {}), ...(art ? { art } : {}), ...(starter ? { starter } : {}), ...(x.kind === 'layout' || x.kind === 'scrapbook' || x.kind === 'website' ? { kind: x.kind } : {}) },
   }
 }
 

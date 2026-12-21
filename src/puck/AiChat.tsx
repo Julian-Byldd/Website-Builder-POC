@@ -1,4 +1,5 @@
 'use client'
+import { canonOf } from './device'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useGetPuck, usePuck } from '@measured/puck'
@@ -22,6 +23,10 @@ const IDEAS = [
 ]
 
 /** A floating button that opens a chat sidebar. Each message becomes a short list of typed edits that are checked and applied to the site (Undo takes them back). */
+import { currentTemplate } from './site'
+import { THEMES } from '../data'
+import { templateKind } from '../types'
+const tplInfo = (d: any) => { const id = currentTemplate(d); const t = THEMES.find((x) => x.id === id); return { id, name: t?.name ?? id, kind: templateKind(t), eventsAre: templateKind(t) === 'scrapbook' ? 'listed in the Details tap sticker, not separate pages' : 'sections of the site' } }
 export function AiChat() {
   const getPuck = useGetPuck()
   const { dispatch } = usePuck()
@@ -50,13 +55,13 @@ export function AiChat() {
     const hist = msgs.slice(1).slice(-6).map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }))
     setMsgs((m) => [...m, { role: 'user', text: prompt }])
     try {
-      const cur = getPuck().appState.data
-      const PUCK = ['addBlock', 'patchBlock', 'removeBlock', 'placeBlock', 'setBackground', 'addEvent', 'renamePage', 'createTheme', 'replaceText', 'setDates', 'shiftDates']
+      const cur = canonOf(getPuck().appState.data) // the saved form: positions for mobile, `d` for desktop; the editor swaps the desktop view back in
+      const PUCK = ['addBlock', 'patchBlock', 'removeBlock', 'placeBlock', 'composePage', 'animate', 'setBackground', 'addEvent', 'renamePage', 'createTheme', 'replaceText', 'setDates', 'shiftDates']
       // One round = one request to the model plus checking and applying what it returned. Everything is kept in memory and put into the page once, so a single Undo takes the whole reply back.
       const round = async (text: string, data: any, history: { role: string; content: string }[]) => {
         const st = toState(data)
         let ops: (Op | PuckOp)[] = [], message = '', offline = false
-        const r = await fetch('/api/ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt: text, history, context: siteContext(st), pages: puckContext(data), schema: { ...SCHEMA_INFO, ...puckSchema() } }) })
+        const r = await fetch('/api/ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt: text, history, context: { ...siteContext(st), currentTemplate: tplInfo(data) }, pages: puckContext(data), schema: { ...SCHEMA_INFO, ...puckSchema() } }) })
         if (r.status === 501) { offline = true; ops = [...localInterpret(text, st), ...localPuckOps(text, data)] }
         else if (!r.ok) throw new Error('The AI service did not respond. Try again in a moment.')
         else { const j = await r.json(); ops = j.ops ?? []; message = j.message ?? '' }
@@ -69,7 +74,13 @@ export function AiChat() {
       let done = res.done, skipped = res.skipped
       // A restyle that only changed the look is not finished: the words, event names, background and decorations have to follow, so ask once more for the rest.
       const kinds = new Set(res.ops.map((o) => o.op))
-      if (kinds.has('createTheme') && !(kinds.has('renamePage') && kinds.has('addBlock'))) {
+      const designed = /invitation|invite|sticker|collage|scrapbook|envelope|petal|opening animation|illustrat|cover design|design (a|an|the|my) /i.test(prompt)
+      if (kinds.has('createTheme') && designed && !kinds.has('composePage')) {
+        setMsgs((m) => [...m, { role: 'ai', text: 'Look designed. Now I am laying out the cover…' }])
+        const more = await round(`Finish this design: "${prompt}". The colours and font are already in place. Now call composePage on pageId "cover" with clear true: EnvelopeIntro first, Particles, 6 to 12 decorative Sticker pieces around the edges, the InviteCard, three TapStickers (details, rsvp, story), a typed Heading and the Countdown, using the layout recipe. Do not change any other page.`, res.data, [{ role: 'user', content: prompt }, { role: 'assistant', content: res.message || 'Look designed.' }])
+        work = more.data; done = [...done, ...more.done]; skipped = [...skipped, ...more.skipped]
+        res = { ...more, message: more.message || res.message }
+      } else if (kinds.has('createTheme') && !(kinds.has('renamePage') && kinds.has('addBlock'))) {
         setMsgs((m) => [...m, { role: 'ai', text: 'Look designed. Now I am writing the wording and adding the finishing touches…' }])
         const more = await round(`Finish this redesign: "${prompt}". The new look is already in place. Now rewrite the wording on every page in that voice (patchSection for each page: welcome text, eyebrow and title text), give every event a themed name with renamePage, set a fitting setBackground for the pages, and add 3 to 5 addBlock items that carry the theme with real wording. Keep the couple's real names, dates and places. Do not create another theme.`, work, hist)
         work = more.data; done = [...done, ...more.done]; skipped = [...skipped, ...more.skipped]

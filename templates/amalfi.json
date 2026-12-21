@@ -1,0 +1,879 @@
+{
+ "kind": "scrapbook",
+ "order": 9,
+ "id": "amalfi",
+ "name": "Amalfi scrapbook",
+ "blurb": "A summer-on-the-coast scrapbook: tap the envelope, then stickers, polaroids and a typed invitation. Replaces the cover with a narrow card.",
+ "category": "Playful & illustrated",
+ "swatch": [
+  "#f8f5ef",
+  "#9dbdd0",
+  "#f6c4cd",
+  "#f4dd8d"
+ ],
+ "vars": {
+  "--bg": "#f8f5ef",
+  "--bg2": "#e9e4da",
+  "--ink": "#3c3a36",
+  "--muted": "#6a92ad",
+  "--accent": "#cc4a6e",
+  "--accent-ink": "#ffffff",
+  "--line": "rgba(106,146,173,.5)",
+  "--serif": "'Caveat', cursive",
+  "--bfont": "'Courier Prime', monospace",
+  "--band-a": "#f9bb9d",
+  "--band-b": "#6a92ad"
+ },
+ "style": {
+  "photoShape": "rounded",
+  "frame": "none",
+  "divider": "scallop",
+  "button": "pill",
+  "title": "normal",
+  "pattern": "none"
+ },
+ "preset": {
+  "home": {
+   "layout": "text",
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "l"
+  },
+  "event": {
+   "layouts": [
+    "top"
+   ],
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "m",
+   "bg": "plain"
+  }
+ },
+ "starter": {
+  "coverProps": {
+   "collage": "yes",
+   "freeH": 1580,
+   "align": "center",
+   "wide": "yes",
+   "freeHd": 1290
+  },
+  "cover": [
+   {
+    "type": "StickerEnvelope",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 14,
+     "fw": 58,
+     "rot": -2,
+     "z": 1,
+     "anim": "pop",
+     "animDelay": 0,
+     "align": "center",
+     "starter": "amalfi",
+     "d": {
+      "show": "no"
+     }
+    }
+   },
+   {
+    "type": "InviteCard",
+    "props": {
+     "free": "yes",
+     "x": 36,
+     "y": 115,
+     "fw": 54,
+     "rot": 2,
+     "z": 3,
+     "anim": "pop",
+     "animDelay": 0.26,
+     "align": "center",
+     "line1": "Join us for the wedding of",
+     "names": "",
+     "line3": "",
+     "tint": "pink",
+     "typed": "yes",
+     "starter": "amalfi",
+     "d": {
+      "x": 13,
+      "y": 100,
+      "fw": 27,
+      "rot": 2
+     }
+    }
+   },
+   {
+    "type": "StickerBerries",
+    "props": {
+     "free": "yes",
+     "x": 4,
+     "y": 230,
+     "fw": 22,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "berries",
+     "starter": "amalfi",
+     "d": {
+      "x": 3,
+      "y": 120,
+      "fw": 7.5
+     }
+    }
+   },
+   {
+    "type": "StickerLemonslice",
+    "props": {
+     "free": "yes",
+     "x": 25,
+     "y": 368,
+     "fw": 17,
+     "rot": -18,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.5,
+     "align": "center",
+     "sticker": "lemonslice",
+     "starter": "amalfi",
+     "d": {
+      "x": 34,
+      "y": 62,
+      "fw": 7,
+      "rot": -18
+     }
+    }
+   },
+   {
+    "type": "StickerGrapes",
+    "props": {
+     "free": "yes",
+     "x": 73,
+     "y": 382,
+     "fw": 23,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.6,
+     "align": "center",
+     "sticker": "grapes",
+     "starter": "amalfi",
+     "d": {
+      "x": 37,
+      "y": 400,
+      "fw": 6.5
+     }
+    }
+   },
+   {
+    "type": "Polaroid",
+    "props": {
+     "free": "yes",
+     "x": 9,
+     "y": 432,
+     "fw": 44,
+     "rot": -7,
+     "z": 3,
+     "anim": "pop",
+     "animDelay": 0.56,
+     "align": "center",
+     "src": "",
+     "art": "sunset",
+     "caption": "Positano, 2021",
+     "starter": "amalfi",
+     "d": {
+      "x": 24,
+      "y": 410,
+      "fw": 14,
+      "rot": -7
+     }
+    }
+   },
+   {
+    "type": "StickerSpritz",
+    "props": {
+     "free": "yes",
+     "x": 2,
+     "y": 626,
+     "fw": 26,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.2,
+     "align": "center",
+     "sticker": "spritz",
+     "starter": "amalfi",
+     "d": {
+      "x": 37,
+      "y": 118,
+      "fw": 6
+     }
+    }
+   },
+   {
+    "type": "StickerOlive",
+    "props": {
+     "free": "yes",
+     "x": 28,
+     "y": 699,
+     "fw": 34,
+     "rot": 0,
+     "z": 1,
+     "anim": "float",
+     "animDelay": 0.5,
+     "align": "center",
+     "sticker": "olive",
+     "starter": "amalfi",
+     "d": {
+      "show": "no"
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 48,
+     "y": 589,
+     "fw": 46,
+     "rot": -6,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.4,
+     "align": "center",
+     "shape": "blob",
+     "tint": "sage",
+     "title": "Details",
+     "small": "Tap here",
+     "action": "details",
+     "sheetTitle": "Details",
+     "intro": "Villa dei Limoni, Amalfi coast, Italy",
+     "rows": [],
+     "showEvents": "yes",
+     "href": "",
+     "starter": "amalfi",
+     "d": {
+      "x": 48.0,
+      "y": 575,
+      "fw": 16.2
+     },
+     "bind": "venue",
+     "bindField": "intro",
+     "bindSample": "Villa dei Limoni, Amalfi coast, Italy"
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 4,
+     "y": 856,
+     "fw": 44,
+     "rot": -3,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.2,
+     "align": "center",
+     "shape": "envelope",
+     "tint": "butter",
+     "title": "Kindly respond",
+     "small": "Tap here",
+     "action": "rsvp",
+     "sheetTitle": "",
+     "intro": "",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "amalfi",
+     "d": {
+      "x": 65.4,
+      "y": 575,
+      "fw": 16.2
+     }
+    }
+   },
+   {
+    "type": "Polaroid",
+    "props": {
+     "free": "yes",
+     "x": 51,
+     "y": 800,
+     "fw": 40,
+     "rot": 7,
+     "z": 3,
+     "anim": "pop",
+     "animDelay": 0.6,
+     "align": "center",
+     "src": "",
+     "art": "village",
+     "caption": "Our happy place",
+     "starter": "amalfi",
+     "d": {
+      "show": "no"
+     }
+    }
+   },
+   {
+    "type": "StickerLemons",
+    "props": {
+     "free": "yes",
+     "x": 56,
+     "y": 984,
+     "fw": 28,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.3,
+     "align": "center",
+     "sticker": "lemons",
+     "starter": "amalfi",
+     "d": {
+      "x": 5,
+      "y": 430,
+      "fw": 11
+     }
+    }
+   },
+   {
+    "type": "StickerGrapefruit",
+    "props": {
+     "free": "yes",
+     "x": 24,
+     "y": 1003,
+     "fw": 18,
+     "rot": 12,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.5,
+     "align": "center",
+     "sticker": "grapefruit",
+     "starter": "amalfi",
+     "d": {
+      "show": "no"
+     }
+    }
+   },
+   {
+    "type": "StickerScooter",
+    "props": {
+     "free": "yes",
+     "x": 2,
+     "y": 1095,
+     "fw": 46,
+     "rot": 0,
+     "z": 1,
+     "anim": "fade",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "scooter",
+     "starter": "amalfi",
+     "d": {
+      "show": "no"
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 54,
+     "y": 1104,
+     "fw": 40,
+     "rot": 4,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.6,
+     "align": "center",
+     "shape": "cloud",
+     "tint": "blue",
+     "title": "Our love story",
+     "small": "Tap here",
+     "action": "story",
+     "sheetTitle": "Our love story",
+     "intro": "We met on a ferry between Capri and Sorrento, both sure we were on the wrong boat. We were both right.\nSix years, two cities and one very patient lemon tree later, we are going back to the coast where it all started, and we would love you to be there.",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "amalfi",
+     "d": {
+      "x": 82.8,
+      "y": 575,
+      "fw": 16.2
+     },
+     "bind": "story",
+     "bindField": "intro",
+     "bindSample": "We met on a ferry between Capri and Sorrento, both sure we were on the wrong boat. We were both right.\nSix years, two cities and one very patient lemon tree later, we are going back to the coast where it all started, and we would love you to be there."
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 1250,
+     "fw": 90,
+     "rot": 0,
+     "z": 2,
+     "anim": "none",
+     "animDelay": 0,
+     "align": "center",
+     "eyebrow": "",
+     "title": "We can't wait to celebrate in",
+     "size": "s",
+     "typed": "yes",
+     "starter": "amalfi",
+     "inkColor": "#9c3a52",
+     "d": {
+      "x": 51,
+      "y": 784,
+      "fw": 44
+     }
+    }
+   },
+   {
+    "type": "StickerSunglasses",
+    "props": {
+     "free": "yes",
+     "x": 30,
+     "y": 1420,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0,
+     "align": "center",
+     "sticker": "sunglasses",
+     "starter": "amalfi",
+     "d": {
+      "x": 64,
+      "y": 1115,
+      "fw": 18
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.1,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 40,
+      "fw": 50,
+      "z": 2
+     },
+     "starter": "amalfi",
+     "eyebrow": "Join us for the wedding of",
+     "title": "Elena + Luca",
+     "size": "l",
+     "typed": "no",
+     "fontMode": "script",
+     "inkColor": "#cc4a6e",
+     "bind": "names",
+     "bindField": "title",
+     "bindSample": "Elena + Luca",
+     "deskOnly": true
+    }
+   },
+   {
+    "type": "Text",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.3,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 150,
+      "fw": 50,
+      "z": 2
+     },
+     "starter": "amalfi",
+     "text": "12 September 2027 · The Amalfi coast, Italy",
+     "bind": "line",
+     "bindField": "text",
+     "bindSample": "12 September 2027 · The Amalfi coast, Italy",
+     "deskOnly": true
+    }
+   },
+   {
+    "type": "Text",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.45,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 205,
+      "fw": 50,
+      "z": 2
+     },
+     "starter": "amalfi",
+     "text": "We met on a ferry between Capri and Sorrento, both sure we were on the wrong boat. We were both right. Now we are going back to the coast where it began.",
+     "bind": "story",
+     "bindField": "text",
+     "bindSample": "We met on a ferry between Capri and Sorrento, both sure we were on the wrong boat. We were both right. Now we are going back to the coast where it began.",
+     "deskOnly": true
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.6,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 350,
+      "fw": 24,
+      "z": 2
+     },
+     "starter": "amalfi",
+     "icon": "",
+     "title": "Fri 10",
+     "text": "Welcome aperitivo on the terrace, 7 pm",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Fri 10",
+     "bindIndex": 0,
+     "deskOnly": true
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.75,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 74,
+      "y": 350,
+      "fw": 24,
+      "z": 2
+     },
+     "starter": "amalfi",
+     "icon": "",
+     "title": "Sat 11",
+     "text": "Boat day around the bay, 11 am",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Sat 11",
+     "bindIndex": 1,
+     "deskOnly": true
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.9,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 450,
+      "fw": 24,
+      "z": 2
+     },
+     "starter": "amalfi",
+     "icon": "",
+     "title": "Sun 12",
+     "text": "Ceremony in the lemon garden, 5 pm",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Sun 12",
+     "bindIndex": 2,
+     "deskOnly": true
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 1.05,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 74,
+      "y": 450,
+      "fw": 24,
+      "z": 2
+     },
+     "starter": "amalfi",
+     "icon": "",
+     "title": "Dress",
+     "text": "Garden formal, flat shoes for stone steps",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Dress",
+     "bindIndex": 3,
+     "deskOnly": true
+    }
+   },
+   {
+    "type": "StickerBandA",
+    "props": {
+     "free": "yes",
+     "x": 3,
+     "y": 0,
+     "fw": 94,
+     "rot": 0,
+     "z": 1,
+     "anim": "none",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "bandA",
+     "starter": "amalfi",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 49.5,
+      "y": 770,
+      "fw": 47,
+      "z": 1
+     },
+     "deskOnly": true
+    }
+   },
+   {
+    "type": "StickerBandB",
+    "props": {
+     "free": "yes",
+     "x": 3,
+     "y": 0,
+     "fw": 94,
+     "rot": 0,
+     "z": 1,
+     "anim": "none",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "bandB",
+     "starter": "amalfi",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 49.5,
+      "y": 985,
+      "fw": 47,
+      "z": 1
+     },
+     "deskOnly": true
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.2,
+     "align": "center",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 51,
+      "y": 1006,
+      "fw": 44,
+      "z": 2
+     },
+     "starter": "amalfi",
+     "eyebrow": "— E + L —",
+     "title": "With love",
+     "size": "m",
+     "typed": "no",
+     "fontMode": "script",
+     "inkColor": "#ffffff",
+     "bind": "mono",
+     "bindField": "eyebrow",
+     "bindSample": "— E + L —",
+     "deskOnly": true
+    }
+   },
+   {
+    "type": "ReplayButton",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.3,
+     "align": "center",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 63,
+      "y": 1210,
+      "fw": 20,
+      "z": 2
+     },
+     "starter": "amalfi",
+     "label": "Replay opening",
+     "inkColor": "#ffffff",
+     "deskOnly": true
+    }
+   },
+   {
+    "type": "ReplayButton",
+    "props": {
+     "free": "yes",
+     "x": 30,
+     "y": 1500,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0,
+     "align": "center",
+     "show": "yes",
+     "label": "Replay opening",
+     "starter": "amalfi",
+     "d": {
+      "show": "no"
+     }
+    }
+   }
+  ],
+  "keep": {
+   "Countdown": {
+    "free": "yes",
+    "x": 10,
+    "y": 1330,
+    "fw": 80,
+    "z": 2,
+    "align": "center",
+    "d": {
+     "x": 49.5,
+     "y": 838,
+     "fw": 47
+    },
+    "variant": "stats",
+    "inkColor": "#9c3a52"
+   }
+  },
+  "opening": {
+   "props": {
+    "collage": "yes",
+    "freeH": 560,
+    "align": "center",
+    "name": "Opening"
+   },
+   "content": [
+    {
+     "type": "Heading",
+     "props": {
+      "free": "yes",
+      "align": "center",
+      "z": 2,
+      "anim": "fade-up",
+      "starter": "amalfi",
+      "x": 5,
+      "y": 60,
+      "fw": 90,
+      "eyebrow": "Special delivery from",
+      "title": "Elena + Luca",
+      "size": "l",
+      "typed": "no",
+      "fontMode": "script",
+      "inkColor": "#5f8aa5"
+     }
+    },
+    {
+     "type": "EnvelopeButton",
+     "props": {
+      "free": "yes",
+      "align": "center",
+      "z": 2,
+      "anim": "none",
+      "starter": "amalfi",
+      "x": 17,
+      "y": 210,
+      "fw": 66,
+      "tint": "blue",
+      "mono": ""
+     }
+    },
+    {
+     "type": "Text",
+     "props": {
+      "free": "yes",
+      "align": "center",
+      "z": 2,
+      "anim": "fade-up",
+      "starter": "amalfi",
+      "x": 10,
+      "y": 470,
+      "fw": 80,
+      "text": "Tap the envelope to open",
+      "inkColor": "#7d9cb0"
+     }
+    }
+   ]
+  }
+ }
+}

@@ -69,3 +69,33 @@ Artwork that belongs to the template. Pages don't have a setting for it, so it c
 | `decor[].position` | top, bottom, top-left, top-right, bottom-left, bottom-right | `top` and `bottom` run full width |
 
 A template with an invalid `art` block is skipped by the API with the reason, like any other invalid field.
+
+## Starter pieces (`starter`, optional)
+
+```json
+"starter": {
+  "cover": [ { "type": "InviteCard", "props": { "free": "yes", "x": 17, "y": 64, "fw": 66, "rot": 0, "z": 3, "anim": "pop", "shape": "royal", "tint": "theme" } } ],
+  "coverProps": { "collage": "yes", "freeH": 1500, "align": "center" },
+  "keep": { "Countdown": { "free": "yes", "x": 10, "y": 1300, "fw": 80 } }
+}
+```
+
+`cover` is the list of blocks added to the cover (type = the block name, e.g. `StickerMoon`, `TapSticker`, `Heading`, `EnvelopeIntro`, `Particles`). Free pieces use `x` and `fw` as percentages of the page width and `y` as pixels on a 460 px wide card. Extra variables such as `--card`, `--card-ink`, `--card-line`, `--card-line2`, `--script` are allowed (they must start with `--`). `templates/inv-*.json` and `templates/garden-*.json` are plain JSON files, edited directly. The editor can write one for you: Templates tab → *Save this cover as a template file*.
+
+
+### Opening page (`starter.opening`, optional)
+
+A page of its own that guests see first and tap to open the site (the letter in `amalfi`). It is laid out like the cover: a narrow card with freely placed pieces, edited in Customise as the first page ("Opening page").
+
+```json
+"opening": {
+  "props": { "collage": "yes", "freeH": 560, "align": "center" },
+  "content": [
+    { "type": "Heading", "props": { "free": "yes", "x": 5, "y": 60, "fw": 90, "eyebrow": "Special delivery from", "title": "Elena + Luca", "size": "l", "fontMode": "script" } },
+    { "type": "EnvelopeButton", "props": { "free": "yes", "x": 17, "y": 210, "fw": 66, "tint": "blue" } },
+    { "type": "Text", "props": { "free": "yes", "x": 10, "y": 470, "fw": 80, "text": "Tap the envelope to open" } }
+  ]
+}
+```
+
+`EnvelopeButton` is the envelope that opens when the page is tapped. A template with `opening` replaces the old opening page; one without it removes it. The older `EnvelopeIntro` block on the cover still works for the animated intros (doors, curtain, kolam...) of the `inv-*` templates. A site that still has an `EnvelopeIntro` envelope on its cover is turned into an opening page when it is opened in the editor.

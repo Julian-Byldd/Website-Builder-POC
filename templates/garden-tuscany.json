@@ -1,0 +1,709 @@
+{
+ "kind": "website",
+ "order": 20,
+ "id": "garden-tuscany",
+ "name": "Tuscan garden website",
+ "blurb": "Illustrated garden website on a phone-width page: arch, pillars and swags (under the cypress trees), then story, a schedule with little drawings, stay and travel, gifts, RSVP and questions.",
+ "category": "Playful & illustrated",
+ "swatch": [
+  "#fff8f1",
+  "#e2533f",
+  "#f2c4bd",
+  "#7fa35a"
+ ],
+ "vars": {
+  "--bg": "#fff8f1",
+  "--bg2": "#f8e6df",
+  "--ink": "#d9473a",
+  "--muted": "#d9473a",
+  "--accent": "#e2533f",
+  "--accent-ink": "#ffffff",
+  "--line": "#e2533f66",
+  "--serif": "'La Belle Aurore', cursive",
+  "--script": "'La Belle Aurore', cursive",
+  "--card": "#ffffff",
+  "--card-ink": "#d9473a",
+  "--card-line": "#e2533f",
+  "--tile": "#e2533f"
+ },
+ "style": {
+  "photoShape": "rounded",
+  "frame": "none",
+  "divider": "none",
+  "button": "pill",
+  "title": "normal",
+  "pattern": "none"
+ },
+ "preset": {
+  "home": {
+   "layout": "text",
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "l"
+  },
+  "event": {
+   "layouts": [
+    "top"
+   ],
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "m",
+   "bg": "plain"
+  }
+ },
+ "starter": {
+  "cover": [
+   {
+    "type": "StickerTuscanyDrape",
+    "props": {
+     "free": "yes",
+     "x": 0,
+     "y": 0,
+     "fw": 100,
+     "rot": 0,
+     "z": 1,
+     "anim": "fade",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "tuscanyDrape",
+     "starter": "garden-tuscany",
+     "d": {
+      "x": 0,
+      "fw": 100,
+      "y": 0
+     }
+    }
+   },
+   {
+    "type": "StickerTuscanyArch",
+    "props": {
+     "free": "yes",
+     "x": 11,
+     "y": 55,
+     "fw": 78,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade",
+     "animDelay": 0.5,
+     "align": "center",
+     "sticker": "tuscanyArch",
+     "starter": "garden-tuscany",
+     "d": {
+      "x": 29.4,
+      "fw": 41.3,
+      "y": 63
+     }
+    }
+   },
+   {
+    "type": "StickerTuscanyPillar",
+    "props": {
+     "free": "yes",
+     "x": -4,
+     "y": 37,
+     "fw": 22,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.6,
+     "align": "center",
+     "sticker": "tuscanyPillar",
+     "starter": "garden-tuscany",
+     "d": {
+      "x": 21.4,
+      "fw": 11.6,
+      "y": 43
+     }
+    }
+   },
+   {
+    "type": "StickerTuscanyPillar",
+    "props": {
+     "free": "yes",
+     "x": 82,
+     "y": 37,
+     "fw": 22,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.7,
+     "align": "center",
+     "sticker": "tuscanyPillar",
+     "starter": "garden-tuscany",
+     "d": {
+      "x": 66.9,
+      "fw": 11.6,
+      "y": 43
+     }
+    }
+   },
+   {
+    "type": "StickerTuscanyBush",
+    "props": {
+     "free": "yes",
+     "x": -2,
+     "y": 350,
+     "fw": 28,
+     "rot": 0,
+     "z": 3,
+     "anim": "float",
+     "animDelay": 0.8,
+     "align": "center",
+     "sticker": "tuscanyBush",
+     "starter": "garden-tuscany",
+     "d": {
+      "x": 22.5,
+      "fw": 14.8,
+      "y": 402
+     }
+    }
+   },
+   {
+    "type": "StickerTuscanyBush",
+    "props": {
+     "free": "yes",
+     "x": 74,
+     "y": 350,
+     "fw": 28,
+     "rot": 0,
+     "z": 3,
+     "anim": "float",
+     "animDelay": 0.9,
+     "align": "center",
+     "sticker": "tuscanyBush",
+     "starter": "garden-tuscany",
+     "d": {
+      "x": 62.7,
+      "fw": 14.8,
+      "y": 402
+     }
+    }
+   },
+   {
+    "type": "StickerTuscanyFountain",
+    "props": {
+     "free": "yes",
+     "x": 36,
+     "y": 460,
+     "fw": 28,
+     "rot": 0,
+     "z": 3,
+     "anim": "float",
+     "animDelay": 1.0,
+     "align": "center",
+     "sticker": "tuscanyFountain",
+     "starter": "garden-tuscany",
+     "d": {
+      "x": 42.6,
+      "fw": 14.8,
+      "y": 529
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 22,
+     "y": 205,
+     "fw": 56,
+     "rot": 0,
+     "z": 4,
+     "anim": "fade-up",
+     "animDelay": 0.3,
+     "align": "center",
+     "eyebrow": "We are getting married",
+     "title": "Sofia & Marco",
+     "size": "l",
+     "typed": "no",
+     "starter": "garden-tuscany",
+     "d": {
+      "x": 35.2,
+      "fw": 29.6,
+      "y": 236
+     }
+    }
+   },
+   {
+    "type": "StickerCherries",
+    "props": {
+     "free": "yes",
+     "x": 8,
+     "y": 55,
+     "fw": 14,
+     "rot": -10,
+     "z": 4,
+     "anim": "float",
+     "animDelay": 1.1,
+     "align": "center",
+     "sticker": "cherries",
+     "starter": "garden-tuscany",
+     "d": {
+      "x": 27.8,
+      "fw": 7.4,
+      "y": 63
+     }
+    }
+   },
+   {
+    "type": "StickerWine",
+    "props": {
+     "free": "yes",
+     "x": 79,
+     "y": 78,
+     "fw": 12,
+     "rot": 8,
+     "z": 4,
+     "anim": "float",
+     "animDelay": 1.2,
+     "align": "center",
+     "sticker": "wine",
+     "starter": "garden-tuscany",
+     "d": {
+      "x": 65.3,
+      "fw": 6.3,
+      "y": 90
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 6,
+     "y": 520,
+     "fw": 27,
+     "rot": -3,
+     "z": 5,
+     "anim": "pop",
+     "animDelay": 0.6,
+     "align": "center",
+     "shape": "flower",
+     "tint": "theme",
+     "cardColor": "#e2533f",
+     "inkColor": "#ffffff",
+     "title": "Our story",
+     "small": "Tap here",
+     "action": "story",
+     "sheetTitle": "Our story",
+     "intro": "It all started with a very long walk and a very short umbrella.",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "garden-tuscany",
+     "d": {
+      "x": 26.7,
+      "fw": 14.3,
+      "y": 598
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 36,
+     "y": 520,
+     "fw": 27,
+     "rot": 0,
+     "z": 5,
+     "anim": "pop",
+     "animDelay": 0.75,
+     "align": "center",
+     "shape": "arch",
+     "tint": "theme",
+     "cardColor": "#e2533f",
+     "inkColor": "#ffffff",
+     "title": "The day",
+     "small": "Tap here",
+     "action": "details",
+     "sheetTitle": "The day",
+     "intro": "Villa Il Palagio, Chianti",
+     "rows": [
+      {
+       "label": "Where",
+       "text": "Villa Il Palagio, Chianti, Tuscany, Italy"
+      }
+     ],
+     "showEvents": "yes",
+     "href": "",
+     "starter": "garden-tuscany",
+     "d": {
+      "x": 42.6,
+      "fw": 14.3,
+      "y": 598
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 67,
+     "y": 520,
+     "fw": 27,
+     "rot": 3,
+     "z": 5,
+     "anim": "pop",
+     "animDelay": 0.9,
+     "align": "center",
+     "shape": "circle",
+     "tint": "theme",
+     "cardColor": "#e2533f",
+     "inkColor": "#ffffff",
+     "title": "RSVP",
+     "small": "Tap here",
+     "action": "rsvp",
+     "sheetTitle": "RSVP",
+     "intro": "Villa Il Palagio, Chianti",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "garden-tuscany",
+     "d": {
+      "x": 59.0,
+      "fw": 14.3,
+      "y": 598
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 2,
+     "y": 0,
+     "fw": 26,
+     "rot": -3,
+     "z": 3,
+     "anim": "fade-up",
+     "animDelay": 0.6,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 2,
+      "y": 190,
+      "fw": 25,
+      "rot": -3
+     },
+     "eyebrow": "",
+     "title": "You're invited!",
+     "size": "m",
+     "typed": "no",
+     "fontMode": "script",
+     "starter": "garden-tuscany"
+    }
+   },
+   {
+    "type": "Text",
+    "props": {
+     "free": "yes",
+     "x": 2,
+     "y": 0,
+     "fw": 26,
+     "rot": -3,
+     "z": 3,
+     "anim": "fade-up",
+     "animDelay": 0.8,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 2,
+      "y": 350,
+      "fw": 25,
+      "rot": -3
+     },
+     "text": "We are getting married on 6 September 2027. The reception will be held at a villa in the Tuscan hills.",
+     "fontMode": "script",
+     "starter": "garden-tuscany"
+    }
+   },
+   {
+    "type": "Text",
+    "props": {
+     "free": "yes",
+     "x": 2,
+     "y": 0,
+     "fw": 26,
+     "rot": 2,
+     "z": 3,
+     "anim": "fade-up",
+     "animDelay": 0.6,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 73,
+      "y": 190,
+      "fw": 25,
+      "rot": 2
+     },
+     "text": "We will exchange vows at a little hilltop chapel at 3 pm.",
+     "fontMode": "script",
+     "starter": "garden-tuscany"
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 2,
+     "y": 0,
+     "fw": 26,
+     "rot": 2,
+     "z": 3,
+     "anim": "fade-up",
+     "animDelay": 0.8,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 73,
+      "y": 290,
+      "fw": 25,
+      "rot": 2
+     },
+     "eyebrow": "",
+     "title": "So see you there!",
+     "size": "m",
+     "typed": "no",
+     "fontMode": "script",
+     "starter": "garden-tuscany"
+    }
+   },
+   {
+    "type": "Spacer",
+    "props": {
+     "height": 660,
+     "starter": "garden-tuscany",
+     "align": "center",
+     "d": {
+      "height": 759
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "eyebrow": "Our love story",
+     "title": "How we met",
+     "size": "m",
+     "typed": "no",
+     "starter": "garden-tuscany",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Text",
+    "props": {
+     "text": "We met at a friend's wedding, argued about the playlist, and danced to it anyway. Two years, three cities and one very patient dog later, we are doing it properly.",
+     "starter": "garden-tuscany",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Polaroid",
+    "props": {
+     "art": "village",
+     "caption": "The first trip",
+     "rot": -4,
+     "width": "half",
+     "align": "center",
+     "starter": "garden-tuscany"
+    }
+   },
+   {
+    "type": "Polaroid",
+    "props": {
+     "art": "sunset",
+     "caption": "The proposal",
+     "rot": 3,
+     "width": "half",
+     "align": "center",
+     "starter": "garden-tuscany"
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "eyebrow": "The day",
+     "title": "Where & when",
+     "size": "m",
+     "typed": "no",
+     "starter": "garden-tuscany",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Details",
+    "props": {
+     "date": "2027-06-12",
+     "time": "4:00 pm",
+     "venue": "Villa Il Palagio, Chianti",
+     "dress": "Garden party, comfortable shoes",
+     "starter": "garden-tuscany",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Timeline",
+    "props": {
+     "title": "The schedule",
+     "items": [
+      {
+       "time": "3:30 pm",
+       "title": "Guests arrive",
+       "note": "Welcome drinks in the garden",
+       "icon": "cocktail"
+      },
+      {
+       "time": "4:00 pm",
+       "title": "Ceremony",
+       "note": "",
+       "icon": "rings"
+      },
+      {
+       "time": "5:00 pm",
+       "title": "Photos and toasts",
+       "note": "",
+       "icon": "speech"
+      },
+      {
+       "time": "6:30 pm",
+       "title": "Dinner",
+       "note": "Long tables outside",
+       "icon": "dinner"
+      },
+      {
+       "time": "8:00 pm",
+       "title": "Cake",
+       "note": "",
+       "icon": "cake"
+      },
+      {
+       "time": "8:30 pm",
+       "title": "Dancing",
+       "note": "",
+       "icon": "dance"
+      },
+      {
+       "time": "11:30 pm",
+       "title": "Send-off",
+       "note": "Sparklers at the gate",
+       "icon": "sendoff"
+      }
+     ],
+     "starter": "garden-tuscany",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "eyebrow": "Getting here",
+     "title": "Stay & travel",
+     "size": "m",
+     "typed": "no",
+     "starter": "garden-tuscany",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Card",
+    "props": {
+     "title": "Where to stay",
+     "text": "A farmhouse ten minutes from the villa. Breakfast with olive oil from the hill. Agriturismo Le Fonti.",
+     "button": "",
+     "side": "top",
+     "starter": "garden-tuscany",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Card",
+    "props": {
+     "title": "Getting around",
+     "text": "Shuttles from Florence airport run all weekend.",
+     "button": "",
+     "side": "top",
+     "starter": "garden-tuscany",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Countdown",
+    "props": {
+     "variant": "stats",
+     "starter": "garden-tuscany",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Registry",
+    "props": {
+     "title": "Gift corner",
+     "note": "Your company is the gift. If you would like to give something too:",
+     "items": [
+      {
+       "name": "Honeymoon fund",
+       "url": "",
+       "note": "Help us see the world"
+      },
+      {
+       "name": "Home fund",
+       "url": "",
+       "note": "Help us furnish our first home"
+      },
+      {
+       "name": "Give to charity",
+       "url": "",
+       "note": "A cause close to our hearts"
+      }
+     ],
+     "starter": "garden-tuscany",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Rsvp",
+    "props": {
+     "label": "RSVP",
+     "starter": "garden-tuscany",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Faq",
+    "props": {
+     "title": "Good to know",
+     "items": [
+      {
+       "q": "What should I wear?",
+       "a": "Garden party attire. Think light fabrics and shoes that forgive grass."
+      },
+      {
+       "q": "Can I bring a plus one?",
+       "a": "If your invitation says so. Use the RSVP to tell us."
+      },
+      {
+       "q": "Are children welcome?",
+       "a": "Yes, and there will be a games corner."
+      }
+     ],
+     "starter": "garden-tuscany",
+     "align": "center"
+    }
+   }
+  ],
+  "coverProps": {
+   "collage": "yes",
+   "wide": "yes",
+   "freeH": 0,
+   "freeHd": 0,
+   "align": "center"
+  },
+  "keep": {}
+ }
+}

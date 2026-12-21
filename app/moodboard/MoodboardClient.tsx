@@ -58,15 +58,18 @@ export default function MoodboardClient() {
     ;(async () => {
       const t = (token.current = projectToken())
       let local: BoardData | undefined
-      try { local = migrateBoard(JSON.parse(localStorage.getItem(KEY.current) || 'null')) } catch { /* ignore */ }
-      const localAt = Number(localStorage.getItem(KEY.current + '-at')) || 0
+      // a board kept in this browser belongs to the project it was saved under; another project's board with the same id is ignored (older boards have no mark and count as this project's)
+      const mark = localStorage.getItem(KEY.current + '-p')
+      if (!mark || mark === t) { try { local = migrateBoard(JSON.parse(localStorage.getItem(KEY.current) || 'null')) } catch { /* ignore */ } }
+      const localAt = local ? Number(localStorage.getItem(KEY.current + '-at')) || 0 : 0
       const server = await pullProject(t)
       const remote = server && server !== 'error' ? server.moodboards?.[id] : undefined
       // the copy on the server wins when it is newer (a new browser has no local copy); otherwise this browser's copy is uploaded
       if (remote && (!local || remote.at > localAt)) {
         const b = migrateBoard(remote.board)
-        if (b) { try { localStorage.setItem(KEY.current, JSON.stringify(b)); localStorage.setItem(KEY.current + '-at', String(remote.at)) } catch { /* too large */ } ; setBoard(b); return }
+        if (b) { try { localStorage.setItem(KEY.current, JSON.stringify(b)); localStorage.setItem(KEY.current + '-at', String(remote.at)); localStorage.setItem(KEY.current + '-p', t) } catch { /* too large */ } ; setBoard(b); return }
       }
+      try { localStorage.setItem(KEY.current + '-p', t) } catch { /* blocked */ }
       if (local && server !== 'error') pushProject(t, { moodboard: { id, board: local, at: localAt || Date.now() } })
       setBoard(local ?? demoBoard())
     })()
@@ -74,7 +77,7 @@ export default function MoodboardClient() {
 
   const save = (b: BoardData) => {
     const at = Date.now()
-    try { localStorage.setItem(KEY.current, JSON.stringify(b)); localStorage.setItem(KEY.current + '-at', String(at)) } catch { alert('The board is too big to save in this browser. Remove a few large pictures.') }
+    try { localStorage.setItem(KEY.current, JSON.stringify(b)); localStorage.setItem(KEY.current + '-at', String(at)); localStorage.setItem(KEY.current + '-p', token.current) } catch { alert('The board is too big to save in this browser. Remove a few large pictures.') }
     later.current(() => { pushProject(token.current, { moodboard: { id: KEY.current.replace('wb-moodboard-', ''), board: b, at } }) })
   }
 

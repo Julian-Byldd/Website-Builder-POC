@@ -5,7 +5,7 @@ export const THEME_FONTS: Record<string, string> = {
   'Italiana': 'serif', 'Limelight': 'serif', 'Rye': 'serif', 'Fredericka the Great': 'serif', 'Rozha One': 'serif', 'Abril Fatface': 'serif', 'Poiret One': 'sans-serif',
   'Great Vibes': 'cursive', 'Dancing Script': 'cursive', 'Satisfy': 'cursive', 'Sacramento': 'cursive', 'Tangerine': 'cursive', 'Pacifico': 'cursive', 'Lobster': 'cursive', 'Caveat': 'cursive', 'Kalam': 'cursive',
   'Amatic SC': 'sans-serif', 'Bebas Neue': 'sans-serif', 'Josefin Sans': 'sans-serif', 'Montserrat': 'sans-serif', 'Righteous': 'sans-serif', 'Orbitron': 'sans-serif', 'Bungee': 'sans-serif', 'Monoton': 'sans-serif',
-  'Special Elite': 'monospace', 'Press Start 2P': 'monospace', 'Creepster': 'cursive', 'Tillana': 'cursive', 'Yatra One': 'serif',
+  'Special Elite': 'monospace', 'Courier Prime': 'monospace', 'Press Start 2P': 'monospace', 'Creepster': 'cursive', 'Tillana': 'cursive', 'Yatra One': 'serif', 'La Belle Aurore': 'cursive', 'Parisienne': 'cursive',
 }
 export const fontStack = (name: string) => `'${name}', ${THEME_FONTS[name] === 'serif' ? 'Georgia, serif' : THEME_FONTS[name] ?? 'serif'}`
 export const fontsHref = () => `https://fonts.googleapis.com/css2?${Object.keys(THEME_FONTS).map((f) => `family=${f.replace(/ /g, '+')}`).join('&')}&display=swap`

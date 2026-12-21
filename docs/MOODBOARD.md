@@ -37,3 +37,7 @@ Saved boards carry `version: 1`. When the shape changes, bump `BOARD_VERSION` an
 
 ## AI create: several pictures
 The AI create box has a 1 to 4 picker. Each picture is a separate `onGenerateImage` call (run in parallel, with a "different angle and composition" hint), and one Undo removes the whole batch.
+
+## Place-specific pictures and using them on the site
+- `/api/moodboard/generate` adds a visual direction for the place or tradition it finds in the picture's prompt (then the event brief and board notes): Kerala, Jodhpur, Udaipur, Jaipur, Jaisalmer, Rajasthan, South Indian, Punjabi, Bengali, Gujarati, Goa, Kashmir, Nikah, Maharashtrian (`REGIONS` in the route). Add a line there for a new place. Each picture also gets its own light and framing, so repeats differ.
+- Every picture field in the website editor has **Pick from your moodboard**, listing the photos on this project's boards (this browser's boards plus the ones saved with the project).

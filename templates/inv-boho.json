@@ -1,0 +1,689 @@
+{
+ "kind": "scrapbook",
+ "order": 15,
+ "id": "inv-boho",
+ "name": "Boho desert sun",
+ "blurb": "The sun rises through an arch, then an earthy arched card with pampas grass and palm fans. Replaces the cover with a narrow card.",
+ "category": "Playful & illustrated",
+ "swatch": [
+  "#f6ebe0",
+  "#c46a3f",
+  "#e6b35a",
+  "#5a2e1f"
+ ],
+ "vars": {
+  "--bg": "#f6ebe0",
+  "--bg2": "#efd9c4",
+  "--ink": "#5a2e1f",
+  "--muted": "#8a3b20",
+  "--accent": "#c46a3f",
+  "--accent-ink": "#f6ebe0",
+  "--line": "#c46a3f88",
+  "--serif": "'Amatic SC', sans-serif",
+  "--script": "'Amatic SC', sans-serif",
+  "--bfont": "'Josefin Sans', sans-serif",
+  "--card": "#efd9c4",
+  "--card-ink": "#8a3b20",
+  "--card-line": "#c46a3f",
+  "--card-line2": "#c46a3f",
+  "--band-a": "#c46a3f",
+  "--band-b": "#5a2e1f"
+ },
+ "style": {
+  "photoShape": "rounded",
+  "frame": "none",
+  "divider": "none",
+  "button": "pill",
+  "title": "normal",
+  "pattern": "none"
+ },
+ "preset": {
+  "home": {
+   "layout": "text",
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "l"
+  },
+  "event": {
+   "layouts": [
+    "top"
+   ],
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "m",
+   "bg": "plain"
+  }
+ },
+ "starter": {
+  "cover": [
+   {
+    "type": "Particles",
+    "props": {
+     "kind": "bubbles",
+     "colors": "#e6b35a,#c46a3f",
+     "count": 16,
+     "starter": "inv-boho"
+    }
+   },
+   {
+    "type": "StickerPampas",
+    "props": {
+     "free": "yes",
+     "x": -4,
+     "y": 46,
+     "fw": 24,
+     "rot": -12,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "pampas",
+     "starter": "inv-boho",
+     "d": {
+      "x": 1.3,
+      "fw": 10.1
+     }
+    }
+   },
+   {
+    "type": "StickerPampas",
+    "props": {
+     "free": "yes",
+     "x": 80,
+     "y": 64,
+     "fw": 24,
+     "rot": 12,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.5,
+     "align": "center",
+     "sticker": "pampas",
+     "starter": "inv-boho",
+     "d": {
+      "x": 36.6,
+      "fw": 10.1
+     }
+    }
+   },
+   {
+    "type": "StickerSunArch",
+    "props": {
+     "free": "yes",
+     "x": 4,
+     "y": 478,
+     "fw": 32,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.6,
+     "align": "center",
+     "sticker": "sunArch",
+     "starter": "inv-boho",
+     "d": {
+      "x": 4.7,
+      "fw": 13.4
+     }
+    }
+   },
+   {
+    "type": "StickerPalmFan",
+    "props": {
+     "free": "yes",
+     "x": 66,
+     "y": 460,
+     "fw": 30,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.7,
+     "align": "center",
+     "sticker": "palmFan",
+     "starter": "inv-boho",
+     "d": {
+      "x": 30.7,
+      "fw": 12.6
+     }
+    }
+   },
+   {
+    "type": "StickerSunArchGold",
+    "props": {
+     "free": "yes",
+     "x": 38,
+     "y": 534,
+     "fw": 22,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.8,
+     "align": "center",
+     "sticker": "sunArchGold",
+     "starter": "inv-boho",
+     "d": {
+      "x": 19.0,
+      "fw": 9.2
+     }
+    }
+   },
+   {
+    "type": "InviteCard",
+    "props": {
+     "free": "yes",
+     "x": 17,
+     "y": 37,
+     "fw": 66,
+     "rot": 0,
+     "z": 3,
+     "anim": "pop",
+     "animDelay": 0.2,
+     "align": "center",
+     "shape": "arch",
+     "line1": "Under the desert sky, join us for the wedding of",
+     "names": "",
+     "line3": "",
+     "tint": "theme",
+     "font": "hand",
+     "typed": "yes",
+     "starter": "inv-boho",
+     "d": {
+      "x": 10.1,
+      "fw": 27.7
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 639,
+     "fw": 28,
+     "rot": -3,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.5,
+     "align": "center",
+     "shape": "arch",
+     "tint": "sage",
+     "cardColor": "#d98b5f",
+     "inkColor": "#ffffff",
+     "title": "Details",
+     "small": "Tap here",
+     "action": "details",
+     "sheetTitle": "Details",
+     "intro": "Fort courtyard, Suryagarh",
+     "rows": [],
+     "showEvents": "yes",
+     "href": "",
+     "starter": "inv-boho",
+     "bind": "venue",
+     "bindField": "intro",
+     "bindSample": "Fort courtyard, Suryagarh",
+     "d": {
+      "x": 48.0,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 36,
+     "y": 639,
+     "fw": 28,
+     "rot": 2,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.65,
+     "align": "center",
+     "shape": "circle",
+     "tint": "sage",
+     "cardColor": "#e6b35a",
+     "inkColor": "#5a2e1f",
+     "title": "RSVP",
+     "small": "Tap here",
+     "action": "rsvp",
+     "sheetTitle": "RSVP",
+     "intro": "",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "inv-boho",
+     "d": {
+      "x": 65.4,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 67,
+     "y": 639,
+     "fw": 28,
+     "rot": -2,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.8,
+     "align": "center",
+     "shape": "arch",
+     "tint": "sage",
+     "cardColor": "#b5704a",
+     "inkColor": "#ffffff",
+     "title": "Our story",
+     "small": "Tap here",
+     "action": "story",
+     "sheetTitle": "Our story",
+     "intro": "A road trip, a flat tyre in the Thar, and a very long wait for help. By the time the truck arrived, we had already planned our next trip.",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "inv-boho",
+     "bind": "story",
+     "bindField": "intro",
+     "bindSample": "A road trip, a flat tyre in the Thar, and a very long wait for help. By the time the truck arrived, we had already planned our next trip.",
+     "d": {
+      "x": 82.8,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "StickerBandA",
+    "props": {
+     "free": "yes",
+     "x": 3,
+     "y": 772,
+     "fw": 94,
+     "rot": 0,
+     "z": 1,
+     "anim": "none",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "bandA",
+     "starter": "inv-boho",
+     "d": {
+      "x": 49.5,
+      "fw": 47.0,
+      "y": 752
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 792,
+     "fw": 90,
+     "rot": 0,
+     "z": 2,
+     "anim": "none",
+     "animDelay": 0,
+     "align": "center",
+     "eyebrow": "",
+     "title": "Golden hour is in",
+     "size": "s",
+     "typed": "yes",
+     "inkColor": "#fbefe4",
+     "fontMode": "script",
+     "starter": "inv-boho",
+     "d": {
+      "x": 50.5,
+      "fw": 45.0,
+      "y": 772
+     }
+    }
+   },
+   {
+    "type": "StickerBandB",
+    "props": {
+     "free": "yes",
+     "x": 3,
+     "y": 984,
+     "fw": 94,
+     "rot": 0,
+     "z": 1,
+     "anim": "none",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "bandB",
+     "starter": "inv-boho",
+     "d": {
+      "x": 49.5,
+      "fw": 47.0,
+      "y": 964
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 1008,
+     "fw": 90,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0,
+     "align": "center",
+     "eyebrow": "— M · K —",
+     "title": "Love, M & K",
+     "size": "m",
+     "typed": "no",
+     "inkColor": "#f6ebe0",
+     "fontMode": "script",
+     "starter": "inv-boho",
+     "bind": "mono",
+     "bindField": "eyebrow",
+     "bindSample": "— M · K —",
+     "d": {
+      "x": 50.5,
+      "fw": 45.0,
+      "y": 988
+     }
+    }
+   },
+   {
+    "type": "StickerSunArch",
+    "props": {
+     "free": "yes",
+     "x": 34,
+     "y": 1118,
+     "fw": 32,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "sunArch",
+     "starter": "inv-boho",
+     "d": {
+      "x": 65.0,
+      "fw": 16.0,
+      "y": 1098
+     }
+    }
+   },
+   {
+    "type": "ReplayButton",
+    "props": {
+     "free": "yes",
+     "x": 30,
+     "y": 1258,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0,
+     "align": "center",
+     "label": "Replay opening",
+     "inkColor": "#f6ebe0",
+     "starter": "inv-boho",
+     "d": {
+      "x": 63.0,
+      "fw": 20.0,
+      "y": 1238
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.1,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 40,
+      "fw": 50
+     },
+     "starter": "inv-boho",
+     "eyebrow": "Under the desert sky, join us for the wedding of",
+     "title": "Maya & Kabir",
+     "size": "l",
+     "typed": "no",
+     "fontMode": "script",
+     "bind": "names",
+     "bindField": "title",
+     "bindSample": "Maya & Kabir"
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.3,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 178,
+      "fw": 50
+     },
+     "starter": "inv-boho",
+     "eyebrow": "",
+     "title": "4 December 2027 · Suryagarh, Jaisalmer",
+     "size": "s",
+     "typed": "no",
+     "fontMode": "theme",
+     "textSize": 62,
+     "bind": "line",
+     "bindField": "title",
+     "bindSample": "4 December 2027 · Suryagarh, Jaisalmer"
+    }
+   },
+   {
+    "type": "Text",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.45,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 235,
+      "fw": 50
+     },
+     "starter": "inv-boho",
+     "text": "A road trip, a flat tyre in the Thar, and a very long wait for help. By the time the truck arrived, we had already planned our next trip.",
+     "bind": "story",
+     "bindField": "text",
+     "bindSample": "A road trip, a flat tyre in the Thar, and a very long wait for help. By the time the truck arrived, we had already planned our next trip."
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.6,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 345,
+      "fw": 24
+     },
+     "starter": "inv-boho",
+     "icon": "",
+     "title": "Welcome",
+     "text": "Fri 3 Dec · Camel safari and dunes dinner",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Welcome",
+     "bindIndex": 0
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.75,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 74,
+      "y": 345,
+      "fw": 24
+     },
+     "starter": "inv-boho",
+     "icon": "",
+     "title": "Wedding",
+     "text": "Sat 4 Dec, 4 pm · Fort courtyard at golden hour",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Wedding",
+     "bindIndex": 1
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.9,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 437,
+      "fw": 24
+     },
+     "starter": "inv-boho",
+     "icon": "",
+     "title": "After",
+     "text": "Bonfire and folk music under the stars",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "After",
+     "bindIndex": 2
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 1.05,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 74,
+      "y": 437,
+      "fw": 24
+     },
+     "starter": "inv-boho",
+     "icon": "",
+     "title": "Dress",
+     "text": "Earthy tones, linen, comfy sandals",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Dress",
+     "bindIndex": 3
+    }
+   }
+  ],
+  "coverProps": {
+   "collage": "yes",
+   "wide": "yes",
+   "freeH": 1380,
+   "freeHd": 1428,
+   "align": "center"
+  },
+  "keep": {
+   "Countdown": {
+    "free": "yes",
+    "x": 10,
+    "y": 850,
+    "fw": 80,
+    "z": 2,
+    "align": "center",
+    "inkColor": "#fbefe4",
+    "variant": "stats",
+    "d": {
+     "x": 49.5,
+     "fw": 47,
+     "y": 830
+    }
+   }
+  },
+  "opening": {
+   "props": {
+    "collage": "yes",
+    "freeH": 0,
+    "align": "center",
+    "sceneKind": "sun",
+    "sceneFrom": "Come watch the sun set with",
+    "sceneMono": "",
+    "sceneHint": "Tap to begin",
+    "sceneColA": "#c46a3f",
+    "sceneColB": "#e6b35a",
+    "sceneColC": "#a8512e",
+    "sceneBg": "#f6ebe0",
+    "sceneLine": "#8a3f22",
+    "sceneInk": "#5a2e1f",
+    "sceneArt": "kolam",
+    "sceneDoors": "palace"
+   },
+   "content": []
+  }
+ }
+}

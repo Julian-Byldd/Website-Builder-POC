@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
+import { timelineIcon, TIMELINE_ICONS } from './art'
+import { useBound } from './rsvpEnv'
+import { SCRAP_LABEL, SCRAP_NAMES, SCRAP_TYPE, makeScrapbook } from './scrapbook'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type ElC = ComponentType<{ p: any; type: string; children: ReactNode }>
@@ -20,6 +23,12 @@ const NETWORKS: Record<string, { label: string; icon: string; href: (v: string) 
   email: { label: 'Email', icon: '✉', href: (v) => `mailto:${v}` },
   phone: { label: 'Call', icon: '☎', href: (v) => `tel:${v.replace(/\s/g, '')}` },
   website: { label: 'Website', icon: '↗', href: (v) => v },
+}
+
+function CalloutView({ p: raw, El }: { p: any; El: ElC }) {
+  const p = useBound(raw)
+  if (p.hidden) return null
+  return <El p={p} type="callout"><div className={`blk-callout ${p.tone}`}><i>{p.icon}</i><div><b>{p.title}</b><p>{p.text}</p></div></div></El>
 }
 
 function Slideshow({ p }: { p: any }) {
@@ -49,6 +58,7 @@ function Slideshow({ p }: { p: any }) {
 
 /** Wix-style content blocks. Each one is a normal page element: it can sit in the layout or float, resize, animate and be hidden like the rest. */
 export const makeBlocks = (El: ElC, elFields: Record<string, any>, elDefaults: Record<string, any>, imageField: any) => ({
+  ...makeScrapbook(El, elFields, elDefaults, imageField),
   Gallery: {
     label: 'Photo gallery',
     fields: {
@@ -81,11 +91,11 @@ export const makeBlocks = (El: ElC, elFields: Record<string, any>, elDefaults: R
   },
   Timeline: {
     label: 'Schedule / timeline',
-    fields: { title: t('Heading'), items: arr('Moments', { time: t('Time'), title: t('What happens'), note: t('Note') }, { time: '5:00 pm', title: 'Guests arrive', note: '' }, 'title'), ...elFields },
+    fields: { title: t('Heading'), items: arr('Moments', { time: t('Time'), title: t('What happens'), note: t('Note'), icon: { type: 'select', label: 'Little picture', options: [{ label: 'None', value: '' }, ...Object.entries(TIMELINE_ICONS).map(([v, o]) => ({ label: o.label, value: v }))] } }, { time: '5:00 pm', title: 'Guests arrive', note: '', icon: '' }, 'title'), ...elFields },
     defaultProps: { title: 'The day', items: [{ time: '4:30 pm', title: 'Guests arrive', note: 'Welcome drinks' }, { time: '5:30 pm', title: 'Ceremony', note: '' }, { time: '7:30 pm', title: 'Dinner and dancing', note: '' }], ...elDefaults },
     render: (p: any) => (
       <El p={p} type="timeline">
-        <div className="blk-tl">{p.title && <h4>{p.title}</h4>}<ol>{(p.items ?? []).map((m: any, i: number) => <li key={i}><b>{m.time}</b><div><strong>{m.title}</strong>{m.note && <small>{m.note}</small>}</div></li>)}</ol></div>
+        <div className="blk-tl">{p.title && <h4>{p.title}</h4>}<ol>{(p.items ?? []).map((m: any, i: number) => <li key={i} className={m.icon ? 'has-ico' : undefined}>{m.icon && TIMELINE_ICONS[m.icon] ? <span className="tl-ico" aria-hidden="true" dangerouslySetInnerHTML={{ __html: timelineIcon(m.icon, 'var(--ink, #333)', 'var(--accent, #f6c4bd)') }} /> : null}<b>{m.time}</b><div><strong>{m.title}</strong>{m.note && <small>{m.note}</small>}</div></li>)}</ol></div>
       </El>
     ),
   },
@@ -148,7 +158,7 @@ export const makeBlocks = (El: ElC, elFields: Record<string, any>, elDefaults: R
     label: 'Callout / notice',
     fields: { icon: t('Icon (an emoji)'), title: t('Title'), text: ta('Text'), tone: radio('Look', [['Soft', 'soft'], ['Accent', 'accent'], ['Outline', 'outline']]), ...elFields },
     defaultProps: { icon: '✨', title: 'Please note', text: 'Add something your guests should not miss.', tone: 'soft', ...elDefaults },
-    render: (p: any) => <El p={p} type="callout"><div className={`blk-callout ${p.tone}`}><i>{p.icon}</i><div><b>{p.title}</b><p>{p.text}</p></div></div></El>,
+    render: (p: any) => <CalloutView p={p} El={El} />,
   },
   Ticker: {
     label: 'Scrolling text',
@@ -190,6 +200,6 @@ export const makeBlocks = (El: ElC, elFields: Record<string, any>, elDefaults: R
   },
 })
 
-export const BLOCK_NAMES = ['Gallery', 'Slideshow', 'Quote', 'Timeline', 'Faq', 'Social', 'Embed', 'Audio', 'Hashtag', 'Card', 'Callout', 'Ticker', 'Contact', 'Registry', 'IconList', 'Stats']
-export const BLOCK_LABEL: Record<string, string> = { Gallery: 'Photo gallery', Slideshow: 'Slideshow', Quote: 'Quote', Timeline: 'Schedule', Faq: 'Questions', Social: 'Social links', Embed: 'Embed', Audio: 'Music', Hashtag: 'Hashtag', Card: 'Card', Callout: 'Callout', Ticker: 'Scrolling text', Contact: 'Contact', Registry: 'Gift registry', IconList: 'Icon list', Stats: 'Big numbers' }
-export const BLOCK_TYPE: Record<string, string> = { Gallery: 'gallery', Slideshow: 'slideshow', Quote: 'quote', Timeline: 'timeline', Faq: 'faq', Social: 'social', Embed: 'embed', Audio: 'audio', Hashtag: 'hashtag', Card: 'card', Callout: 'callout', Ticker: 'ticker', Contact: 'contact', Registry: 'registry', IconList: 'iconlist', Stats: 'stats2' }
+export const BLOCK_NAMES = ['Gallery', 'Slideshow', 'Quote', 'Timeline', 'Faq', 'Social', 'Embed', 'Audio', 'Hashtag', 'Card', 'Callout', 'Ticker', 'Contact', 'Registry', 'IconList', 'Stats', ...SCRAP_NAMES]
+export const BLOCK_LABEL: Record<string, string> = { Gallery: 'Photo gallery', Slideshow: 'Slideshow', Quote: 'Quote', Timeline: 'Schedule', Faq: 'Questions', Social: 'Social links', Embed: 'Embed', Audio: 'Music', Hashtag: 'Hashtag', Card: 'Card', Callout: 'Callout', Ticker: 'Scrolling text', Contact: 'Contact', Registry: 'Gift registry', IconList: 'Icon list', Stats: 'Big numbers', ...SCRAP_LABEL }
+export const BLOCK_TYPE: Record<string, string> = { Gallery: 'gallery', Slideshow: 'slideshow', Quote: 'quote', Timeline: 'timeline', Faq: 'faq', Social: 'social', Embed: 'embed', Audio: 'audio', Hashtag: 'hashtag', Card: 'card', Callout: 'callout', Ticker: 'ticker', Contact: 'contact', Registry: 'registry', IconList: 'iconlist', Stats: 'stats2', ...SCRAP_TYPE }

@@ -1,0 +1,729 @@
+{
+ "kind": "scrapbook",
+ "order": 18,
+ "id": "inv-deco",
+ "name": "Art deco Gatsby",
+ "blurb": "Gold-lined doors open on a black and gold deco card with champagne and a fan. Golden confetti falls. Replaces the cover with a narrow card.",
+ "category": "Dark & dramatic",
+ "swatch": [
+  "#0d0d0d",
+  "#141414",
+  "#d4af37",
+  "#f1e6c8"
+ ],
+ "vars": {
+  "--bg": "#0d0d0d",
+  "--bg2": "#141414",
+  "--ink": "#f1e6c8",
+  "--muted": "#d4af37",
+  "--accent": "#d4af37",
+  "--accent-ink": "#0d0d0d",
+  "--line": "#d4af3788",
+  "--serif": "'Poiret One', sans-serif",
+  "--script": "'Poiret One', sans-serif",
+  "--bfont": "'Josefin Sans', sans-serif",
+  "--card": "#141414",
+  "--card-ink": "#d4af37",
+  "--card-line": "#d4af37",
+  "--card-line2": "#d4af37",
+  "--band-a": "#d4af37",
+  "--band-b": "#1c1c1c"
+ },
+ "style": {
+  "photoShape": "rounded",
+  "frame": "none",
+  "divider": "none",
+  "button": "pill",
+  "title": "normal",
+  "pattern": "none"
+ },
+ "preset": {
+  "home": {
+   "layout": "text",
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "l"
+  },
+  "event": {
+   "layouts": [
+    "top"
+   ],
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "m",
+   "bg": "plain"
+  }
+ },
+ "starter": {
+  "cover": [
+   {
+    "type": "Particles",
+    "props": {
+     "kind": "confetti",
+     "colors": "#d4af37,#f1e6c8,#b8962e",
+     "count": 16,
+     "starter": "inv-deco"
+    }
+   },
+   {
+    "type": "StickerDecoCorner",
+    "props": {
+     "free": "yes",
+     "x": -2,
+     "y": -9,
+     "fw": 22,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "decoCorner",
+     "starter": "inv-deco",
+     "d": {
+      "x": 2.2,
+      "fw": 9.2
+     }
+    }
+   },
+   {
+    "type": "StickerDecoCornerFlip",
+    "props": {
+     "free": "yes",
+     "x": 80,
+     "y": -9,
+     "fw": 22,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.5,
+     "align": "center",
+     "sticker": "decoCornerFlip",
+     "starter": "inv-deco",
+     "d": {
+      "x": 36.6,
+      "fw": 9.2
+     }
+    }
+   },
+   {
+    "type": "StickerDecoFan",
+    "props": {
+     "free": "yes",
+     "x": 30,
+     "y": -28,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.6,
+     "align": "center",
+     "sticker": "decoFan",
+     "starter": "inv-deco",
+     "d": {
+      "x": 15.6,
+      "fw": 16.8
+     }
+    }
+   },
+   {
+    "type": "StickerChampagne",
+    "props": {
+     "free": "yes",
+     "x": 2,
+     "y": 460,
+     "fw": 28,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.7,
+     "align": "center",
+     "sticker": "champagne",
+     "starter": "inv-deco",
+     "d": {
+      "x": 3.8,
+      "fw": 11.8
+     }
+    }
+   },
+   {
+    "type": "StickerDiamondGold",
+    "props": {
+     "free": "yes",
+     "x": 84,
+     "y": 294,
+     "fw": 10,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.8,
+     "align": "center",
+     "sticker": "diamondGold",
+     "starter": "inv-deco",
+     "d": {
+      "x": 38.3,
+      "fw": 4.2
+     }
+    }
+   },
+   {
+    "type": "StickerDiamondGold",
+    "props": {
+     "free": "yes",
+     "x": 6,
+     "y": 294,
+     "fw": 10,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.9,
+     "align": "center",
+     "sticker": "diamondGold",
+     "starter": "inv-deco",
+     "d": {
+      "x": 5.5,
+      "fw": 4.2
+     }
+    }
+   },
+   {
+    "type": "StickerDecoFan",
+    "props": {
+     "free": "yes",
+     "x": 62,
+     "y": 497,
+     "fw": 34,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 1.0,
+     "align": "center",
+     "sticker": "decoFan",
+     "starter": "inv-deco",
+     "d": {
+      "x": 29.0,
+      "fw": 14.3
+     }
+    }
+   },
+   {
+    "type": "InviteCard",
+    "props": {
+     "free": "yes",
+     "x": 17,
+     "y": 55,
+     "fw": 66,
+     "rot": 0,
+     "z": 3,
+     "anim": "pop",
+     "animDelay": 0.2,
+     "align": "center",
+     "shape": "deco",
+     "line1": "The pleasure of your company is requested at the wedding of",
+     "names": "",
+     "line3": "",
+     "tint": "theme",
+     "font": "hand",
+     "typed": "yes",
+     "starter": "inv-deco",
+     "d": {
+      "x": 10.1,
+      "fw": 27.7
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 639,
+     "fw": 28,
+     "rot": -3,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.5,
+     "align": "center",
+     "shape": "deco",
+     "tint": "sage",
+     "cardColor": "#d4af37",
+     "inkColor": "#0d0d0d",
+     "title": "Details",
+     "small": "Tap here",
+     "action": "details",
+     "sheetTitle": "Details",
+     "intro": "Crystal Room, The Taj",
+     "rows": [],
+     "showEvents": "yes",
+     "href": "",
+     "starter": "inv-deco",
+     "bind": "venue",
+     "bindField": "intro",
+     "bindSample": "Crystal Room, The Taj",
+     "d": {
+      "x": 48.0,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 36,
+     "y": 639,
+     "fw": 28,
+     "rot": 2,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.65,
+     "align": "center",
+     "shape": "deco",
+     "tint": "sage",
+     "cardColor": "#2a2a2a",
+     "inkColor": "#d4af37",
+     "title": "RSVP",
+     "small": "Tap here",
+     "action": "rsvp",
+     "sheetTitle": "RSVP",
+     "intro": "",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "inv-deco",
+     "d": {
+      "x": 65.4,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 67,
+     "y": 639,
+     "fw": 28,
+     "rot": -2,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.8,
+     "align": "center",
+     "shape": "deco",
+     "tint": "sage",
+     "cardColor": "#d4af37",
+     "inkColor": "#0d0d0d",
+     "title": "Our story",
+     "small": "Tap here",
+     "action": "story",
+     "sheetTitle": "Our story",
+     "intro": "A masquerade party, two identical masks, and a mix-up at the coat check. Theo went home with Isabel's coat, and came back the next day to return it.",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "inv-deco",
+     "bind": "story",
+     "bindField": "intro",
+     "bindSample": "A masquerade party, two identical masks, and a mix-up at the coat check. Theo went home with Isabel's coat, and came back the next day to return it.",
+     "d": {
+      "x": 82.8,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "StickerBandA",
+    "props": {
+     "free": "yes",
+     "x": 3,
+     "y": 772,
+     "fw": 94,
+     "rot": 0,
+     "z": 1,
+     "anim": "none",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "bandA",
+     "starter": "inv-deco",
+     "d": {
+      "x": 49.5,
+      "fw": 47.0,
+      "y": 752
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 792,
+     "fw": 90,
+     "rot": 0,
+     "z": 2,
+     "anim": "none",
+     "animDelay": 0,
+     "align": "center",
+     "eyebrow": "",
+     "title": "The party starts in",
+     "size": "s",
+     "typed": "yes",
+     "inkColor": "#0d0d0d",
+     "fontMode": "script",
+     "starter": "inv-deco",
+     "d": {
+      "x": 50.5,
+      "fw": 45.0,
+      "y": 772
+     }
+    }
+   },
+   {
+    "type": "StickerBandB",
+    "props": {
+     "free": "yes",
+     "x": 3,
+     "y": 984,
+     "fw": 94,
+     "rot": 0,
+     "z": 1,
+     "anim": "none",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "bandB",
+     "starter": "inv-deco",
+     "d": {
+      "x": 49.5,
+      "fw": 47.0,
+      "y": 964
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 1008,
+     "fw": 90,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0,
+     "align": "center",
+     "eyebrow": "— I · T —",
+     "title": "Cheers",
+     "size": "m",
+     "typed": "no",
+     "inkColor": "#d4af37",
+     "fontMode": "script",
+     "starter": "inv-deco",
+     "bind": "mono",
+     "bindField": "eyebrow",
+     "bindSample": "— I · T —",
+     "d": {
+      "x": 50.5,
+      "fw": 45.0,
+      "y": 988
+     }
+    }
+   },
+   {
+    "type": "StickerChampagne",
+    "props": {
+     "free": "yes",
+     "x": 34,
+     "y": 1118,
+     "fw": 32,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "champagne",
+     "starter": "inv-deco",
+     "d": {
+      "x": 65.0,
+      "fw": 16.0,
+      "y": 1098
+     }
+    }
+   },
+   {
+    "type": "ReplayButton",
+    "props": {
+     "free": "yes",
+     "x": 30,
+     "y": 1258,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0,
+     "align": "center",
+     "label": "Replay opening",
+     "inkColor": "#d4af37",
+     "starter": "inv-deco",
+     "d": {
+      "x": 63.0,
+      "fw": 20.0,
+      "y": 1238
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.1,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 40,
+      "fw": 50
+     },
+     "starter": "inv-deco",
+     "eyebrow": "The pleasure of your company is requested at the wedding of",
+     "title": "Isabel & Theo",
+     "size": "l",
+     "typed": "no",
+     "fontMode": "script",
+     "bind": "names",
+     "bindField": "title",
+     "bindSample": "Isabel & Theo"
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.3,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 178,
+      "fw": 50
+     },
+     "starter": "inv-deco",
+     "eyebrow": "",
+     "title": "31 December 2027 · The Taj, Mumbai",
+     "size": "s",
+     "typed": "no",
+     "fontMode": "theme",
+     "textSize": 62,
+     "bind": "line",
+     "bindField": "title",
+     "bindSample": "31 December 2027 · The Taj, Mumbai"
+    }
+   },
+   {
+    "type": "Text",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.45,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 235,
+      "fw": 50
+     },
+     "starter": "inv-deco",
+     "text": "A masquerade party, two identical masks, and a mix-up at the coat check. Theo went home with Isabel's coat, and came back the next day to return it.",
+     "bind": "story",
+     "bindField": "text",
+     "bindSample": "A masquerade party, two identical masks, and a mix-up at the coat check. Theo went home with Isabel's coat, and came back the next day to return it."
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.6,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 345,
+      "fw": 24
+     },
+     "starter": "inv-deco",
+     "icon": "",
+     "title": "Ceremony",
+     "text": "Fri 31 Dec, 9 pm · Crystal Room",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Ceremony",
+     "bindIndex": 0
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.75,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 74,
+      "y": 345,
+      "fw": 24
+     },
+     "starter": "inv-deco",
+     "icon": "",
+     "title": "Dinner",
+     "text": "10 pm · Champagne and jazz",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Dinner",
+     "bindIndex": 1
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.9,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 437,
+      "fw": 24
+     },
+     "starter": "inv-deco",
+     "icon": "",
+     "title": "Midnight",
+     "text": "Fireworks over the Gateway",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Midnight",
+     "bindIndex": 2
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 1.05,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 74,
+      "y": 437,
+      "fw": 24
+     },
+     "starter": "inv-deco",
+     "icon": "",
+     "title": "Dress",
+     "text": "Black tie, sequins and feathers encouraged",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Dress",
+     "bindIndex": 3
+    }
+   }
+  ],
+  "coverProps": {
+   "collage": "yes",
+   "wide": "yes",
+   "freeH": 1380,
+   "freeHd": 1428,
+   "align": "center"
+  },
+  "keep": {
+   "Countdown": {
+    "free": "yes",
+    "x": 10,
+    "y": 850,
+    "fw": 80,
+    "z": 2,
+    "align": "center",
+    "inkColor": "#0d0d0d",
+    "variant": "stats",
+    "d": {
+     "x": 49.5,
+     "fw": 47,
+     "y": 830
+    }
+   }
+  },
+  "opening": {
+   "props": {
+    "collage": "yes",
+    "freeH": 0,
+    "align": "center",
+    "sceneKind": "doors",
+    "sceneFrom": "Roaring in the new year",
+    "sceneMono": "I · T",
+    "sceneHint": "Tap to enter",
+    "sceneColA": "#141414",
+    "sceneColB": "#0d0d0d",
+    "sceneColC": "#d4af37",
+    "sceneBg": "#0d0d0d",
+    "sceneLine": "#d4af37",
+    "sceneInk": "#d4af37",
+    "sceneArt": "kolam",
+    "sceneDoors": "deco"
+   },
+   "content": []
+  }
+ }
+}

@@ -1,0 +1,729 @@
+{
+ "kind": "scrapbook",
+ "order": 13,
+ "id": "inv-botanical",
+ "name": "Botanical garden",
+ "blurb": "A sage envelope opens on an arched card with eucalyptus, ferns and roses. Leaves drift down. Replaces the cover with a narrow card.",
+ "category": "Playful & illustrated",
+ "swatch": [
+  "#f4f6f0",
+  "#3d5a45",
+  "#9db5a0",
+  "#e3c7bd"
+ ],
+ "vars": {
+  "--bg": "#f4f6f0",
+  "--bg2": "#ffffff",
+  "--ink": "#2e3b30",
+  "--muted": "#3d5a45",
+  "--accent": "#a8bfa8",
+  "--accent-ink": "#f4f6f0",
+  "--line": "#a8bfa888",
+  "--serif": "'Cormorant Garamond', serif",
+  "--script": "'Great Vibes', cursive",
+  "--bfont": "'Cormorant Garamond', serif",
+  "--card": "#ffffff",
+  "--card-ink": "#3d5a45",
+  "--card-line": "#a8bfa8",
+  "--card-line2": "#a8bfa8",
+  "--band-a": "#c9d8c5",
+  "--band-b": "#3d5a45"
+ },
+ "style": {
+  "photoShape": "rounded",
+  "frame": "none",
+  "divider": "none",
+  "button": "pill",
+  "title": "normal",
+  "pattern": "none"
+ },
+ "preset": {
+  "home": {
+   "layout": "text",
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "l"
+  },
+  "event": {
+   "layouts": [
+    "top"
+   ],
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "m",
+   "bg": "plain"
+  }
+ },
+ "starter": {
+  "cover": [
+   {
+    "type": "Particles",
+    "props": {
+     "kind": "leaves",
+     "colors": "#9db5a0,#b9cbb7,#7a9670",
+     "count": 16,
+     "starter": "inv-botanical"
+    }
+   },
+   {
+    "type": "StickerEucalyptus",
+    "props": {
+     "free": "yes",
+     "x": -2,
+     "y": 28,
+     "fw": 20,
+     "rot": -14,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "eucalyptus",
+     "starter": "inv-botanical",
+     "d": {
+      "x": 2.2,
+      "fw": 8.4
+     }
+    }
+   },
+   {
+    "type": "StickerEucalyptus",
+    "props": {
+     "free": "yes",
+     "x": 82,
+     "y": 46,
+     "fw": 20,
+     "rot": 14,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.5,
+     "align": "center",
+     "sticker": "eucalyptus",
+     "starter": "inv-botanical",
+     "d": {
+      "x": 37.4,
+      "fw": 8.4
+     }
+    }
+   },
+   {
+    "type": "StickerFern",
+    "props": {
+     "free": "yes",
+     "x": 4,
+     "y": 331,
+     "fw": 16,
+     "rot": -8,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.6,
+     "align": "center",
+     "sticker": "fern",
+     "starter": "inv-botanical",
+     "d": {
+      "x": 4.7,
+      "fw": 6.7
+     }
+    }
+   },
+   {
+    "type": "StickerFern",
+    "props": {
+     "free": "yes",
+     "x": 80,
+     "y": 331,
+     "fw": 16,
+     "rot": 8,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.7,
+     "align": "center",
+     "sticker": "fern",
+     "starter": "inv-botanical",
+     "d": {
+      "x": 36.6,
+      "fw": 6.7
+     }
+    }
+   },
+   {
+    "type": "StickerRose",
+    "props": {
+     "free": "yes",
+     "x": 8,
+     "y": 469,
+     "fw": 22,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.8,
+     "align": "center",
+     "sticker": "rose",
+     "starter": "inv-botanical",
+     "d": {
+      "x": 6.4,
+      "fw": 9.2
+     }
+    }
+   },
+   {
+    "type": "StickerRoseCream",
+    "props": {
+     "free": "yes",
+     "x": 68,
+     "y": 478,
+     "fw": 24,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.9,
+     "align": "center",
+     "sticker": "roseCream",
+     "starter": "inv-botanical",
+     "d": {
+      "x": 31.6,
+      "fw": 10.1
+     }
+    }
+   },
+   {
+    "type": "StickerEucalyptus",
+    "props": {
+     "free": "yes",
+     "x": 44,
+     "y": 478,
+     "fw": 12,
+     "rot": 90,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 1.0,
+     "align": "center",
+     "sticker": "eucalyptus",
+     "starter": "inv-botanical",
+     "d": {
+      "x": 21.5,
+      "fw": 5.0
+     }
+    }
+   },
+   {
+    "type": "InviteCard",
+    "props": {
+     "free": "yes",
+     "x": 17,
+     "y": 28,
+     "fw": 66,
+     "rot": 0,
+     "z": 3,
+     "anim": "pop",
+     "animDelay": 0.2,
+     "align": "center",
+     "shape": "arch",
+     "line1": "Together with their families invite you to celebrate",
+     "names": "",
+     "line3": "",
+     "tint": "theme",
+     "font": "hand",
+     "typed": "yes",
+     "starter": "inv-botanical",
+     "d": {
+      "x": 10.1,
+      "fw": 27.7
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 630,
+     "fw": 28,
+     "rot": -3,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.5,
+     "align": "center",
+     "shape": "arch",
+     "tint": "sage",
+     "cardColor": "#9db5a0",
+     "inkColor": "#ffffff",
+     "title": "Details",
+     "small": "Tap here",
+     "action": "details",
+     "sheetTitle": "Details",
+     "intro": "The Palm House, Kew Gardens",
+     "rows": [],
+     "showEvents": "yes",
+     "href": "",
+     "starter": "inv-botanical",
+     "bind": "venue",
+     "bindField": "intro",
+     "bindSample": "The Palm House, Kew Gardens",
+     "d": {
+      "x": 48.0,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 36,
+     "y": 630,
+     "fw": 28,
+     "rot": 2,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.65,
+     "align": "center",
+     "shape": "arch",
+     "tint": "sage",
+     "cardColor": "#e3c7bd",
+     "inkColor": "#5a3e36",
+     "title": "RSVP",
+     "small": "Tap here",
+     "action": "rsvp",
+     "sheetTitle": "RSVP",
+     "intro": "",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "inv-botanical",
+     "d": {
+      "x": 65.4,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 67,
+     "y": 630,
+     "fw": 28,
+     "rot": -2,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.8,
+     "align": "center",
+     "shape": "arch",
+     "tint": "sage",
+     "cardColor": "#7a9670",
+     "inkColor": "#ffffff",
+     "title": "Our story",
+     "small": "Tap here",
+     "action": "story",
+     "sheetTitle": "Our story",
+     "intro": "We met volunteering at a community garden. James planted the tomatoes upside down. Olivia has been fixing things for him ever since.",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "inv-botanical",
+     "bind": "story",
+     "bindField": "intro",
+     "bindSample": "We met volunteering at a community garden. James planted the tomatoes upside down. Olivia has been fixing things for him ever since.",
+     "d": {
+      "x": 82.8,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "StickerBandA",
+    "props": {
+     "free": "yes",
+     "x": 3,
+     "y": 763,
+     "fw": 94,
+     "rot": 0,
+     "z": 1,
+     "anim": "none",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "bandA",
+     "starter": "inv-botanical",
+     "d": {
+      "x": 49.5,
+      "fw": 47.0,
+      "y": 752
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 783,
+     "fw": 90,
+     "rot": 0,
+     "z": 2,
+     "anim": "none",
+     "animDelay": 0,
+     "align": "center",
+     "eyebrow": "",
+     "title": "We say I do in",
+     "size": "s",
+     "typed": "yes",
+     "inkColor": "#2e3b30",
+     "fontMode": "script",
+     "starter": "inv-botanical",
+     "d": {
+      "x": 50.5,
+      "fw": 45.0,
+      "y": 772
+     }
+    }
+   },
+   {
+    "type": "StickerBandB",
+    "props": {
+     "free": "yes",
+     "x": 3,
+     "y": 975,
+     "fw": 94,
+     "rot": 0,
+     "z": 1,
+     "anim": "none",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "bandB",
+     "starter": "inv-botanical",
+     "d": {
+      "x": 49.5,
+      "fw": 47.0,
+      "y": 964
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 999,
+     "fw": 90,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0,
+     "align": "center",
+     "eyebrow": "— O · J —",
+     "title": "With love",
+     "size": "m",
+     "typed": "no",
+     "inkColor": "#f4f6f0",
+     "fontMode": "script",
+     "starter": "inv-botanical",
+     "bind": "mono",
+     "bindField": "eyebrow",
+     "bindSample": "— O · J —",
+     "d": {
+      "x": 50.5,
+      "fw": 45.0,
+      "y": 988
+     }
+    }
+   },
+   {
+    "type": "StickerRingsSage",
+    "props": {
+     "free": "yes",
+     "x": 34,
+     "y": 1109,
+     "fw": 32,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "ringsSage",
+     "starter": "inv-botanical",
+     "d": {
+      "x": 65.0,
+      "fw": 16.0,
+      "y": 1098
+     }
+    }
+   },
+   {
+    "type": "ReplayButton",
+    "props": {
+     "free": "yes",
+     "x": 30,
+     "y": 1249,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0,
+     "align": "center",
+     "label": "Replay opening",
+     "inkColor": "#f4f6f0",
+     "starter": "inv-botanical",
+     "d": {
+      "x": 63.0,
+      "fw": 20.0,
+      "y": 1238
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.1,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 40,
+      "fw": 50
+     },
+     "starter": "inv-botanical",
+     "eyebrow": "Together with their families invite you to celebrate",
+     "title": "Olivia & James",
+     "size": "l",
+     "typed": "no",
+     "fontMode": "script",
+     "bind": "names",
+     "bindField": "title",
+     "bindSample": "Olivia & James"
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.3,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 178,
+      "fw": 50
+     },
+     "starter": "inv-botanical",
+     "eyebrow": "",
+     "title": "5 June 2027 · Kew Gardens, London",
+     "size": "s",
+     "typed": "no",
+     "fontMode": "theme",
+     "textSize": 62,
+     "bind": "line",
+     "bindField": "title",
+     "bindSample": "5 June 2027 · Kew Gardens, London"
+    }
+   },
+   {
+    "type": "Text",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.45,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 235,
+      "fw": 50
+     },
+     "starter": "inv-botanical",
+     "text": "We met volunteering at a community garden. James planted the tomatoes upside down. Olivia has been fixing things for him ever since.",
+     "bind": "story",
+     "bindField": "text",
+     "bindSample": "We met volunteering at a community garden. James planted the tomatoes upside down. Olivia has been fixing things for him ever since."
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.6,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 345,
+      "fw": 24
+     },
+     "starter": "inv-botanical",
+     "icon": "",
+     "title": "Ceremony",
+     "text": "Sat 5 June, 3 pm · The Palm House",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Ceremony",
+     "bindIndex": 0
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.75,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 74,
+      "y": 345,
+      "fw": 24
+     },
+     "starter": "inv-botanical",
+     "icon": "",
+     "title": "Drinks",
+     "text": "4:30 pm · Rose garden lawn",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Drinks",
+     "bindIndex": 1
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.9,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 437,
+      "fw": 24
+     },
+     "starter": "inv-botanical",
+     "icon": "",
+     "title": "Dinner",
+     "text": "6:30 pm · The Orangery",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Dinner",
+     "bindIndex": 2
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 1.05,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 74,
+      "y": 437,
+      "fw": 24
+     },
+     "starter": "inv-botanical",
+     "icon": "",
+     "title": "Dress",
+     "text": "Summer formal, garden-friendly shoes",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Dress",
+     "bindIndex": 3
+    }
+   }
+  ],
+  "coverProps": {
+   "collage": "yes",
+   "wide": "yes",
+   "freeH": 1371,
+   "freeHd": 1428,
+   "align": "center"
+  },
+  "keep": {
+   "Countdown": {
+    "free": "yes",
+    "x": 10,
+    "y": 841,
+    "fw": 80,
+    "z": 2,
+    "align": "center",
+    "inkColor": "#2e3b30",
+    "variant": "stats",
+    "d": {
+     "x": 49.5,
+     "fw": 47,
+     "y": 830
+    }
+   }
+  },
+  "opening": {
+   "props": {
+    "collage": "yes",
+    "freeH": 0,
+    "align": "center",
+    "sceneKind": "envelope",
+    "sceneFrom": "You are invited by",
+    "sceneMono": "O&J",
+    "sceneHint": "Tap the envelope to open",
+    "sceneColA": "",
+    "sceneColB": "",
+    "sceneColC": "",
+    "sceneBg": "",
+    "sceneLine": "",
+    "sceneInk": "",
+    "sceneArt": "kolam",
+    "sceneDoors": "palace"
+   },
+   "content": []
+  }
+ }
+}

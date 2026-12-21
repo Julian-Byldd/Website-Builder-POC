@@ -26,7 +26,7 @@ export function RsvpButton({ label, outline, colour, editing, className = '' }: 
   )
 }
 
-function RsvpForm({ onClose }: { onClose: () => void }) {
+export function RsvpForm({ onClose }: { onClose: () => void }) {
   const env = useRsvpEnv()!
   const linkId = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('link') : null
   const link = env.links.find((l) => l.id === linkId) ?? null

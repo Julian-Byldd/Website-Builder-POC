@@ -9,6 +9,7 @@ import { EventsStep } from './build/EventsStep'
 import { GuestsStep } from './build/GuestsStep'
 import { TemplateStep } from './build/TemplateStep'
 import { Preview } from './Preview'
+import { replayIntro, useHasIntro } from '../puck/scrapbook'
 import { useSitePreview } from '../previewContext'
 
 const STEPS = ['Template', 'Wedding details', 'Events', 'Guests & memories']
@@ -16,6 +17,7 @@ const noop = () => {}
 
 export function BuildMode({ state, api }: { state: AppState; api: Api }) {
   const sitePreview = useSitePreview()
+  const hasIntro = useHasIntro()
   const n = state.step
   const done = stepDone(state)
   const problem = n === 2 ? detailsProblem(state) : null
@@ -64,6 +66,7 @@ export function BuildMode({ state, api }: { state: AppState; api: Api }) {
         <aside className="live">
           <div className="live-head">
             <span className="caps">Live preview</span>
+            {hasIntro && <button type="button" className="link-btn" onClick={replayIntro} title="Go back to the first screen guests see, before they tap">↺ Replay opening</button>}
             <a onClick={() => api.setMode('customise')}>Customise this site →</a>
           </div>
           <div className="live-scroll">

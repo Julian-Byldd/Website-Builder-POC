@@ -1,0 +1,729 @@
+{
+ "kind": "scrapbook",
+ "order": 16,
+ "id": "inv-celestial",
+ "name": "Celestial night",
+ "blurb": "A moon rises over twinkling stars, then a midnight-blue oval card with constellations. Stars fall. Replaces the cover with a narrow card.",
+ "category": "Dark & dramatic",
+ "swatch": [
+  "#0f1a3a",
+  "#16234d",
+  "#e8c872",
+  "#f4ecd8"
+ ],
+ "vars": {
+  "--bg": "#0f1a3a",
+  "--bg2": "#16234d",
+  "--ink": "#f4ecd8",
+  "--muted": "#e8c872",
+  "--accent": "#e8c872",
+  "--accent-ink": "#0f1a3a",
+  "--line": "#e8c87288",
+  "--serif": "'Cinzel', serif",
+  "--script": "'Great Vibes', cursive",
+  "--bfont": "'Cormorant Garamond', serif",
+  "--card": "#16234d",
+  "--card-ink": "#e8c872",
+  "--card-line": "#e8c872",
+  "--card-line2": "#e8c872",
+  "--band-a": "#e8c872",
+  "--band-b": "#0a1128"
+ },
+ "style": {
+  "photoShape": "rounded",
+  "frame": "none",
+  "divider": "none",
+  "button": "pill",
+  "title": "normal",
+  "pattern": "none"
+ },
+ "preset": {
+  "home": {
+   "layout": "text",
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "l"
+  },
+  "event": {
+   "layouts": [
+    "top"
+   ],
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "m",
+   "bg": "plain"
+  }
+ },
+ "starter": {
+  "cover": [
+   {
+    "type": "Particles",
+    "props": {
+     "kind": "stars",
+     "colors": "#ffffff,#e8c872",
+     "count": 16,
+     "starter": "inv-celestial"
+    }
+   },
+   {
+    "type": "StickerMoon",
+    "props": {
+     "free": "yes",
+     "x": 74,
+     "y": -9,
+     "fw": 24,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "moon",
+     "starter": "inv-celestial",
+     "d": {
+      "x": 34.1,
+      "fw": 10.1
+     }
+    }
+   },
+   {
+    "type": "StickerConstellation",
+    "props": {
+     "free": "yes",
+     "x": -2,
+     "y": 18,
+     "fw": 36,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.5,
+     "align": "center",
+     "sticker": "constellation",
+     "starter": "inv-celestial",
+     "d": {
+      "x": 2.2,
+      "fw": 15.1
+     }
+    }
+   },
+   {
+    "type": "StickerStarGold",
+    "props": {
+     "free": "yes",
+     "x": 6,
+     "y": 276,
+     "fw": 10,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.6,
+     "align": "center",
+     "sticker": "starGold",
+     "starter": "inv-celestial",
+     "d": {
+      "x": 5.5,
+      "fw": 4.2
+     }
+    }
+   },
+   {
+    "type": "StickerStarWhite",
+    "props": {
+     "free": "yes",
+     "x": 86,
+     "y": 322,
+     "fw": 8,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.7,
+     "align": "center",
+     "sticker": "starWhite",
+     "starter": "inv-celestial",
+     "d": {
+      "x": 39.1,
+      "fw": 3.4
+     }
+    }
+   },
+   {
+    "type": "StickerPlanet",
+    "props": {
+     "free": "yes",
+     "x": 2,
+     "y": 478,
+     "fw": 30,
+     "rot": -6,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.8,
+     "align": "center",
+     "sticker": "planet",
+     "starter": "inv-celestial",
+     "d": {
+      "x": 3.8,
+      "fw": 12.6
+     }
+    }
+   },
+   {
+    "type": "StickerStarGold",
+    "props": {
+     "free": "yes",
+     "x": 80,
+     "y": 497,
+     "fw": 12,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.9,
+     "align": "center",
+     "sticker": "starGold",
+     "starter": "inv-celestial",
+     "d": {
+      "x": 36.6,
+      "fw": 5.0
+     }
+    }
+   },
+   {
+    "type": "StickerConstellationWhite",
+    "props": {
+     "free": "yes",
+     "x": 54,
+     "y": 515,
+     "fw": 30,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 1.0,
+     "align": "center",
+     "sticker": "constellationWhite",
+     "starter": "inv-celestial",
+     "d": {
+      "x": 25.7,
+      "fw": 12.6
+     }
+    }
+   },
+   {
+    "type": "InviteCard",
+    "props": {
+     "free": "yes",
+     "x": 17,
+     "y": 46,
+     "fw": 66,
+     "rot": 0,
+     "z": 3,
+     "anim": "pop",
+     "animDelay": 0.2,
+     "align": "center",
+     "shape": "oval",
+     "line1": "Written in the stars, join us for the wedding of",
+     "names": "",
+     "line3": "",
+     "tint": "theme",
+     "font": "hand",
+     "typed": "yes",
+     "starter": "inv-celestial",
+     "d": {
+      "x": 10.1,
+      "fw": 27.7
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 639,
+     "fw": 28,
+     "rot": -3,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.5,
+     "align": "center",
+     "shape": "circle",
+     "tint": "sage",
+     "cardColor": "#22336b",
+     "inkColor": "#e8c872",
+     "title": "Details",
+     "small": "Tap here",
+     "action": "details",
+     "sheetTitle": "Details",
+     "intro": "Hilltop lawn, Nandi Hills",
+     "rows": [],
+     "showEvents": "yes",
+     "href": "",
+     "starter": "inv-celestial",
+     "bind": "venue",
+     "bindField": "intro",
+     "bindSample": "Hilltop lawn, Nandi Hills",
+     "d": {
+      "x": 48.0,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 36,
+     "y": 639,
+     "fw": 28,
+     "rot": 2,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.65,
+     "align": "center",
+     "shape": "diamond",
+     "tint": "sage",
+     "cardColor": "#e8c872",
+     "inkColor": "#0f1a3a",
+     "title": "RSVP",
+     "small": "Tap here",
+     "action": "rsvp",
+     "sheetTitle": "RSVP",
+     "intro": "",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "inv-celestial",
+     "d": {
+      "x": 65.4,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 67,
+     "y": 639,
+     "fw": 28,
+     "rot": -2,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.8,
+     "align": "center",
+     "shape": "circle",
+     "tint": "sage",
+     "cardColor": "#2b3f7a",
+     "inkColor": "#e8c872",
+     "title": "Our story",
+     "small": "Tap here",
+     "action": "story",
+     "sheetTitle": "Our story",
+     "intro": "We met at a star party at 2 am, both pretending to know which planet we were looking at. It was a satellite.",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "inv-celestial",
+     "bind": "story",
+     "bindField": "intro",
+     "bindSample": "We met at a star party at 2 am, both pretending to know which planet we were looking at. It was a satellite.",
+     "d": {
+      "x": 82.8,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "StickerBandA",
+    "props": {
+     "free": "yes",
+     "x": 3,
+     "y": 772,
+     "fw": 94,
+     "rot": 0,
+     "z": 1,
+     "anim": "none",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "bandA",
+     "starter": "inv-celestial",
+     "d": {
+      "x": 49.5,
+      "fw": 47.0,
+      "y": 752
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 792,
+     "fw": 90,
+     "rot": 0,
+     "z": 2,
+     "anim": "none",
+     "animDelay": 0,
+     "align": "center",
+     "eyebrow": "",
+     "title": "Stargazing together in",
+     "size": "s",
+     "typed": "yes",
+     "inkColor": "#0f1a3a",
+     "fontMode": "script",
+     "starter": "inv-celestial",
+     "d": {
+      "x": 50.5,
+      "fw": 45.0,
+      "y": 772
+     }
+    }
+   },
+   {
+    "type": "StickerBandB",
+    "props": {
+     "free": "yes",
+     "x": 3,
+     "y": 984,
+     "fw": 94,
+     "rot": 0,
+     "z": 1,
+     "anim": "none",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "bandB",
+     "starter": "inv-celestial",
+     "d": {
+      "x": 49.5,
+      "fw": 47.0,
+      "y": 964
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 1008,
+     "fw": 90,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0,
+     "align": "center",
+     "eyebrow": "— A · D —",
+     "title": "Forever",
+     "size": "m",
+     "typed": "no",
+     "inkColor": "#e8c872",
+     "fontMode": "script",
+     "starter": "inv-celestial",
+     "bind": "mono",
+     "bindField": "eyebrow",
+     "bindSample": "— A · D —",
+     "d": {
+      "x": 50.5,
+      "fw": 45.0,
+      "y": 988
+     }
+    }
+   },
+   {
+    "type": "StickerMoon",
+    "props": {
+     "free": "yes",
+     "x": 34,
+     "y": 1118,
+     "fw": 32,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "moon",
+     "starter": "inv-celestial",
+     "d": {
+      "x": 65.0,
+      "fw": 16.0,
+      "y": 1098
+     }
+    }
+   },
+   {
+    "type": "ReplayButton",
+    "props": {
+     "free": "yes",
+     "x": 30,
+     "y": 1258,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0,
+     "align": "center",
+     "label": "Replay opening",
+     "inkColor": "#e8c872",
+     "starter": "inv-celestial",
+     "d": {
+      "x": 63.0,
+      "fw": 20.0,
+      "y": 1238
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.1,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 40,
+      "fw": 50
+     },
+     "starter": "inv-celestial",
+     "eyebrow": "Written in the stars, join us for the wedding of",
+     "title": "Aria & Dev",
+     "size": "l",
+     "typed": "no",
+     "fontMode": "script",
+     "bind": "names",
+     "bindField": "title",
+     "bindSample": "Aria & Dev"
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.3,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 178,
+      "fw": 50
+     },
+     "starter": "inv-celestial",
+     "eyebrow": "",
+     "title": "21 August 2027 · Nandi Hills, Bengaluru",
+     "size": "s",
+     "typed": "no",
+     "fontMode": "theme",
+     "textSize": 62,
+     "bind": "line",
+     "bindField": "title",
+     "bindSample": "21 August 2027 · Nandi Hills, Bengaluru"
+    }
+   },
+   {
+    "type": "Text",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.45,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 235,
+      "fw": 50
+     },
+     "starter": "inv-celestial",
+     "text": "We met at a star party at 2 am, both pretending to know which planet we were looking at. It was a satellite.",
+     "bind": "story",
+     "bindField": "text",
+     "bindSample": "We met at a star party at 2 am, both pretending to know which planet we were looking at. It was a satellite."
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.6,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 345,
+      "fw": 24
+     },
+     "starter": "inv-celestial",
+     "icon": "",
+     "title": "Ceremony",
+     "text": "Sat 21 Aug, 8 pm · Hilltop lawn",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Ceremony",
+     "bindIndex": 0
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.75,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 74,
+      "y": 345,
+      "fw": 24
+     },
+     "starter": "inv-celestial",
+     "icon": "",
+     "title": "Dinner",
+     "text": "9 pm · Under the stars",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Dinner",
+     "bindIndex": 1
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.9,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 437,
+      "fw": 24
+     },
+     "starter": "inv-celestial",
+     "icon": "",
+     "title": "Stargazing",
+     "text": "Midnight, telescopes provided",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Stargazing",
+     "bindIndex": 2
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 1.05,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 74,
+      "y": 437,
+      "fw": 24
+     },
+     "starter": "inv-celestial",
+     "icon": "",
+     "title": "Dress",
+     "text": "Midnight blues, metallics, warm layers",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Dress",
+     "bindIndex": 3
+    }
+   }
+  ],
+  "coverProps": {
+   "collage": "yes",
+   "wide": "yes",
+   "freeH": 1380,
+   "freeHd": 1428,
+   "align": "center"
+  },
+  "keep": {
+   "Countdown": {
+    "free": "yes",
+    "x": 10,
+    "y": 850,
+    "fw": 80,
+    "z": 2,
+    "align": "center",
+    "inkColor": "#0f1a3a",
+    "variant": "stats",
+    "d": {
+     "x": 49.5,
+     "fw": 47,
+     "y": 830
+    }
+   }
+  },
+  "opening": {
+   "props": {
+    "collage": "yes",
+    "freeH": 0,
+    "align": "center",
+    "sceneKind": "sky",
+    "sceneFrom": "Under the same stars",
+    "sceneMono": "",
+    "sceneHint": "Tap to begin",
+    "sceneColA": "#1a2250",
+    "sceneColB": "#10163a",
+    "sceneColC": "#f6e7b0",
+    "sceneBg": "#0a1128",
+    "sceneLine": "#f6e7b0",
+    "sceneInk": "#f4ecd8",
+    "sceneArt": "kolam",
+    "sceneDoors": "palace"
+   },
+   "content": []
+  }
+ }
+}

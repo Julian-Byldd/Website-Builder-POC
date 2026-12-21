@@ -1,0 +1,709 @@
+{
+ "kind": "website",
+ "order": 22,
+ "id": "garden-jaipur",
+ "name": "Jaipur pink city website",
+ "blurb": "Illustrated garden website on a phone-width page: arch, pillars and swags (pink walls, marigolds and lanterns), then story, a schedule with little drawings, stay and travel, gifts, RSVP and questions.",
+ "category": "Playful & illustrated",
+ "swatch": [
+  "#fff6ee",
+  "#c2185b",
+  "#f2b3a1",
+  "#f28c1b"
+ ],
+ "vars": {
+  "--bg": "#fff6ee",
+  "--bg2": "#fde7dc",
+  "--ink": "#b3124f",
+  "--muted": "#b3124f",
+  "--accent": "#c2185b",
+  "--accent-ink": "#ffffff",
+  "--line": "#c2185b66",
+  "--serif": "'Satisfy', cursive",
+  "--script": "'Satisfy', cursive",
+  "--card": "#ffffff",
+  "--card-ink": "#b3124f",
+  "--card-line": "#c2185b",
+  "--tile": "#c2185b"
+ },
+ "style": {
+  "photoShape": "rounded",
+  "frame": "none",
+  "divider": "none",
+  "button": "pill",
+  "title": "normal",
+  "pattern": "none"
+ },
+ "preset": {
+  "home": {
+   "layout": "text",
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "l"
+  },
+  "event": {
+   "layouts": [
+    "top"
+   ],
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "m",
+   "bg": "plain"
+  }
+ },
+ "starter": {
+  "cover": [
+   {
+    "type": "StickerJaipurDrape",
+    "props": {
+     "free": "yes",
+     "x": 0,
+     "y": 0,
+     "fw": 100,
+     "rot": 0,
+     "z": 1,
+     "anim": "fade",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "jaipurDrape",
+     "starter": "garden-jaipur",
+     "d": {
+      "x": 0,
+      "fw": 100,
+      "y": 0
+     }
+    }
+   },
+   {
+    "type": "StickerJaipurArch",
+    "props": {
+     "free": "yes",
+     "x": 11,
+     "y": 55,
+     "fw": 78,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade",
+     "animDelay": 0.5,
+     "align": "center",
+     "sticker": "jaipurArch",
+     "starter": "garden-jaipur",
+     "d": {
+      "x": 29.4,
+      "fw": 41.3,
+      "y": 63
+     }
+    }
+   },
+   {
+    "type": "StickerJaipurPillar",
+    "props": {
+     "free": "yes",
+     "x": -4,
+     "y": 37,
+     "fw": 22,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.6,
+     "align": "center",
+     "sticker": "jaipurPillar",
+     "starter": "garden-jaipur",
+     "d": {
+      "x": 21.4,
+      "fw": 11.6,
+      "y": 43
+     }
+    }
+   },
+   {
+    "type": "StickerJaipurPillar",
+    "props": {
+     "free": "yes",
+     "x": 82,
+     "y": 37,
+     "fw": 22,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.7,
+     "align": "center",
+     "sticker": "jaipurPillar",
+     "starter": "garden-jaipur",
+     "d": {
+      "x": 66.9,
+      "fw": 11.6,
+      "y": 43
+     }
+    }
+   },
+   {
+    "type": "StickerJaipurBush",
+    "props": {
+     "free": "yes",
+     "x": -2,
+     "y": 350,
+     "fw": 28,
+     "rot": 0,
+     "z": 3,
+     "anim": "float",
+     "animDelay": 0.8,
+     "align": "center",
+     "sticker": "jaipurBush",
+     "starter": "garden-jaipur",
+     "d": {
+      "x": 22.5,
+      "fw": 14.8,
+      "y": 402
+     }
+    }
+   },
+   {
+    "type": "StickerJaipurBush",
+    "props": {
+     "free": "yes",
+     "x": 74,
+     "y": 350,
+     "fw": 28,
+     "rot": 0,
+     "z": 3,
+     "anim": "float",
+     "animDelay": 0.9,
+     "align": "center",
+     "sticker": "jaipurBush",
+     "starter": "garden-jaipur",
+     "d": {
+      "x": 62.7,
+      "fw": 14.8,
+      "y": 402
+     }
+    }
+   },
+   {
+    "type": "StickerJaipurFountain",
+    "props": {
+     "free": "yes",
+     "x": 36,
+     "y": 460,
+     "fw": 28,
+     "rot": 0,
+     "z": 3,
+     "anim": "float",
+     "animDelay": 1.0,
+     "align": "center",
+     "sticker": "jaipurFountain",
+     "starter": "garden-jaipur",
+     "d": {
+      "x": 42.6,
+      "fw": 14.8,
+      "y": 529
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 22,
+     "y": 205,
+     "fw": 56,
+     "rot": 0,
+     "z": 4,
+     "anim": "fade-up",
+     "animDelay": 0.3,
+     "align": "center",
+     "eyebrow": "We are getting married",
+     "title": "Diya & Kabir",
+     "size": "l",
+     "typed": "no",
+     "starter": "garden-jaipur",
+     "d": {
+      "x": 35.2,
+      "fw": 29.6,
+      "y": 236
+     }
+    }
+   },
+   {
+    "type": "StickerMarigold",
+    "props": {
+     "free": "yes",
+     "x": 8,
+     "y": 55,
+     "fw": 14,
+     "rot": -10,
+     "z": 4,
+     "anim": "float",
+     "animDelay": 1.1,
+     "align": "center",
+     "sticker": "marigold",
+     "starter": "garden-jaipur",
+     "d": {
+      "x": 27.8,
+      "fw": 7.4,
+      "y": 63
+     }
+    }
+   },
+   {
+    "type": "StickerChai",
+    "props": {
+     "free": "yes",
+     "x": 79,
+     "y": 78,
+     "fw": 12,
+     "rot": 8,
+     "z": 4,
+     "anim": "float",
+     "animDelay": 1.2,
+     "align": "center",
+     "sticker": "chai",
+     "starter": "garden-jaipur",
+     "d": {
+      "x": 65.3,
+      "fw": 6.3,
+      "y": 90
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 6,
+     "y": 520,
+     "fw": 27,
+     "rot": -3,
+     "z": 5,
+     "anim": "pop",
+     "animDelay": 0.6,
+     "align": "center",
+     "shape": "flower",
+     "tint": "theme",
+     "cardColor": "#c2185b",
+     "inkColor": "#ffffff",
+     "title": "Our story",
+     "small": "Tap here",
+     "action": "story",
+     "sheetTitle": "Our story",
+     "intro": "It all started with a very long walk and a very short umbrella.",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "garden-jaipur",
+     "d": {
+      "x": 26.7,
+      "fw": 14.3,
+      "y": 598
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 36,
+     "y": 520,
+     "fw": 27,
+     "rot": 0,
+     "z": 5,
+     "anim": "pop",
+     "animDelay": 0.75,
+     "align": "center",
+     "shape": "arch",
+     "tint": "theme",
+     "cardColor": "#c2185b",
+     "inkColor": "#ffffff",
+     "title": "The day",
+     "small": "Tap here",
+     "action": "details",
+     "sheetTitle": "The day",
+     "intro": "Rambagh Palace, Jaipur",
+     "rows": [
+      {
+       "label": "Where",
+       "text": "Rambagh Palace, Jaipur, Rajasthan, India"
+      }
+     ],
+     "showEvents": "yes",
+     "href": "",
+     "starter": "garden-jaipur",
+     "d": {
+      "x": 42.6,
+      "fw": 14.3,
+      "y": 598
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 67,
+     "y": 520,
+     "fw": 27,
+     "rot": 3,
+     "z": 5,
+     "anim": "pop",
+     "animDelay": 0.9,
+     "align": "center",
+     "shape": "circle",
+     "tint": "theme",
+     "cardColor": "#c2185b",
+     "inkColor": "#ffffff",
+     "title": "RSVP",
+     "small": "Tap here",
+     "action": "rsvp",
+     "sheetTitle": "RSVP",
+     "intro": "Rambagh Palace, Jaipur",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "garden-jaipur",
+     "d": {
+      "x": 59.0,
+      "fw": 14.3,
+      "y": 598
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 2,
+     "y": 0,
+     "fw": 26,
+     "rot": -3,
+     "z": 3,
+     "anim": "fade-up",
+     "animDelay": 0.6,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 2,
+      "y": 190,
+      "fw": 25,
+      "rot": -3
+     },
+     "eyebrow": "",
+     "title": "Aap aamantrit hain!",
+     "size": "m",
+     "typed": "no",
+     "fontMode": "script",
+     "starter": "garden-jaipur"
+    }
+   },
+   {
+    "type": "Text",
+    "props": {
+     "free": "yes",
+     "x": 2,
+     "y": 0,
+     "fw": 26,
+     "rot": -3,
+     "z": 3,
+     "anim": "fade-up",
+     "animDelay": 0.8,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 2,
+      "y": 350,
+      "fw": 25,
+      "rot": -3
+     },
+     "text": "With the blessings of our families, we invite you to celebrate our wedding in the Pink City.",
+     "fontMode": "script",
+     "starter": "garden-jaipur"
+    }
+   },
+   {
+    "type": "Text",
+    "props": {
+     "free": "yes",
+     "x": 2,
+     "y": 0,
+     "fw": 26,
+     "rot": 2,
+     "z": 3,
+     "anim": "fade-up",
+     "animDelay": 0.6,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 73,
+      "y": 190,
+      "fw": 25,
+      "rot": 2
+     },
+     "text": "Pheras under the stars at 7:30 pm, followed by dinner and dancing.",
+     "fontMode": "script",
+     "starter": "garden-jaipur"
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 2,
+     "y": 0,
+     "fw": 26,
+     "rot": 2,
+     "z": 3,
+     "anim": "fade-up",
+     "animDelay": 0.8,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 73,
+      "y": 290,
+      "fw": 25,
+      "rot": 2
+     },
+     "eyebrow": "",
+     "title": "Milte hain!",
+     "size": "m",
+     "typed": "no",
+     "fontMode": "script",
+     "starter": "garden-jaipur"
+    }
+   },
+   {
+    "type": "Spacer",
+    "props": {
+     "height": 660,
+     "starter": "garden-jaipur",
+     "align": "center",
+     "d": {
+      "height": 759
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "eyebrow": "Our love story",
+     "title": "How we met",
+     "size": "m",
+     "typed": "no",
+     "starter": "garden-jaipur",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Text",
+    "props": {
+     "text": "We met at a friend's wedding, argued about the playlist, and danced to it anyway. Two years, three cities and one very patient dog later, we are doing it properly.",
+     "starter": "garden-jaipur",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Polaroid",
+    "props": {
+     "art": "village",
+     "caption": "The first trip",
+     "rot": -4,
+     "width": "half",
+     "align": "center",
+     "starter": "garden-jaipur"
+    }
+   },
+   {
+    "type": "Polaroid",
+    "props": {
+     "art": "sunset",
+     "caption": "The proposal",
+     "rot": 3,
+     "width": "half",
+     "align": "center",
+     "starter": "garden-jaipur"
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "eyebrow": "The day",
+     "title": "Where & when",
+     "size": "m",
+     "typed": "no",
+     "starter": "garden-jaipur",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Details",
+    "props": {
+     "date": "2027-06-12",
+     "time": "4:00 pm",
+     "venue": "Rambagh Palace, Jaipur",
+     "dress": "Garden party, comfortable shoes",
+     "starter": "garden-jaipur",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Timeline",
+    "props": {
+     "title": "The schedule",
+     "items": [
+      {
+       "time": "3:30 pm",
+       "title": "Guests arrive",
+       "note": "Welcome drinks in the garden",
+       "icon": "cocktail"
+      },
+      {
+       "time": "4:00 pm",
+       "title": "Ceremony",
+       "note": "",
+       "icon": "rings"
+      },
+      {
+       "time": "5:00 pm",
+       "title": "Photos and toasts",
+       "note": "",
+       "icon": "speech"
+      },
+      {
+       "time": "6:30 pm",
+       "title": "Dinner",
+       "note": "Long tables outside",
+       "icon": "dinner"
+      },
+      {
+       "time": "8:00 pm",
+       "title": "Cake",
+       "note": "",
+       "icon": "cake"
+      },
+      {
+       "time": "8:30 pm",
+       "title": "Dancing",
+       "note": "",
+       "icon": "dance"
+      },
+      {
+       "time": "11:30 pm",
+       "title": "Send-off",
+       "note": "Sparklers at the gate",
+       "icon": "sendoff"
+      }
+     ],
+     "starter": "garden-jaipur",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "eyebrow": "Getting here",
+     "title": "Stay & travel",
+     "size": "m",
+     "typed": "no",
+     "starter": "garden-jaipur",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Card",
+    "props": {
+     "title": "Where to stay",
+     "text": "Courtyard rooms with a rooftop for evening chai. Heritage haveli near the palace.",
+     "button": "",
+     "side": "top",
+     "starter": "garden-jaipur",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Card",
+    "props": {
+     "title": "Getting around",
+     "text": "Jaipur airport is 30 minutes away. Cars will wait for each flight.",
+     "button": "",
+     "side": "top",
+     "starter": "garden-jaipur",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Countdown",
+    "props": {
+     "variant": "stats",
+     "starter": "garden-jaipur",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Registry",
+    "props": {
+     "title": "Gift corner",
+     "note": "Your company is the gift. If you would like to give something too:",
+     "items": [
+      {
+       "name": "Honeymoon fund",
+       "url": "",
+       "note": "Help us see the world"
+      },
+      {
+       "name": "Home fund",
+       "url": "",
+       "note": "Help us furnish our first home"
+      },
+      {
+       "name": "Give to charity",
+       "url": "",
+       "note": "A cause close to our hearts"
+      }
+     ],
+     "starter": "garden-jaipur",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Rsvp",
+    "props": {
+     "label": "RSVP",
+     "starter": "garden-jaipur",
+     "align": "center"
+    }
+   },
+   {
+    "type": "Faq",
+    "props": {
+     "title": "Good to know",
+     "items": [
+      {
+       "q": "What should I wear?",
+       "a": "Garden party attire. Think light fabrics and shoes that forgive grass."
+      },
+      {
+       "q": "Can I bring a plus one?",
+       "a": "If your invitation says so. Use the RSVP to tell us."
+      },
+      {
+       "q": "Are children welcome?",
+       "a": "Yes, and there will be a games corner."
+      }
+     ],
+     "starter": "garden-jaipur",
+     "align": "center"
+    }
+   }
+  ],
+  "coverProps": {
+   "collage": "yes",
+   "wide": "yes",
+   "freeH": 0,
+   "freeHd": 0,
+   "align": "center"
+  },
+  "keep": {}
+ }
+}

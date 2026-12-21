@@ -1,7 +1,9 @@
-import { config, newEvent } from './puck/config'
+import { config } from './puck/config'
+import { currentTemplate, newEventFor } from './puck/site'
 import { GRADIENTS, PATTERNS } from './puck/backgrounds'
 import { THEME_FONTS, fontStack } from './fonts'
-import { PHOTO_ART, SKETCH_VARIANTS, registerCustomThemes } from './data'
+import { PHOTO_ART, SKETCH_VARIANTS, THEMES, registerCustomThemes } from './data'
+import { templateKind } from './types'
 import type { Theme } from './types'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -17,6 +19,8 @@ export type PuckOp =
   | { op: 'placeBlock'; pageId: string; block: string; x?: number; y?: number; width?: number; height?: number; rotate?: number; opacity?: number; textSize?: number; layer?: 'front' | 'back' }
   | { op: 'setBackground'; pageId: string; background: Record<string, unknown> }
   | { op: 'addEvent'; name?: string }
+  | { op: 'composePage'; pageId: string; collage?: 'yes' | 'no'; clear?: boolean; height?: number; blocks: { block: string; props?: Record<string, unknown>; x?: number; y?: number; width?: number; rotate?: number; z?: number; anim?: string; delay?: number }[] }
+  | { op: 'animate'; pageId: string; block: string; anim: string; delay?: number; duration?: number }
   | { op: 'renamePage'; pageId: string; name: string }
   | { op: 'replaceText'; find: string; replace: string }
   | { op: 'setDates'; pageId: string; date?: string; end?: string; time?: string }
@@ -24,9 +28,9 @@ export type PuckOp =
   | { op: 'createTheme'; theme: Record<string, any>; apply?: 'all' | 'events' | 'cover' }
 
 const comps = () => config.components as Record<string, any>
-const SKIP_FIELDS = new Set(['free', 'x', 'y', 'fw', 'fh', 'rot', 'opacity', 'z', 'group', 'pending', 'pushed', 'pushTop', 'room', 'roomTop', 'grow', 'anim', 'animDelay'])
+const SKIP_FIELDS = new Set(['free', 'x', 'y', 'fw', 'fh', 'rot', 'opacity', 'z', 'group', 'pending', 'pushed', 'pushTop', 'room', 'roomTop', 'grow', 'anim', 'animDelay', 'animDur'])
 const HEX = /^#[0-9a-fA-F]{6}$/
-export const blockNames = () => Object.keys(comps()).filter((n) => comps()[n].fields && 'free' in comps()[n].fields)
+export const blockNames = () => Object.keys(comps()).filter((n) => comps()[n].fields && 'free' in comps()[n].fields && !/^Sticker[A-Z]/.test(n))
 
 /** One short line per setting, so the model knows exactly what it may set. */
 const describe = (f: any): string => {
@@ -142,9 +146,16 @@ export function applyPuckOps(data: any, ops: PuckOp[]): { data: any; done: strin
         if (!targets.length) { bad('unknown page'); break }
         const props = clean(c.fields, o.props ?? {})
         map(o.pageId, (p) => {
-          const item = { type: o.block, props: { ...structuredClone(c.defaultProps ?? {}), ...props, id: rid(o.block) } }
+          const item: any = { type: o.block, props: { ...structuredClone(c.defaultProps ?? {}), ...props, id: rid(o.block) } }
           const list = p.props.content ?? []
-          return { ...p, props: { ...p.props, content: o.at === 'start' ? [item, ...list] : [...list, item] } }
+          let extraP: Record<string, unknown> = {}
+          // On an illustrated card page everything is placed freely, so a new piece goes under the last one instead of behind the artwork
+          if (p.props.collage === 'yes' && !['EnvelopeIntro', 'Particles'].includes(o.block)) {
+            const bottom = Math.max(0, ...list.filter((b: any) => b.props.free === 'yes').map((b: any) => (b.props.y ?? 0) + (b.props.fh || 150)))
+            Object.assign(item.props, { free: 'yes', x: 10, y: Math.round(bottom + 20), fw: 80, z: 2, align: 'center' })
+            extraP = { freeH: Math.max(p.props.freeH || 0, Math.round(bottom + 20 + 200)) }
+          }
+          return { ...p, props: { ...p.props, ...extraP, content: o.at === 'start' ? [item, ...list] : [...list, item] } }
         })
         done.push(`Added ${c.label ?? o.block} to ${targets.map(pageName).join(', ')}`)
         break
@@ -165,6 +176,59 @@ export function applyPuckOps(data: any, ops: PuckOp[]): { data: any; done: strin
         if (!targets.length || !c && !hit) { bad('unknown page or block'); break }
         if (!hit) { bad('nothing valid to change'); break }
         done.push(`Changed ${o.block}: ${Object.keys(o.props ?? {}).slice(0, 5).join(', ')}`)
+        break
+      }
+      case 'animate': {
+        const ANIM = ['none', 'fade', 'slide-up', 'slide-left', 'slide-right', 'slide-down', 'zoom', 'blur', 'flip', 'rotate', 'bounce', 'float', 'pulse', 'sway', 'glow', 'pop']
+        if (!ANIM.includes(o.anim)) { bad(`animation must be one of ${ANIM.join(', ')}`); break }
+        if (!cur.content.some(pageFilter(cur, o.pageId))) { bad('unknown page'); break }
+        const patch: Record<string, unknown> = { anim: o.anim }
+        if (o.delay !== undefined) patch.animDelay = Math.min(5, Math.max(0, Number(o.delay) || 0))
+        if (o.duration !== undefined) patch.animDur = Math.min(6, Math.max(0, Number(o.duration) || 0))
+        let hit = 0
+        map(o.pageId, (p) => ({ ...p, props: { ...p.props, content: (p.props.content ?? []).map((b: any) => {
+          if (o.block !== 'all' && b.type !== o.block && b.props.id !== o.block) return b
+          if (!comps()[b.type]?.fields || !('anim' in comps()[b.type].fields)) return b
+          hit++
+          return { ...b, props: { ...b.props, ...patch } }
+        }) } }))
+        if (!hit) { bad(`no “${o.block}” block on that page`); break }
+        done.push(o.anim === 'none' ? `Removed the animation from ${hit} item${hit === 1 ? '' : 's'}` : `Animated ${hit} item${hit === 1 ? '' : 's'}: ${o.anim}`)
+        break
+      }
+      case 'composePage': {
+        // Lays out a whole page of free-placed pieces in one go: stickers, cards, tap stickers, the opening animation, falling petals.
+        const targets = cur.content.filter(pageFilter(cur, o.pageId))
+        if (!targets.length) { bad('unknown page'); break }
+        const list = Array.isArray(o.blocks) ? o.blocks.slice(0, 60) : []
+        if (!list.length) { bad('no blocks to place'); break }
+        const ANIMS = ['none', 'fade', 'slide-up', 'slide-left', 'slide-right', 'slide-down', 'zoom', 'blur', 'flip', 'rotate', 'bounce', 'float', 'pulse', 'sway', 'glow', 'pop']
+        const num = (v: unknown, lo: number, hi: number, d: number) => (Number.isFinite(Number(v)) && v !== '' && v !== null && v !== undefined ? Math.min(hi, Math.max(lo, Number(v))) : d)
+        const items: any[] = []
+        let bottom = 0
+        list.forEach((b: any, i: number) => {
+          if (b && typeof b.block === 'string') b.block = b.block.trim()
+          if (b && !b.anim) b.anim = b.animate ?? b.animation
+          const c = comps()[b?.block]
+          if (!c || !blockNames().includes(b.block)) { skipped.push(`composePage: unknown block ${String(b?.block).slice(0, 30)}`); return }
+          const props: Record<string, unknown> = { ...structuredClone(c.defaultProps ?? {}), ...clean(c.fields, b.props ?? {}), id: rid(b.block) }
+          const isIntro = b.block === 'EnvelopeIntro' || b.block === 'Particles'
+          if (!isIntro) {
+            const y = Math.round(num(b.y, -200, 8000, 0)), w = Math.round(num(b.width, 4, 100, 30) * 10) / 10
+            Object.assign(props, { free: 'yes', x: Math.round(num(b.x, -30, 110, 0) * 10) / 10, y, fw: w, rot: Math.round(num(b.rotate, -180, 180, 0)), z: Math.round(num(b.z, 0, 30, 2)), align: 'center' })
+            if (o.collage !== 'no') bottom = Math.max(bottom, y + w * 4.6 * 1.3)
+          }
+          if (b.anim && ANIMS.includes(b.anim)) props.anim = b.anim
+          props.animDelay = Math.min(5, Math.max(0, Number(b.delay) || i * 0.08))
+          items.push({ type: b.block, props })
+        })
+        if (!items.length) { bad('no valid blocks'); break }
+        map(o.pageId, (p) => {
+          const patch: Record<string, unknown> = { collage: o.collage === 'no' ? 'no' : 'yes', freeH: Math.round(num(o.height, 300, 8000, bottom + 60)) }
+          const keep = o.clear ? (p.props.content ?? []).filter((x: any) => ['Dates', 'Countdown'].includes(x.type)).map((x: any) => ({ ...x, props: { ...x.props, show: 'no' } })) : (p.props.content ?? [])
+          return { ...p, props: { ...p.props, ...patch, content: [...keep, ...items] } }
+        })
+        done.push(`Composed ${items.length} pieces on ${targets.map(pageName).join(', ')}`)
         break
       }
       case 'placeBlock': {
@@ -313,9 +377,14 @@ export function applyPuckOps(data: any, ops: PuckOp[]): { data: any; done: strin
         const bgArt = th.backgroundArt && PHOTO_ART.some((a) => a.id === th.backgroundArt.image) ? { image: th.backgroundArt.image, opacity: Math.min(0.4, Math.max(0, Number(th.backgroundArt.opacity ?? 0.12))) } : undefined
         const name = (typeof th.name === 'string' && th.name.trim() ? th.name.trim() : 'Custom look').slice(0, 40)
         const id = `ai-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'look'}-${Math.random().toString(36).slice(2, 5)}`
+        const base: any = THEMES.find((t) => t.id === currentTemplate(cur))
+        const extra: Record<string, string> = {}
+        for (const [k, v] of Object.entries((base?.vars ?? {}) as Record<string, string>)) if (!['--bg', '--bg2', '--ink', '--muted', '--accent', '--accent-ink', '--line', '--serif'].includes(k)) extra[k] = v
+        if ('--card' in extra) Object.assign(extra, { '--card': bg2 === bg ? `${accent}22` : bg2, '--card-ink': ink, '--card-line': accent, '--card-line2': accent })
         const theme: Theme = {
+          kind: base ? templateKind(base) : undefined,
           id, name, blurb: typeof th.blurb === 'string' ? th.blurb.slice(0, 120) : 'Made by the AI assistant', category: 'AI looks',
-          vars: { '--bg': bg, '--bg2': bg2, '--ink': ink, '--muted': muted, '--accent': accent, '--accent-ink': accentInk, '--line': `${accent}99`, '--serif': fontStack(font) },
+          vars: { '--bg': bg, '--bg2': bg2, '--ink': ink, '--muted': muted, '--accent': accent, '--accent-ink': accentInk, '--line': `${accent}99`, '--serif': fontStack(font), ...extra },
           swatch: [bg, accent, ink, bg2], style: style as any, art: decor.length || bgArt ? { ...(bgArt ? { background: bgArt } : {}), ...(decor.length ? { decor } : {}) } as any : undefined,
         }
         registerCustomThemes([theme])
@@ -348,9 +417,7 @@ export function applyPuckOps(data: any, ops: PuckOp[]): { data: any; done: strin
         break
       }
       case 'addEvent': {
-        const n = cur.content.filter((p: any) => p.type === 'Event').length + 1
-        const ev: any = newEvent(n)
-        if (typeof o.name === 'string' && o.name.trim()) ev.props.name = o.name.trim().slice(0, 60)
+        const ev: any = newEventFor(cur, typeof o.name === 'string' ? o.name : undefined)
         cur = { ...cur, content: [...cur.content, ev] }
         done.push(`Added the event “${ev.props.name}”`)
         break

@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { config, initialData } from './config'
 import { getExtra } from './adapter'
 import { setRsvpEnv } from './rsvpEnv'
+import { loadTemplates } from '../templates'
+import { migrateCountdown } from './site'
 
 /** Read-only view of a site. `initial` is a published site; without it the draft saved in this browser is shown (the editor's preview). */
 export function SiteView({ initial, published }: { initial?: Data; published?: boolean }) {
@@ -13,15 +15,17 @@ export function SiteView({ initial, published }: { initial?: Data; published?: b
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop')
   // The pages are designed 860px wide (like the editor canvas). On a wide screen they are scaled up to fill it, so items look as big as in the editor.
   useEffect(() => {
-    if (initial) { setRsvpEnv(initial); setData(initial); return }
+    let live = true
+    // sites saved before a template changed are brought up to date as they are shown (the template list says where each piece belongs)
+    const show = async (d: Data) => { await loadTemplates(); if (!live) return; const m = migrateCountdown(d); setRsvpEnv(m); setData(m) }
+    if (initial) { show(initial); return () => { live = false } }
     try {
       const raw = localStorage.getItem('wb-puck-v4')
-      const d = raw ? JSON.parse(raw) : initialData()
-      setRsvpEnv(d)
-      setData(d)
+      show(raw ? JSON.parse(raw) : initialData())
     } catch {
       setData(initialData())
     }
+    return () => { live = false }
   }, [initial])
   useEffect(() => {
     if (!data) return
@@ -37,8 +41,10 @@ export function SiteView({ initial, published }: { initial?: Data; published?: b
         const base = Math.max(1, window.innerWidth / 860)
         const room = window.innerHeight - navH
         const nat = secs.map((e) => e.offsetHeight)
+        // a page with its own wide desktop layout is wider than 860, so it is scaled from its own width
+        const wid = secs.map((e) => Math.max(860, e.offsetWidth || 860))
         secs.forEach((e, i) => {
-          const zi = Math.max(1, Math.min(base, room / Math.max(1, nat[i])))
+          const zi = Math.max(1, Math.min(Math.max(1, window.innerWidth / wid[i]), room / Math.max(1, nat[i])))
           e.style.zoom = String(zi); e.style.setProperty('--z', String(zi))
         })
       }

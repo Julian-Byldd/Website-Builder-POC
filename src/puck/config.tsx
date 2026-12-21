@@ -16,7 +16,12 @@ import type { DecoMap, DecoOverride } from '../components/Decor'
 import { contrast } from '../color'
 import { SiteNav } from '../components/SiteNav'
 import { RsvpButton } from './RsvpDialog'
-import { fmtLong, useRsvpEnv } from './rsvpEnv'
+import { OpeningView, SheetPreview, Typed, STICKER_IDS, stickerComponent } from './scrapbook'
+import { INTRO_KINDS } from './art'
+import { templateKind } from '../types'
+import { canonOf, makeWide, settleView } from './device'
+import { fmtLong, useBound, useRsvpEnv } from './rsvpEnv'
+import { projectToken, pullProject } from '../projectSync'
 
 /* The markup and class names below mirror components/Preview.tsx so a page looks the same in both editors. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -26,7 +31,7 @@ const fmtDate = (iso: string) => (iso ? new Date(iso + 'T00:00').toLocaleDateStr
 const GAP: Record<string, number> = { none: 0, compact: 6, comfortable: 18, airy: 40 }
 const WIDTH: Record<string, string> = { full: '100%', wide: '75%', half: '50%' }
 
-const ANIMS = [['none', 'None'], ['fade', 'Fade in'], ['slide-up', 'Slide up'], ['slide-left', 'Slide in from left'], ['slide-right', 'Slide in from right'], ['zoom', 'Zoom in'], ['float', 'Float (loops)'], ['pulse', 'Pulse (loops)']]
+const ANIMS = [['none', 'None'], ['fade', 'Fade in'], ['slide-up', 'Slide up'], ['slide-left', 'Slide in from left'], ['slide-right', 'Slide in from right'], ['slide-down', 'Slide down'], ['zoom', 'Zoom in'], ['pop', 'Pop in (springy)'], ['blur', 'Blur in'], ['flip', 'Flip in'], ['rotate', 'Spin in'], ['bounce', 'Bounce in'], ['float', 'Float (loops)'], ['pulse', 'Pulse (loops)'], ['sway', 'Sway (loops)'], ['glow', 'Glow (loops)']]
 
 /** Per-element position and format, same controls as the main editor's element panel, plus free placement and animation. */
 /** Text size for an element, in the right-hand panel: a slider plus an exact number, 100% = the normal size. */
@@ -57,12 +62,15 @@ const elFields = {
   fh: { type: 'number' as const, label: 'Free height (px, 0 = automatic)', min: 0, max: 3000, step: 5 },
   rot: { type: 'number' as const, label: 'Rotate (degrees)', min: -180, max: 180, step: 1 },
   opacity: { type: 'number' as const, label: 'Opacity (%)', min: 5, max: 100, step: 5 },
+  inkColor: { type: 'text' as const, label: 'Text colour (#hex, optional)' },
+  fontMode: { type: 'radio' as const, label: 'Font', options: [{ label: 'Template font', value: 'theme' }, { label: 'Handwriting', value: 'script' }] },
   z: { type: 'number' as const, label: 'Layer (higher = in front, below 0 = behind the text)', min: -50, max: 99 },
   anim: { type: 'select' as const, label: 'Animation', options: ANIMS.map(([value, label]) => ({ label, value })) },
+  animDur: { type: 'select' as const, label: 'Animation speed', options: [[0, 'Default'], [0.4, 'Fast (0.4s)'], [1.2, 'Slow (1.2s)'], [2, 'Slower (2s)'], [3.5, 'Very slow (3.5s)']].map(([value, label]) => ({ label: label as string, value })) },
   animDelay: { type: 'select' as const, label: 'Animation delay', options: [0, 0.3, 0.6, 1, 1.5, 2].map((v) => ({ label: v ? `${v}s` : 'None', value: v })) },
-  show: { type: 'radio' as const, label: 'Show on the page', options: [{ label: 'Show', value: 'yes' }, { label: 'Hide', value: 'no' }] },
+  show: { type: 'radio' as const, label: 'Show on this screen (Mobile and Desktop are set separately)', options: [{ label: 'Show', value: 'yes' }, { label: 'Hide', value: 'no' }] },
 }
-const elDefaults = { align: 'left', width: 'full', spacing: 'comfortable', textSize: 100, free: 'no', x: 8, y: 40, fw: 0, fh: 0, rot: 0, opacity: 100, z: 1, anim: 'none', animDelay: 0, show: 'yes' }
+const elDefaults = { align: 'left', width: 'full', spacing: 'comfortable', textSize: 100, free: 'no', x: 8, y: 40, fw: 0, fh: 0, rot: 0, opacity: 100, inkColor: '', fontMode: 'theme', z: 1, anim: 'none', animDelay: 0, animDur: 0, show: 'yes' }
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
@@ -560,6 +568,21 @@ function FreeControls({ p, target }: { p: any; target: HTMLElement }) {
   )
 }
 
+function HeadingView({ p: raw }: { p: any }) {
+  const p = useBound(raw)
+  return (
+    <El p={p} type="heading">
+      <p className="eyebrow">{p.typed === 'yes' ? <Typed text={p.eyebrow ?? ''} editing={!!p.puck?.isEditing} /> : p.eyebrow}</p>
+      <h2 className={`title sz-${p.size}`}>{p.typed === 'yes' ? <Typed text={p.title ?? ''} speed={70} editing={!!p.puck?.isEditing} /> : p.title}</h2>
+    </El>
+  )
+}
+
+function TextView({ p: raw }: { p: any }) {
+  const p = useBound(raw)
+  return <El p={p} type="text"><p className="welcome free">{p.text}</p></El>
+}
+
 function El({ p, type, secAlign, children }: { p: any; type: string; secAlign?: string; children: ReactNode }) {
   const editing = !!p.puck?.isEditing
   const anim: string = p.anim && p.anim !== 'none' ? p.anim : ''
@@ -599,10 +622,10 @@ function El({ p, type, secAlign, children }: { p: any; type: string; secAlign?: 
   const st: CSSProperties = { textAlign: align, marginTop: GAP[p.spacing ?? 'comfortable'], marginBottom: GAP[p.spacing ?? 'comfortable'] }
   if (free) {
     Object.assign(st, {
-      left: `${p.x ?? 8}%`, top: `${p.y ?? 40}px`, margin: 0, zIndex: p.z ?? 1,
+      left: `${p.x ?? 8}%`, top: `calc(${p.y ?? 40} * var(--u, 1px))`, margin: 0, zIndex: p.z ?? 1,
       width: p.fw ? `${p.fw}%` : p.width && p.width !== 'full' ? WIDTH[p.width] : 'min(55%, 420px)',
     })
-    if (p.fh) st.height = `${p.fh}px`
+    if (p.fh) st.height = `calc(${p.fh} * var(--u, 1px))`
     // reading order for narrow screens: top to bottom, then left to right, as on the wide page
     ;(st as any)['--ord'] = Math.round((p.y ?? 40) * 1000 + (p.x ?? 8) * 10)
   } else if (p.width && p.width !== 'full') {
@@ -611,16 +634,32 @@ function El({ p, type, secAlign, children }: { p: any; type: string; secAlign?: 
     st.marginRight = align === 'right' ? 0 : 'auto'
   }
   if (p.rot) st.transform = `rotate(${p.rot}deg)`
+  if (typeof p.inkColor === 'string' && /^#[0-9a-f]{3,8}$/i.test(p.inkColor.trim())) Object.assign(st, { color: p.inkColor.trim(), '--ink': p.inkColor.trim(), '--muted': p.inkColor.trim(), '--accent': p.inkColor.trim() })
+  if (p.fontMode === 'script') Object.assign(st, { fontFamily: 'var(--script, var(--serif))', '--serif': 'var(--script, var(--serif))' })
   if (p.opacity !== undefined && p.opacity < 100) st.opacity = Math.max(0.05, p.opacity / 100)
   const off = p.show === 'no'
-  if (off && !editing) return null
-  const cls = `el el-${type} ${free ? 'is-free' : ''} ${off ? 'is-off' : ''}`
+  // A page with its own wide desktop layout: `d` holds what differs on desktop (the editor swaps it in while the desktop version is shown, see device.ts)
+  const dd = !editing && p.d && typeof p.d === 'object' ? p.d : null
+  const deskOff = dd && dd.show !== undefined ? dd.show === 'no' : off
+  if (!editing && off && deskOff) return null
+  const dAttrs: Record<string, string | undefined> = {}
+  if (dd && free) {
+    const g = (k: string) => (dd[k] !== undefined ? dd[k] : p[k])
+    Object.assign(st, {
+      '--dx': `${g('x') ?? 8}%`, '--dy': `calc(${g('y') ?? 40} * var(--u, 1px))`, '--dz': g('z') ?? 1, '--dr': `rotate(${g('rot') || 0}deg)`,
+      '--dw': g('fw') ? `${g('fw')}%` : st.width ?? 'auto', '--dh': g('fh') ? `calc(${g('fh')} * var(--u, 1px))` : 'auto',
+    })
+    dAttrs['data-d'] = '1'
+  }
+  if (!editing && off) dAttrs['data-hm'] = '1'
+  if (!editing && deskOff) dAttrs['data-hd'] = '1'
+  const cls = `el el-${type} ${free ? 'is-free' : ''} ${off && editing ? 'is-off' : ''}`
   // The animation runs on an inner wrapper so it never fights with the element's own position and rotation.
   const inner = `el-in ${anim ? `anim anim-${anim} ${seen ? 'in' : ''}` : ''}`
   const body = (
-    <div ref={ref} className={cls} data-eid={p.id} data-fullw={free && (p.x ?? 0) <= 0.5 && (p.fw ?? 0) >= 99.5 ? 'yes' : undefined} data-group={p.group || undefined} data-align={align} style={st} {...(free && editing ? { onPointerDown: stopAll, onMouseDown: stopAll, onClick: stopAll } : {})}>
-      {off && <span className="off-badge">Hidden</span>}
-      <div key={`${anim}-${p.animDelay}`} className={inner} style={{ ...(anim && p.animDelay ? { animationDelay: `${p.animDelay}s` } : {}), ...(p.textSize && p.textSize !== 100 ? { zoom: p.textSize / 100 } : {}) }}>{children}</div>
+    <div ref={ref} className={cls} data-eid={p.id} data-fullw={free && !dd && (p.x ?? 0) <= 0.5 && (p.fw ?? 0) >= 99.5 ? 'yes' : undefined} data-group={p.group || undefined} data-align={align} style={st} {...dAttrs} {...(free && editing ? { onPointerDown: stopAll, onMouseDown: stopAll, onClick: stopAll } : {})}>
+      {off && editing && <span className="off-badge">Hidden</span>}
+      <div key={`${anim}-${p.animDelay}-${p.animDur}`} className={inner} style={{ ...(anim && p.animDelay ? { animationDelay: `${p.animDelay}s` } : {}), ...(anim && p.animDur ? { animationDuration: `${p.animDur}s` } : {}), ...(p.textSize && p.textSize !== 100 ? { zoom: p.textSize / 100 } : {}) }}>{children}</div>
       {editing && node && p.id && <FreeControls p={p} target={node} />}
     </div>
   )
@@ -1016,7 +1055,43 @@ function videoSrc(url?: string): { kind: 'frame' | 'file'; url: string } | null 
   if (/^https?:\/\//.test(u) && /\.(mp4|webm|ogg)(\?|$)/i.test(u)) return { kind: 'file', url: u }
   return null
 }
-/** Picture field: choose a file (it is shrunk and kept inside the site) or paste an address. */
+/** Photos on this project's moodboards (uploaded or AI-created), so they can be used on the site. */
+async function moodboardPhotos(): Promise<{ src: string; caption: string }[]> {
+  const out: { src: string; caption: string }[] = []
+  const seen = new Set<string>()
+  const take = (board: any) => {
+    for (const n of board?.nodes ?? []) {
+      const src = n?.type === 'polaroid' ? String(n.data?.src ?? '') : ''
+      if (src && !src.startsWith('data:image/svg') && !seen.has(src) && !n.data?.loading) { seen.add(src); out.push({ src, caption: String(n.data?.caption ?? '') }) }
+    }
+  }
+  // only this project's boards: the copies saved with the project, and this browser's copies marked as belonging to it
+  const token = projectToken()
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) ?? ''
+      if (k.startsWith('wb-moodboard-') && !k.endsWith('-at') && !k.endsWith('-p') && localStorage.getItem(k + '-p') === token) { try { take(JSON.parse(localStorage.getItem(k) || 'null')) } catch { /* skip */ } }
+    }
+  } catch { /* blocked */ }
+  try {
+    const r = await pullProject(token)
+    if (r && r !== 'error') Object.values(r.moodboards ?? {}).forEach((m) => take(m.board))
+  } catch { /* offline */ }
+  return out
+}
+export function MoodboardPicker({ onPick }: { onPick: (src: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const [list, setList] = useState<{ src: string; caption: string }[] | null>(null)
+  return (
+    <>
+      <button type="button" className="btn wide" onClick={async () => { const o = !open; setOpen(o); if (o) setList(await moodboardPhotos()) }}>{open ? 'Hide moodboard photos' : 'Pick from your moodboard'}</button>
+      {open && (list === null ? <small>Looking…</small> : list.length === 0 ? <small>No photos on your moodboard yet. Add or create some at /moodboard.</small> : (
+        <div className="mb-grid">{list.map((m) => <button type="button" key={m.src} title={m.caption} onClick={() => { onPick(m.src); setOpen(false) }}><img src={m.src} alt={m.caption} /></button>)}</div>
+      ))}
+    </>
+  )
+}
+/** Picture field: choose a file (it is shrunk and kept inside the site), pick one from the moodboard, or paste an address. */
 const imageField = {
   type: 'custom' as const,
   label: 'Picture',
@@ -1024,6 +1099,7 @@ const imageField = {
     <div className="img-field">
       {value && <img src={value} alt="" />}
       <label className="btn wide">{value ? 'Change picture' : 'Choose a picture'}<input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) onChange(await readImage(f)) }} /></label>
+      <MoodboardPicker onPick={onChange} />
       <input type="text" placeholder="…or paste an image address" value={value?.startsWith('data:') ? '' : value ?? ''} onChange={(e) => onChange(e.target.value)} />
       {value && <button type="button" className="btn wide" onClick={() => onChange('')}>Remove picture</button>}
     </div>
@@ -1033,8 +1109,8 @@ const imageField = {
 function SectionShell({ p, children }: { p: any; children: ReactNode }) {
   const theme = themeOf(p.themeId)
   const off = p.show === 'no'
-  if (off && !p.puck?.isEditing) return null
-  const hasPhoto = p.layout !== 'text'
+  if ((off || p.pageMode === 'sheet') && !p.puck?.isEditing) return null
+  const hasPhoto = p.layout !== 'text' && p.pageMode !== 'sheet'
   const po: DecoOverride | undefined = p.deco?.photo
   const photoMoved = !!po && po.x !== undefined && po.y !== undefined
   const photoStyle: CSSProperties | undefined = po
@@ -1043,7 +1119,9 @@ function SectionShell({ p, children }: { p: any; children: ReactNode }) {
   // The page margins: empty means "use the spacing setting"; any number (even 0) overrides it.
   const num = (v: unknown) => (typeof v === 'number' && !Number.isNaN(v) ? v : undefined)
   const innerStyle: CSSProperties = {}
-  if (p.freeH) innerStyle.minHeight = p.freeH
+  if (p.freeH) innerStyle.minHeight = p.collage === 'yes' ? `calc(${p.freeH} * var(--u, 1px))` : p.freeH
+  const wide = p.wide === 'yes' && p.collage === 'yes'
+  if (wide && !p.puck?.isEditing && p.freeHd) (innerStyle as any)['--fhd'] = p.freeHd
   if (num(p.padTop) !== undefined) innerStyle.paddingTop = p.padTop
   if (num(p.padBottom) !== undefined) innerStyle.paddingBottom = p.padBottom
   if (num(p.padSide) !== undefined) { innerStyle.paddingLeft = p.padSide; innerStyle.paddingRight = p.padSide }
@@ -1056,7 +1134,7 @@ function SectionShell({ p, children }: { p: any; children: ReactNode }) {
     Object.assign(style, { '--bg': base, '--bg2': p.bgMode === 'gradient' ? gradOf(p).b : base, '--ink': bgInk, '--muted': bgInk, '--accent-ink': base })
   }
   return (
-    <section id={`pg-${p.id}`} className={`sec ${off ? 'is-off' : ''}`} data-theme={p.themeId} data-layout={hasPhoto ? p.layout : 'text'} data-align={p.align} data-spacing={p.spacing} data-bg={p.bgMode === 'theme' || !p.bgMode ? p.bg : 'theme'} data-photo-shape={theme.style?.photoShape} data-frame={theme.style?.frame} data-divider={theme.style?.divider} data-button={theme.style?.button} data-title={theme.style?.title} data-pattern={theme.style?.pattern} style={style}>
+    <section id={`pg-${p.id}`} className={`sec ${off ? 'is-off' : ''}`} data-theme={p.themeId} data-collage={p.collage === 'yes' ? 'yes' : undefined} data-wide={wide ? 'yes' : undefined} data-layout={hasPhoto ? p.layout : 'text'} data-align={p.align} data-spacing={p.spacing} data-bg={p.bgMode === 'theme' || !p.bgMode ? p.bg : 'theme'} data-photo-shape={theme.style?.photoShape} data-frame={theme.style?.frame} data-divider={theme.style?.divider} data-button={theme.style?.button} data-title={theme.style?.title} data-pattern={theme.style?.pattern} style={style}>
       <BgLayer p={p} ink={bgInk} />
       {off && <span className="off-badge">Hidden from your website</span>}
       <ThemeDeco themeId={p.themeId} bgMode={p.bgMode} deco={p.deco} editing={!!p.puck?.isEditing} />
@@ -1068,7 +1146,7 @@ function SectionShell({ p, children }: { p: any; children: ReactNode }) {
             <div key="ph1" className="sec-photo el el-photo" data-photo="1" style={photoStyle}><PhotoArt src={p.photo} /></div>
           </>
         )}
-        <div className="sec-text">{children}</div>
+        <div className="sec-text">{p.pageMode === 'sheet' && p.puck?.isEditing && <SheetPreview id={p.id} />}{children}</div>
         <div className="free-layer" />
       </div>
     </section>
@@ -1079,6 +1157,8 @@ const decoField = { type: 'custom' as const, label: 'Decorations', render: ({ on
 
 const sectionFields = {
   deco: decoField,
+  collage: { type: 'radio' as const, label: 'Page shape', options: [{ label: 'Full width', value: 'no' }, { label: 'Narrow card (scrapbook)', value: 'yes' }] },
+  wide: { type: 'custom' as const, label: 'Desktop layout', render: () => <DesktopLayoutField /> },
   themeId: { type: 'select' as const, label: 'Theme', options: ALL_THEMES.map((t) => ({ label: t.name, value: t.id })) },
   layout: { type: 'radio' as const, options: opts(['right', 'left', 'top', 'text']) },
   align: { type: 'radio' as const, options: opts(['left', 'center']) },
@@ -1093,6 +1173,7 @@ const sectionFields = {
   photo: { type: 'select' as const, options: PHOTO_ART.map((p) => ({ label: p.label, value: p.id })) },
   reuse: { type: 'custom' as const, label: 'Reuse this style', render: () => <ReuseStyle /> },
   show: { type: 'radio' as const, label: 'Visibility', options: [{ label: 'Show this page', value: 'yes' }, { label: 'Hide this page', value: 'no' }] },
+  pageMode: { type: 'radio' as const, label: 'How this event appears', options: [{ label: 'Its own page', value: 'page' }, { label: 'Only in the Details list', value: 'sheet' }] },
   inMenu: { type: 'radio' as const, label: 'Show in menu', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] },
   invite: { type: 'select' as const, label: 'Invited by default', options: [{ label: 'Everyone', value: 'everyone' }, { label: 'Family only', value: 'family' }, { label: 'Friends only', value: 'friends' }, { label: 'Wedding party', value: 'party' }] },
   padTop: { type: 'number' as const, label: 'Margin: top (px, empty = automatic)', min: 0, max: 400, step: 4 },
@@ -1133,7 +1214,38 @@ function CountdownView({ p: p0 }: { p: any }) {
   )
 }
 
-const STYLE_KEYS = ['layout', 'align', 'spacing', 'bg', 'bgMode', 'bgColour', 'bgImage', 'bgGradient', 'bgColour2', 'bgAngle', 'bgPattern', 'bgPatternColour', 'bgScale', 'bgUpload', 'bgFixed', 'bgOverlay', 'bgBlur', 'bgVideo'] as const
+const STYLE_KEYS = ['collage', 'layout', 'align', 'spacing', 'bg', 'bgMode', 'bgColour', 'bgImage', 'bgGradient', 'bgColour2', 'bgAngle', 'bgPattern', 'bgPatternColour', 'bgScale', 'bgUpload', 'bgFixed', 'bgOverlay', 'bgBlur', 'bgVideo'] as const
+
+/** Page settings: give a narrow card page its own wide layout for desktop, edited separately from the mobile one. */
+function DesktopLayoutField() {
+  const { appState, dispatch } = usePuck()
+  const data = appState.data as any
+  const sel = (appState.ui as any).itemSelector as { index: number; zone?: string } | null
+  const page = sel && (!sel.zone || sel.zone === 'default-zone') ? data.content[sel.index] : null
+  if (!page || page.props.collage !== 'yes') return <small>Available on narrow card (scrapbook) pages.</small>
+  const desktop = appState.ui.viewports.current.width >= 700
+  const wide = page.props.wide === 'yes'
+  const apply = (fn: (p: any) => any) => {
+    const saved: any = canonOf(data)
+    const next = { ...saved, content: saved.content.map((p: any) => (p.props?.id === page.props.id ? fn(p) : p)) }
+    dispatch({ type: 'setData', data: desktop ? settleView(next) : next } as any)
+  }
+  const stripD = (p: any) => ({ ...p, props: { ...p.props, content: (p.props.content ?? []).map((c: any) => { if (!c.props?.d) return c; const { d: _d, ...r } = c.props; return { ...c, props: r } }) } })
+  return (
+    <div className="dl-field">
+      <div className="seg" style={{ width: '100%' }}>
+        <button className={!wide ? 'on' : ''} onClick={() => wide && apply((p) => ({ ...p, props: { ...p.props, wide: 'no' } }))}>Same as mobile</button>
+        <button className={wide ? 'on' : ''} onClick={() => !wide && apply(makeWide)}>Own wide layout</button>
+      </div>
+      <p className="hint" style={{ margin: '8px 0 0' }}>
+        {wide
+          ? `You are editing the ${desktop ? 'DESKTOP' : 'MOBILE'} version. Use the phone and desktop buttons at the top to switch: each one keeps its own positions, sizes, rotation, layers, height and which pieces are shown.`
+          : 'Desktop shows the same narrow card as mobile, in the middle of the screen. Choose "Own wide layout" to arrange desktop separately.'}
+      </p>
+      {wide && <button className="btn wide ghost" style={{ marginTop: 8 }} onClick={() => apply((p) => makeWide(stripD(p)))}>Start the desktop layout again from mobile</button>}
+    </div>
+  )
+}
 
 /** "Reuse this style": copy this page's layout, background and type to other pages, or reset to the theme's style. */
 function ReuseStyle() {
@@ -1164,7 +1276,7 @@ function ReuseStyle() {
     </div>
   )
 }
-const sectionDefaults = { show: 'yes', inMenu: 'yes', invite: 'everyone', themeId: 'linen', layout: 'right', align: 'left', spacing: 'comfortable', bg: 'theme', bgMode: 'theme', bgColour: '#1d3b57', bgImage: 'sea', bgGradient: 'marigold-sunset', bgColour2: '#0b1a28', bgPattern: 'dots', bgOverlay: 55, bgFixed: 'scroll', bgScale: 1, photo: 'arch', freeH: 0 }
+const sectionDefaults = { pageMode: 'page', collage: 'no', wide: 'no', show: 'yes', inMenu: 'yes', invite: 'everyone', themeId: 'linen', layout: 'right', align: 'left', spacing: 'comfortable', bg: 'theme', bgMode: 'theme', bgColour: '#1d3b57', bgImage: 'sea', bgGradient: 'marigold-sunset', bgColour2: '#0b1a28', bgPattern: 'dots', bgOverlay: 55, bgFixed: 'scroll', bgScale: 1, photo: 'arch', freeH: 0 }
 
 function RsvpBlock() {
   const env = useRsvpEnv()
@@ -1186,7 +1298,7 @@ function MonogramView({ p }: { p: any }) {
 /** The site header lists the real event pages (so a renamed or added event shows up in the menu). */
 function SiteNavLive({ style }: { style: CSSProperties }) {
   const env = useRsvpEnv()
-  const links = env?.events.length ? env.events : SUGGESTED_EVENTS.map((e) => ({ id: e.id, name: e.name }))
+  const links = env?.events.length ? env.events.filter((e) => e.page !== false) : SUGGESTED_EVENTS.map((e) => ({ id: e.id, name: e.name }))
   return <SiteNav style={style} links={links} mono={env?.mono} />
 }
 const NAV = SUGGESTED_EVENTS.map((e) => e.name)
@@ -1200,15 +1312,20 @@ export const config: Config<any> = {
       const t = th.vars as CSSProperties
       return (
         <div className="frame desktop puck-site" data-theme={th.id}>
-          <SiteNavLive style={t} />
+          {/* a scrapbook invitation is one screen of its own: no menu, no extra RSVP block, no footer (its closing words are on the page) */}
+          {templateKind(th) !== 'scrapbook' && <SiteNavLive style={t} />}
           {children}
-          <section className="sec rsvp-block" style={t}>
-            <RsvpBlock />
-          </section>
-          <footer className="site-foot" style={t}>
-            <span className="mono">A &amp; A</span>
-            <p>Made with love · {ROOT_DOMAIN}</p>
-          </footer>
+          {templateKind(th) !== 'scrapbook' && (
+            <section className="sec rsvp-block" style={t}>
+              <RsvpBlock />
+            </section>
+          )}
+          {templateKind(th) !== 'scrapbook' && (
+            <footer className="site-foot" style={t}>
+              <span className="mono">A &amp; A</span>
+              <p>Made with love · {ROOT_DOMAIN}</p>
+            </footer>
+          )}
         </div>
       )
     },
@@ -1217,7 +1334,7 @@ export const config: Config<any> = {
     pages: { title: 'Pages', components: ['Cover', 'Event'] },
     elements: { title: 'Page elements', components: ['Heading', 'Welcome', 'Dates', 'Details', 'Rsvp', 'Eyebrow', 'Title', 'InfoLine', 'Spacer', 'Image', 'Video', 'Button', 'Divider', 'Columns'] },
     // These all have a tile in the Add tab, so they are hidden from the block list to avoid showing them twice.
-    library: { title: 'Library', visible: false, components: ['Countdown', 'Text', 'Garland', 'Sketch', 'Map', 'Monogram', 'DressCode', 'PapelPicado', 'MarigoldGarland', 'SketchCactus', 'SketchMarigold', 'SketchPaisley', 'SketchMoon', 'SketchMandap', 'SketchChandelier'] },
+    library: { title: 'Library', visible: false, components: ['Countdown', 'Text', 'Garland', 'Sketch', 'Map', 'Monogram', 'DressCode', 'PapelPicado', 'MarigoldGarland', 'SketchCactus', 'SketchMarigold', 'SketchPaisley', 'SketchMoon', 'SketchMandap', 'SketchChandelier', ...STICKER_IDS.map(stickerComponent), 'Sticker'] },
   },
   components: {
     Cover: {
@@ -1226,6 +1343,21 @@ export const config: Config<any> = {
       resolveData: autoBackground,
       defaultProps: { ...sectionDefaults, themeId: HOME.themeId, layout: 'text', spacing: 'comfortable', photo: 'sea' },
       render: ({ content: Content, ...p }: any) => <SectionShell p={p}><Content /></SectionShell>,
+    },
+    Opening: {
+      label: 'Opening page',
+      fields: {
+        name: { type: 'text', label: 'Page name' },
+        sceneKind: { type: 'select', label: 'Full-screen opening scene', options: [{ label: 'None (just the pieces on this page)', value: '' }, ...Object.entries(INTRO_KINDS).filter(([v]) => v !== 'envelope').map(([v, l]) => ({ label: l as string, value: v }))] },
+        sceneFrom: { type: 'text', label: 'Scene: small line above' }, sceneNames: { type: 'text', label: 'Scene: names (empty = the names on the cover)' }, sceneMono: { type: 'text', label: 'Scene: letters on the medal or doors (empty = initials)' }, sceneHint: { type: 'text', label: 'Scene: hint under it' },
+        sceneColA: { type: 'text', label: 'Scene colour 1 (#hex)' }, sceneColB: { type: 'text', label: 'Scene colour 2 (#hex)' }, sceneColC: { type: 'text', label: 'Scene colour 3 (#hex)' }, sceneBg: { type: 'text', label: 'Scene background (#hex)' }, sceneLine: { type: 'text', label: 'Scene line / gold (#hex)' }, sceneInk: { type: 'text', label: 'Scene text colour (#hex)' },
+        sceneArt: { type: 'radio', label: 'Scene drawing (drawing style)', options: [{ label: 'Kolam', value: 'kolam' }, { label: 'Henna', value: 'henna' }] },
+        sceneDoors: { type: 'radio', label: 'Scene doors (door style)', options: [{ label: 'Palace', value: 'palace' }, { label: 'Art deco', value: 'deco' }] },
+        ...sectionFields,
+      },
+      resolveData: autoBackground,
+      defaultProps: { name: 'Opening', ...sectionDefaults, themeId: HOME.themeId, collage: 'yes', sceneKind: '' },
+      render: ({ content: Content, ...p }: any) => <OpeningView p={p} Content={Content} Shell={SectionShell} />,
     },
     Event: {
       label: 'Event page',
@@ -1237,14 +1369,9 @@ export const config: Config<any> = {
 
     Heading: {
       label: 'Names / heading',
-      fields: { eyebrow: { type: 'text', label: 'Small heading' }, title: { type: 'text' }, size: { type: 'radio', options: opts(['s', 'm', 'l']) }, split: splitField, ...elFields },
-      defaultProps: { eyebrow: 'Eyebrow', title: 'Title', size: 'm', ...elDefaults },
-      render: (p: any) => (
-        <El p={p} type="heading">
-          <p className="eyebrow">{p.eyebrow}</p>
-          <h2 className={`title sz-${p.size}`}>{p.title}</h2>
-        </El>
-      ),
+      fields: { eyebrow: { type: 'text', label: 'Small heading' }, title: { type: 'text' }, size: { type: 'radio', options: opts(['s', 'm', 'l']) }, typed: { type: 'radio', label: 'Type it out when it appears', options: [{ label: 'No', value: 'no' }, { label: 'Yes', value: 'yes' }] }, split: splitField, ...elFields },
+      defaultProps: { eyebrow: 'Eyebrow', title: 'Title', size: 'm', typed: 'no', ...elDefaults },
+      render: (p: any) => <HeadingView p={p} />,
     },
     Eyebrow: {
       label: 'Small heading',
@@ -1263,7 +1390,7 @@ export const config: Config<any> = {
       fields: { height: { type: 'number', label: 'Space height (px)', min: 4, max: 1200, step: 4 }, ...elFields },
       defaultProps: { height: 80, ...elDefaults, spacing: 'none' },
       // Empty room. In the layout it pushes the next elements down and makes the page taller; free-form it is a box you can resize. It is shown hatched in the editor and invisible on the site.
-      render: (p: any) => <El p={p} type="spacer"><div className={`spacer ${p.puck?.isEditing ? 'spacer-edit' : ''}`} style={{ height: p.fh ? '100%' : `${p.height ?? 80}px`, minHeight: p.fh ? undefined : undefined }}>{p.puck?.isEditing && <span>Space · {p.fh ? Math.round(p.fh) : p.height ?? 80}px</span>}</div></El>,
+      render: (p: any) => <El p={p} type="spacer"><div className={`spacer ${p.puck?.isEditing ? 'spacer-edit' : ''}`} style={{ height: p.fh ? '100%' : `calc(${p.height ?? 80} * var(--u, 1px))`, ...(p.d?.height && !p.puck?.isEditing ? { '--dsp': `calc(${p.d.height} * var(--u, 1px))` } : {}) } as CSSProperties} data-dsp={p.d?.height && !p.puck?.isEditing ? '1' : undefined}>{p.puck?.isEditing && <span>Space · {p.fh ? Math.round(p.fh) : p.height ?? 80}px</span>}</div></El>,
     },
     InfoLine: {
       label: 'Info line',
@@ -1284,14 +1411,16 @@ export const config: Config<any> = {
     },
     Details: {
       label: 'Event details',
-      fields: { date: { type: 'text', label: 'Date (YYYY-MM-DD)' }, time: { type: 'text' }, venue: { type: 'text' }, dress: { type: 'text', label: 'Dress code' }, split: splitField, ...elFields },
-      defaultProps: { date: '2027-02-13', time: '5:00 pm', venue: 'Venue', dress: '', ...elDefaults },
+      fields: { date: { type: 'text', label: 'Date (YYYY-MM-DD)' }, time: { type: 'text' }, venue: { type: 'text' }, description: { type: 'textarea', label: 'Description (optional)' }, location: { type: 'text', label: 'Location, address or map note (optional)' }, dress: { type: 'text', label: 'Dress code (optional)' }, split: splitField, ...elFields },
+      defaultProps: { date: '2027-02-13', time: '5:00 pm', venue: 'Venue', description: '', location: '', dress: '', ...elDefaults },
       render: (p: any) => (
         <El p={p} type="details">
           <dl className="details">
             <div><dt>Date</dt><dd>{fmtDate(p.date)}</dd></div>
             <div><dt>Time</dt><dd>{p.time}</dd></div>
             <div><dt>Venue</dt><dd>{p.venue}</dd></div>
+            {p.description && <div><dt>About</dt><dd>{p.description}</dd></div>}
+            {p.location && <div><dt>Location</dt><dd>{p.location}</dd></div>}
             {p.dress && <div><dt>Dress code</dt><dd>{p.dress}</dd></div>}
           </dl>
         </El>
@@ -1315,7 +1444,7 @@ export const config: Config<any> = {
     Text: {
       fields: { text: { type: 'textarea' }, ...elFields },
       defaultProps: { text: 'Add your own words here.', ...elDefaults },
-      render: (p: any) => <El p={p} type="text"><p className="welcome free">{p.text}</p></El>,
+      render: (p: any) => <TextView p={p} />,
     },
     Garland: {
       fields: { variant: { type: 'radio', options: opts(['marigold', 'papel']) }, ...elFields },

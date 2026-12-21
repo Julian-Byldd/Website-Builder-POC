@@ -1,0 +1,760 @@
+{
+ "kind": "scrapbook",
+ "order": 10,
+ "id": "inv-royal",
+ "name": "Royal Rajwada",
+ "blurb": "Palace doors swing open, then a marigold-draped invitation with elephants and lanterns. Falling petals. Replaces the cover with a narrow card.",
+ "category": "Indian & traditional",
+ "swatch": [
+  "#fbf3e4",
+  "#7a1f2b",
+  "#d4a64a",
+  "#3d0e17"
+ ],
+ "vars": {
+  "--bg": "#fbf3e4",
+  "--bg2": "#7a1f2b",
+  "--ink": "#4a1020",
+  "--muted": "#f3d48a",
+  "--accent": "#d4a64a",
+  "--accent-ink": "#fbf3e4",
+  "--line": "#d4a64a88",
+  "--serif": "'Cinzel', serif",
+  "--script": "'Great Vibes', cursive",
+  "--bfont": "'Cormorant Garamond', serif",
+  "--card": "#7a1f2b",
+  "--card-ink": "#f3d48a",
+  "--card-line": "#d4a64a",
+  "--card-line2": "#d4a64a",
+  "--band-a": "#7a1f2b",
+  "--band-b": "#3d0e17"
+ },
+ "style": {
+  "photoShape": "rounded",
+  "frame": "none",
+  "divider": "none",
+  "button": "pill",
+  "title": "normal",
+  "pattern": "none"
+ },
+ "preset": {
+  "home": {
+   "layout": "text",
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "l"
+  },
+  "event": {
+   "layouts": [
+    "top"
+   ],
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "m",
+   "bg": "plain"
+  }
+ },
+ "starter": {
+  "cover": [
+   {
+    "type": "Particles",
+    "props": {
+     "kind": "petals",
+     "colors": "#f28c1b,#f9b233,#e2384a",
+     "count": 16,
+     "starter": "inv-royal"
+    }
+   },
+   {
+    "type": "StickerMarigoldGarland",
+    "props": {
+     "free": "yes",
+     "x": 0,
+     "y": -9,
+     "fw": 100,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "marigoldGarland",
+     "starter": "inv-royal",
+     "d": {
+      "x": 3.0,
+      "fw": 42.0
+     }
+    }
+   },
+   {
+    "type": "StickerElephant",
+    "props": {
+     "free": "yes",
+     "x": -6,
+     "y": 451,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.5,
+     "align": "center",
+     "sticker": "elephant",
+     "starter": "inv-royal",
+     "d": {
+      "x": 0.5,
+      "fw": 16.8
+     }
+    }
+   },
+   {
+    "type": "StickerElephant",
+    "props": {
+     "free": "yes",
+     "x": 66,
+     "y": 451,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.6,
+     "align": "center",
+     "sticker": "elephant",
+     "starter": "inv-royal",
+     "d": {
+      "x": 30.7,
+      "fw": 16.8
+     }
+    }
+   },
+   {
+    "type": "StickerLanternRed",
+    "props": {
+     "free": "yes",
+     "x": 2,
+     "y": 83,
+     "fw": 12,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.7,
+     "align": "center",
+     "sticker": "lanternRed",
+     "starter": "inv-royal",
+     "d": {
+      "x": 3.8,
+      "fw": 5.0
+     }
+    }
+   },
+   {
+    "type": "StickerLanternRed",
+    "props": {
+     "free": "yes",
+     "x": 86,
+     "y": 83,
+     "fw": 12,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.8,
+     "align": "center",
+     "sticker": "lanternRed",
+     "starter": "inv-royal",
+     "d": {
+      "x": 39.1,
+      "fw": 5.0
+     }
+    }
+   },
+   {
+    "type": "StickerMarigold",
+    "props": {
+     "free": "yes",
+     "x": 36,
+     "y": 497,
+     "fw": 14,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.9,
+     "align": "center",
+     "sticker": "marigold",
+     "starter": "inv-royal",
+     "d": {
+      "x": 18.1,
+      "fw": 5.9
+     }
+    }
+   },
+   {
+    "type": "StickerMarigoldRed",
+    "props": {
+     "free": "yes",
+     "x": 50,
+     "y": 515,
+     "fw": 12,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 1.0,
+     "align": "center",
+     "sticker": "marigoldRed",
+     "starter": "inv-royal",
+     "d": {
+      "x": 24.0,
+      "fw": 5.0
+     }
+    }
+   },
+   {
+    "type": "InviteCard",
+    "props": {
+     "free": "yes",
+     "x": 17,
+     "y": 64,
+     "fw": 66,
+     "rot": 0,
+     "z": 3,
+     "anim": "pop",
+     "animDelay": 0.2,
+     "align": "center",
+     "shape": "royal",
+     "line1": "॥ Shubh Vivah ॥\nWith the blessings of our families",
+     "names": "",
+     "line3": "",
+     "tint": "theme",
+     "font": "hand",
+     "typed": "yes",
+     "starter": "inv-royal",
+     "d": {
+      "x": 10.1,
+      "fw": 27.7
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 639,
+     "fw": 28,
+     "rot": -3,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.5,
+     "align": "center",
+     "shape": "mandala",
+     "tint": "sage",
+     "cardColor": "#b8323f",
+     "inkColor": "#f3d48a",
+     "title": "Events",
+     "small": "Tap here",
+     "action": "details",
+     "sheetTitle": "Events",
+     "intro": "City Palace, Udaipur",
+     "rows": [],
+     "showEvents": "yes",
+     "href": "",
+     "starter": "inv-royal",
+     "bind": "venue",
+     "bindField": "intro",
+     "bindSample": "City Palace, Udaipur",
+     "d": {
+      "x": 48.0,
+      "fw": 16.2,
+      "y": 653
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 36,
+     "y": 639,
+     "fw": 28,
+     "rot": 2,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.65,
+     "align": "center",
+     "shape": "arch",
+     "tint": "sage",
+     "cardColor": "#d4a64a",
+     "inkColor": "#3d0e17",
+     "title": "RSVP",
+     "small": "Tap here",
+     "action": "rsvp",
+     "sheetTitle": "RSVP",
+     "intro": "",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "inv-royal",
+     "d": {
+      "x": 65.4,
+      "fw": 16.2,
+      "y": 653
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 67,
+     "y": 639,
+     "fw": 28,
+     "rot": -2,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.8,
+     "align": "center",
+     "shape": "mandala",
+     "tint": "sage",
+     "cardColor": "#b8323f",
+     "inkColor": "#f3d48a",
+     "title": "Our story",
+     "small": "Tap here",
+     "action": "story",
+     "sheetTitle": "Our story",
+     "intro": "Our families met first, over chai and a stack of horoscopes. We met a week later, argued about cricket, and have not stopped talking since.",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "inv-royal",
+     "bind": "story",
+     "bindField": "intro",
+     "bindSample": "Our families met first, over chai and a stack of horoscopes. We met a week later, argued about cricket, and have not stopped talking since.",
+     "d": {
+      "x": 82.8,
+      "fw": 16.2,
+      "y": 653
+     }
+    }
+   },
+   {
+    "type": "StickerBandA",
+    "props": {
+     "free": "yes",
+     "x": 3,
+     "y": 772,
+     "fw": 94,
+     "rot": 0,
+     "z": 1,
+     "anim": "none",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "bandA",
+     "starter": "inv-royal",
+     "d": {
+      "x": 49.5,
+      "fw": 47.0,
+      "y": 844
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 792,
+     "fw": 90,
+     "rot": 0,
+     "z": 2,
+     "anim": "none",
+     "animDelay": 0,
+     "align": "center",
+     "eyebrow": "",
+     "title": "The baraat arrives in",
+     "size": "s",
+     "typed": "yes",
+     "inkColor": "#f3d48a",
+     "fontMode": "script",
+     "starter": "inv-royal",
+     "textSize": 82,
+     "d": {
+      "x": 50.5,
+      "fw": 45.0,
+      "y": 864
+     }
+    }
+   },
+   {
+    "type": "StickerBandB",
+    "props": {
+     "free": "yes",
+     "x": 3,
+     "y": 984,
+     "fw": 94,
+     "rot": 0,
+     "z": 1,
+     "anim": "none",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "bandB",
+     "starter": "inv-royal",
+     "d": {
+      "x": 49.5,
+      "fw": 47.0,
+      "y": 1056
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 1008,
+     "fw": 90,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0,
+     "align": "center",
+     "eyebrow": "— A · A —",
+     "title": "Dhanyavaad",
+     "size": "m",
+     "typed": "no",
+     "inkColor": "#f3d48a",
+     "fontMode": "script",
+     "starter": "inv-royal",
+     "bind": "mono",
+     "bindField": "eyebrow",
+     "bindSample": "— A · A —",
+     "d": {
+      "x": 50.5,
+      "fw": 45.0,
+      "y": 1080
+     }
+    }
+   },
+   {
+    "type": "StickerMandalaRoyal",
+    "props": {
+     "free": "yes",
+     "x": 34,
+     "y": 1118,
+     "fw": 32,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "mandalaRoyal",
+     "starter": "inv-royal",
+     "d": {
+      "x": 65.0,
+      "fw": 16.0,
+      "y": 1190
+     }
+    }
+   },
+   {
+    "type": "ReplayButton",
+    "props": {
+     "free": "yes",
+     "x": 30,
+     "y": 1258,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0,
+     "align": "center",
+     "label": "Replay opening",
+     "inkColor": "#f3d48a",
+     "starter": "inv-royal",
+     "d": {
+      "x": 63.0,
+      "fw": 20.0,
+      "y": 1330
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.1,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 40,
+      "fw": 50
+     },
+     "starter": "inv-royal",
+     "eyebrow": "॥ Shubh Vivah ॥",
+     "title": "Ananya & Arjun",
+     "size": "l",
+     "typed": "no",
+     "fontMode": "script",
+     "bind": "names",
+     "bindField": "title",
+     "bindSample": "Ananya & Arjun"
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.3,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 178,
+      "fw": 50
+     },
+     "starter": "inv-royal",
+     "eyebrow": "",
+     "title": "22 February 2027 · City Palace, Udaipur",
+     "size": "s",
+     "typed": "no",
+     "fontMode": "theme",
+     "textSize": 62,
+     "bind": "line",
+     "bindField": "title",
+     "bindSample": "22 February 2027 · City Palace, Udaipur"
+    }
+   },
+   {
+    "type": "Text",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.45,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 235,
+      "fw": 50
+     },
+     "starter": "inv-royal",
+     "text": "Our families met first, over chai and a stack of horoscopes. We met a week later, argued about cricket, and have not stopped talking since.",
+     "bind": "story",
+     "bindField": "text",
+     "bindSample": "Our families met first, over chai and a stack of horoscopes. We met a week later, argued about cricket, and have not stopped talking since."
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.6,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 345,
+      "fw": 24
+     },
+     "starter": "inv-royal",
+     "icon": "",
+     "title": "Mehndi",
+     "text": "Thu 20 Feb, 4 pm · Zenana Mahal lawns",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Mehndi",
+     "bindIndex": 0
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.75,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 74,
+      "y": 345,
+      "fw": 24
+     },
+     "starter": "inv-royal",
+     "icon": "",
+     "title": "Sangeet",
+     "text": "Fri 21 Feb, 8 pm · Durbar Hall",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Sangeet",
+     "bindIndex": 1
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.9,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 437,
+      "fw": 24
+     },
+     "starter": "inv-royal",
+     "icon": "",
+     "title": "Pheras",
+     "text": "Sat 22 Feb, 7 pm · Manek Chowk",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Pheras",
+     "bindIndex": 2
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 1.05,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 74,
+      "y": 437,
+      "fw": 24
+     },
+     "starter": "inv-royal",
+     "icon": "",
+     "title": "Reception",
+     "text": "Sun 23 Feb, 8 pm · Lake terrace",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Reception",
+     "bindIndex": 3
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 1.2,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 529,
+      "fw": 24
+     },
+     "starter": "inv-royal",
+     "icon": "",
+     "title": "Dress",
+     "text": "Rich colours and jewels; pastels for mehndi",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Dress",
+     "bindIndex": 4
+    }
+   }
+  ],
+  "coverProps": {
+   "collage": "yes",
+   "wide": "yes",
+   "freeH": 1380,
+   "freeHd": 1520,
+   "align": "center"
+  },
+  "keep": {
+   "Countdown": {
+    "free": "yes",
+    "x": 10,
+    "y": 850,
+    "fw": 80,
+    "z": 2,
+    "align": "center",
+    "inkColor": "#f3d48a",
+    "variant": "stats",
+    "d": {
+     "x": 49.5,
+     "fw": 47,
+     "y": 922
+    }
+   }
+  },
+  "opening": {
+   "props": {
+    "collage": "yes",
+    "freeH": 0,
+    "align": "center",
+    "sceneKind": "doors",
+    "sceneFrom": "Shubh Vivah",
+    "sceneMono": "A ❦ A",
+    "sceneHint": "Tap to open the palace doors",
+    "sceneColA": "#7a1f2b",
+    "sceneColB": "#3d0e17",
+    "sceneColC": "#d4a64a",
+    "sceneBg": "#2b0f14",
+    "sceneLine": "#d4a64a",
+    "sceneInk": "#f3d48a",
+    "sceneArt": "kolam",
+    "sceneDoors": "palace"
+   },
+   "content": []
+  }
+ }
+}

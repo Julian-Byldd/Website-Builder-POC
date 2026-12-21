@@ -345,3 +345,53 @@ By default a draft lives in the browser's `localStorage`, so another browser sta
 - Collections are created automatically on first use: `projects`, `sites`, `images`.
 - **Render has no managed MongoDB.** Create a free cluster on MongoDB Atlas, add a database user, allow network access (0.0.0.0/0 for a POC), copy the connection string, and set it on the Render web service as `MONGODB_URI` (optionally `MONGODB_DB`).
 - **Without `MONGODB_URI`** (for example on your own computer) everything is saved as files under `.data/`, as before.
+
+## Scrapbook pieces and the Amalfi scrapbook template
+
+Built from the "Elena and Luca" invitation: a narrow card page with stickers, polaroids, a typed invitation and tap-to-open stickers.
+
+**Template.** *Amalfi scrapbook* (`templates/amalfi.json`, in the Templates tab and the Build template step). Choosing it turns the cover into a narrow card (`Page shape: Narrow card`) and adds the starter pieces: the envelope intro, an opened envelope, the typed invitation card, stickers, two polaroids, three tap stickers, a typed "We can't wait to celebrate in" line, and sunglasses. The couple's own cover names, dates, welcome and countdown stay (the names, dates and welcome are hidden because the card shows them; the countdown moves to the bottom). Choosing another template removes the starter pieces and puts the cover back.
+
+**New elements** (Add tab, all can float, resize, rotate and animate like any element):
+- **Stickers:** 14 hand-drawn ones (strawberries, lemons, lemon and grapefruit slices, grapes, spritz, olive branch, scooter, sunglasses, opened envelope, heart, sparkle, flower). Add tab → Stickers. Use animation *Float* or *Pop in* for the bobbing look.
+- **Polaroid photo:** your picture or a sample drawing, with a handwritten caption.
+- **Invitation card (typed):** scalloped card whose lines type out when it scrolls into view. Empty "names" and "bottom line" follow the cover's names, dates and place.
+- **Tap sticker:** a blob, cloud or envelope that opens a sheet. *Show event details* lists **every event page** (date, time, place, dress code) and then your extra rows (travel, dress…); *Open the RSVP form* uses the normal RSVP; *Show a story* shows your text; *Open a link* goes to an address.
+- **Envelope intro:** guests see a closed envelope first and tap it. It is a note inside the editor and only covers the page on the real site and in Preview. Typed lines wait for it to open.
+- **Heading → "Type it out when it appears"** and the new **Pop in (springy)** animation.
+
+**Page shape: Narrow card.** On a page with this setting, positions scale with the card width, so the collage looks the same on a phone and on a desktop. It is under the page's own settings.
+
+**Templates can carry starter pieces.** A template JSON may have `starter`: `{ "cover": [ {type, props}… ], "coverProps": {…}, "keep": { "Countdown": {…} } }`. See `templates/amalfi.json`.
+
+## The illustrated template family (invitation and garden website)
+
+**Thirteen more templates**, all in the Templates tab and the Build template step: nine invitations (*Royal Rajwada, Temple kalyanam, Haldi & mehndi, Botanical garden, Modern minimal, Boho desert sun, Celestial night, Tropical island, Art deco Gatsby*) and four garden websites (*Tuscan, Santorini, Jaipur, Provence*). Each one is a normal template (colours, type, shapes) plus a `starter` that rebuilds the cover. They live in `templates/inv-*.json` and `templates/garden-*.json` (edit those files directly) and are imported in `src/data.ts`.
+
+**Responsive.** These covers are a 460-unit card (`Page shape: Narrow card`). Positions are percentages of the width and pixels that scale with `--u`, so the layout is the same shape on a 390 px phone and on a wide desktop, where it sits centred. Animations (pop, float, typed text, the opening animation, falling petals) honour *reduce motion*.
+
+**Pieces you can add yourself** (Add tab):
+- *Stickers*: about 150, grouped (Italian summer, Indian, Leaves & flowers, Sky, Beach, Art deco, Wedding, Garden). Float them anywhere and give them an animation. Defined in `src/puck/art.ts` (drawings) and `src/puck/scrapbook.tsx`.
+- *Invitation card*: shapes wavy, arch, royal, temple, rect, scallop, deco, oval. Colour: a named tint, **Use the template colours** (reads `--card`, `--card-ink`, `--card-line`, `--card-line2`, `--script`, `--bfont` from the template) or your own `#hex` values.
+- *Tap sticker*: shapes blob, cloud, envelope, flower, arch, circle, diamond, rect, deco, mandala, leaf. Opens event details (every event page plus extra rows), the RSVP form, a story, or a link.
+- *Opening animation*: envelope, palace doors, drawing (kolam or henna), curtain split, rising moon, wave, sunrise. Guests tap it once per visit. It is a note in the editor and the real thing on `/preview`, `/i/…` and published sites.
+- *Falling petals, leaves, confetti, stars or bubbles* (live site only).
+- *Schedule* items can have a little picture (rings, cocktail, dinner, speeches, cake, music, send-off, travel, home, heart).
+
+**Make your own template.** Design the cover in the editor, then Templates tab → **Save this cover as a template file**. It downloads a `.json` with the colours of the template in use and every free-placed piece. Put it in `templates/` (and import it in `src/data.ts` if the published site needs it, otherwise the API serves it). `templates/README.md` lists the format.
+
+**Ask the AI.** The ✦ AI chat can build one of these: it uses `createTheme` for colours and fonts, then `composePage` to place stickers, the card, tap stickers, the opening animation and petals on the cover with positions and animations. It can also `applyTemplate` any template id above. Try: "make a celestial night invitation for Maya and Dev", "add falling petals and a Kolam opening to the cover".
+
+**Not copied from the reference files.** The garden website is the phone-width layout only (not the three-column desktop version), section backgrounds that were coloured bands (countdown, sign-off) are plain, and the drawings are re-drawn for this app rather than copied pixel for pixel.
+
+## Three kinds of template, and what "add an event" does in each
+
+Templates are grouped in the Templates tab and the Build step (`kind` in the template JSON; worked out when missing):
+
+| Kind | Examples | Adding an event |
+| --- | --- | --- |
+| **Layouts** | Rajwada, Linen, Mehfil… | A new page (a section on the site and a menu item). |
+| **Scrapbook invitations** | Amalfi and the nine `inv-*` templates | No page. The event joins the list in the **Details** tap sticker's sheet (and the RSVP). Event pages stay in the editor so you can edit them, and are hidden on the live site. |
+| **Illustrated websites** | the four `garden-*` templates | A new section on the one long page, styled with the template's stickers. |
+
+Each event page has **How this event appears** (its own page / only in the Details list), set automatically from the template when you switch or add an event, and you can change it per event. The new-event form copies the template's colours, layout and decorations (`newEventFor` in `src/puck/site.ts`). Put `"kind": "layout" | "scrapbook" | "website"` in a template file to choose its group.

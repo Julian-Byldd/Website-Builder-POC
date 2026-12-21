@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { ALL_THEMES, THEMES, withTemplate } from '../data'
-import type { Theme, AppState } from '../types'
+import { KIND_LABEL, KIND_NOTE, templateKind } from '../types'
+import type { Theme, AppState, TemplateKind } from '../types'
 import type { Api } from '../App'
 import { Preview } from './Preview'
 import { useSitePreview } from '../previewContext'
@@ -135,5 +137,24 @@ export function TemplateCard({ t, on, onUse, onView, useLabel, onLabel, disableO
         </div>
       </div>
     </div>
+  )
+}
+
+/** Templates split into the three kinds, each with a short note on how events behave in it. */
+export function KindGroups({ list, render, grid = true }: { list: Theme[]; render: (t: Theme) => ReactNode; grid?: boolean }) {
+  return (
+    <>
+      {(['layout', 'scrapbook', 'website'] as TemplateKind[]).map((k) => {
+        const items = list.filter((t) => templateKind(t) === k)
+        if (!items.length) return null
+        return (
+          <section key={k} className="kind-group">
+            <h3 className="kind-h">{KIND_LABEL[k]}</h3>
+            <p className="hint tight">{KIND_NOTE[k]}</p>
+            {grid ? <div className="tgrid">{items.map(render)}</div> : items.map(render)}
+          </section>
+        )
+      })}
+    </>
   )
 }

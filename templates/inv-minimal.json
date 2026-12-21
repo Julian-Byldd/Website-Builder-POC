@@ -1,0 +1,640 @@
+{
+ "kind": "scrapbook",
+ "order": 14,
+ "id": "inv-minimal",
+ "name": "Modern minimal",
+ "blurb": "A black curtain splits to reveal clean type, thin lines and a plain card. Calm and graphic. Replaces the cover with a narrow card.",
+ "category": "Modern & minimal",
+ "swatch": [
+  "#ffffff",
+  "#111111",
+  "#ece8e2",
+  "#c8b8a6"
+ ],
+ "vars": {
+  "--bg": "#ffffff",
+  "--bg2": "#ffffff",
+  "--ink": "#111111",
+  "--muted": "#111111",
+  "--accent": "#111111",
+  "--accent-ink": "#ffffff",
+  "--line": "#11111188",
+  "--serif": "'Josefin Sans', sans-serif",
+  "--script": "'Playfair Display', serif",
+  "--bfont": "'Josefin Sans', sans-serif",
+  "--card": "#ffffff",
+  "--card-ink": "#111111",
+  "--card-line": "#111111",
+  "--card-line2": "#111111",
+  "--band-a": "#111111",
+  "--band-b": "#ece8e2"
+ },
+ "style": {
+  "photoShape": "rounded",
+  "frame": "none",
+  "divider": "none",
+  "button": "pill",
+  "title": "normal",
+  "pattern": "none"
+ },
+ "preset": {
+  "home": {
+   "layout": "text",
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "l"
+  },
+  "event": {
+   "layouts": [
+    "top"
+   ],
+   "align": "center",
+   "spacing": "comfortable",
+   "headingSize": "m",
+   "bg": "plain"
+  }
+ },
+ "starter": {
+  "cover": [
+   {
+    "type": "StickerCircleOutline",
+    "props": {
+     "free": "yes",
+     "x": -10,
+     "y": -18,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "circleOutline",
+     "starter": "inv-minimal",
+     "d": {
+      "x": -1.2,
+      "fw": 16.8
+     }
+    }
+   },
+   {
+    "type": "StickerLineThin",
+    "props": {
+     "free": "yes",
+     "x": 30,
+     "y": 478,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.5,
+     "align": "center",
+     "sticker": "lineThin",
+     "starter": "inv-minimal",
+     "d": {
+      "x": 15.6,
+      "fw": 16.8
+     }
+    }
+   },
+   {
+    "type": "StickerCircleSand",
+    "props": {
+     "free": "yes",
+     "x": 78,
+     "y": 442,
+     "fw": 26,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.6,
+     "align": "center",
+     "sticker": "circleSand",
+     "starter": "inv-minimal",
+     "d": {
+      "x": 35.8,
+      "fw": 10.9
+     }
+    }
+   },
+   {
+    "type": "InviteCard",
+    "props": {
+     "free": "yes",
+     "x": 14,
+     "y": 46,
+     "fw": 72,
+     "rot": 0,
+     "z": 3,
+     "anim": "pop",
+     "animDelay": 0.2,
+     "align": "center",
+     "shape": "rect",
+     "line1": "Please join us for the wedding of",
+     "names": "",
+     "line3": "",
+     "tint": "theme",
+     "font": "hand",
+     "typed": "yes",
+     "starter": "inv-minimal",
+     "d": {
+      "x": 8.9,
+      "fw": 30.2
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 603,
+     "fw": 28,
+     "rot": -3,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.5,
+     "align": "center",
+     "shape": "rect",
+     "tint": "sage",
+     "cardColor": "#111111",
+     "inkColor": "#ffffff",
+     "title": "Details",
+     "small": "Tap here",
+     "action": "details",
+     "sheetTitle": "Details",
+     "intro": "Palácio Chiado, Lisbon",
+     "rows": [],
+     "showEvents": "yes",
+     "href": "",
+     "starter": "inv-minimal",
+     "bind": "venue",
+     "bindField": "intro",
+     "bindSample": "Palácio Chiado, Lisbon",
+     "d": {
+      "x": 48.0,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 36,
+     "y": 603,
+     "fw": 28,
+     "rot": 2,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.65,
+     "align": "center",
+     "shape": "rect",
+     "tint": "sage",
+     "cardColor": "#ece8e2",
+     "inkColor": "#111111",
+     "title": "RSVP",
+     "small": "Tap here",
+     "action": "rsvp",
+     "sheetTitle": "RSVP",
+     "intro": "",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "inv-minimal",
+     "d": {
+      "x": 65.4,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "TapSticker",
+    "props": {
+     "free": "yes",
+     "x": 67,
+     "y": 603,
+     "fw": 28,
+     "rot": -2,
+     "z": 4,
+     "anim": "pop",
+     "animDelay": 0.8,
+     "align": "center",
+     "shape": "rect",
+     "tint": "sage",
+     "cardColor": "#c8b8a6",
+     "inkColor": "#111111",
+     "title": "Story",
+     "small": "Tap here",
+     "action": "story",
+     "sheetTitle": "Story",
+     "intro": "One shared table at a crowded café. One borrowed pen. Four years later, still sharing tables.",
+     "rows": [],
+     "showEvents": "no",
+     "href": "",
+     "starter": "inv-minimal",
+     "bind": "story",
+     "bindField": "intro",
+     "bindSample": "One shared table at a crowded café. One borrowed pen. Four years later, still sharing tables.",
+     "d": {
+      "x": 82.8,
+      "fw": 16.2,
+      "y": 561
+     }
+    }
+   },
+   {
+    "type": "StickerBandA",
+    "props": {
+     "free": "yes",
+     "x": 3,
+     "y": 735,
+     "fw": 94,
+     "rot": 0,
+     "z": 1,
+     "anim": "none",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "bandA",
+     "starter": "inv-minimal",
+     "d": {
+      "x": 49.5,
+      "fw": 47.0,
+      "y": 751
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 755,
+     "fw": 90,
+     "rot": 0,
+     "z": 2,
+     "anim": "none",
+     "animDelay": 0,
+     "align": "center",
+     "eyebrow": "",
+     "title": "Counting down",
+     "size": "s",
+     "typed": "yes",
+     "inkColor": "#ffffff",
+     "fontMode": "script",
+     "starter": "inv-minimal",
+     "d": {
+      "x": 50.5,
+      "fw": 45.0,
+      "y": 771
+     }
+    }
+   },
+   {
+    "type": "StickerBandB",
+    "props": {
+     "free": "yes",
+     "x": 3,
+     "y": 947,
+     "fw": 94,
+     "rot": 0,
+     "z": 1,
+     "anim": "none",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "bandB",
+     "starter": "inv-minimal",
+     "d": {
+      "x": 49.5,
+      "fw": 47.0,
+      "y": 963
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 971,
+     "fw": 90,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0,
+     "align": "center",
+     "eyebrow": "— N · S —",
+     "title": "Thank you",
+     "size": "m",
+     "typed": "no",
+     "inkColor": "#111111",
+     "fontMode": "script",
+     "starter": "inv-minimal",
+     "bind": "mono",
+     "bindField": "eyebrow",
+     "bindSample": "— N · S —",
+     "d": {
+      "x": 50.5,
+      "fw": 45.0,
+      "y": 987
+     }
+    }
+   },
+   {
+    "type": "StickerRingsBlack",
+    "props": {
+     "free": "yes",
+     "x": 34,
+     "y": 1081,
+     "fw": 32,
+     "rot": 0,
+     "z": 2,
+     "anim": "float",
+     "animDelay": 0.4,
+     "align": "center",
+     "sticker": "ringsBlack",
+     "starter": "inv-minimal",
+     "d": {
+      "x": 65.0,
+      "fw": 16.0,
+      "y": 1097
+     }
+    }
+   },
+   {
+    "type": "ReplayButton",
+    "props": {
+     "free": "yes",
+     "x": 30,
+     "y": 1221,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0,
+     "align": "center",
+     "label": "Replay opening",
+     "inkColor": "#111111",
+     "starter": "inv-minimal",
+     "d": {
+      "x": 63.0,
+      "fw": 20.0,
+      "y": 1237
+     }
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.1,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 40,
+      "fw": 50
+     },
+     "starter": "inv-minimal",
+     "eyebrow": "Please join us for the wedding of",
+     "title": "Nora & Sam",
+     "size": "l",
+     "typed": "no",
+     "fontMode": "script",
+     "bind": "names",
+     "bindField": "title",
+     "bindSample": "Nora & Sam"
+    }
+   },
+   {
+    "type": "Heading",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.3,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 178,
+      "fw": 50
+     },
+     "starter": "inv-minimal",
+     "eyebrow": "",
+     "title": "09.10.2027 · Lisbon",
+     "size": "s",
+     "typed": "no",
+     "fontMode": "theme",
+     "textSize": 62,
+     "bind": "line",
+     "bindField": "title",
+     "bindSample": "09.10.2027 · Lisbon"
+    }
+   },
+   {
+    "type": "Text",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.45,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 235,
+      "fw": 50
+     },
+     "starter": "inv-minimal",
+     "text": "One shared table at a crowded café. One borrowed pen. Four years later, still sharing tables.",
+     "bind": "story",
+     "bindField": "text",
+     "bindSample": "One shared table at a crowded café. One borrowed pen. Four years later, still sharing tables."
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.6,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 345,
+      "fw": 24
+     },
+     "starter": "inv-minimal",
+     "icon": "",
+     "title": "Ceremony",
+     "text": "Sat 9 Oct, 4 pm · Palácio Chiado",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Ceremony",
+     "bindIndex": 0
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.75,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 74,
+      "y": 345,
+      "fw": 24
+     },
+     "starter": "inv-minimal",
+     "icon": "",
+     "title": "Dinner",
+     "text": "7 pm · Rooftop",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Dinner",
+     "bindIndex": 1
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 0.9,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 48,
+      "y": 437,
+      "fw": 24
+     },
+     "starter": "inv-minimal",
+     "icon": "",
+     "title": "After party",
+     "text": "11 pm · Bairro Alto",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "After party",
+     "bindIndex": 2
+    }
+   },
+   {
+    "type": "Callout",
+    "props": {
+     "free": "yes",
+     "x": 5,
+     "y": 0,
+     "fw": 40,
+     "rot": 0,
+     "z": 2,
+     "anim": "fade-up",
+     "animDelay": 1.05,
+     "align": "left",
+     "show": "no",
+     "d": {
+      "show": "yes",
+      "x": 74,
+      "y": 437,
+      "fw": 24
+     },
+     "starter": "inv-minimal",
+     "icon": "",
+     "title": "Dress",
+     "text": "Black tie optional",
+     "tone": "soft",
+     "bind": "ev",
+     "bindField": "title",
+     "bindSample": "Dress",
+     "bindIndex": 3
+    }
+   }
+  ],
+  "coverProps": {
+   "collage": "yes",
+   "wide": "yes",
+   "freeH": 1344,
+   "freeHd": 1427,
+   "align": "center"
+  },
+  "keep": {
+   "Countdown": {
+    "free": "yes",
+    "x": 10,
+    "y": 813,
+    "fw": 80,
+    "z": 2,
+    "align": "center",
+    "inkColor": "#ffffff",
+    "variant": "stats",
+    "d": {
+     "x": 49.5,
+     "fw": 47,
+     "y": 829
+    }
+   }
+  },
+  "opening": {
+   "props": {
+    "collage": "yes",
+    "freeH": 0,
+    "align": "center",
+    "sceneKind": "curtain",
+    "sceneFrom": "Save the date",
+    "sceneMono": "",
+    "sceneHint": "Tap to open",
+    "sceneColA": "#111111",
+    "sceneColB": "#111111",
+    "sceneColC": "#ffffff",
+    "sceneBg": "#ffffff",
+    "sceneLine": "#111111",
+    "sceneInk": "#111111",
+    "sceneArt": "kolam",
+    "sceneDoors": "palace"
+   },
+   "content": []
+  }
+ }
+}

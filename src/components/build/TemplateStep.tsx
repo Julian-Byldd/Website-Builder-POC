@@ -3,9 +3,9 @@ import { useState } from 'react'
 import { useTemplates } from '../../useTemplates'
 import type { AppState } from '../../types'
 import type { Api } from '../../App'
-import { TemplateCard, TemplatePreview } from '../TemplateParts'
+import { KindGroups, TemplateCard, TemplatePreview } from '../TemplateParts'
 
-const BASE_FILTERS = ['All templates', 'Royal & traditional', 'Modern & minimal', 'Floral & romantic', 'Luxury & editorial', 'Contemporary & elegant']
+const BASE_FILTERS = ['All templates', 'Royal & traditional', 'Modern & minimal', 'Floral & romantic', 'Luxury & editorial', 'Contemporary & elegant', 'Indian & traditional', 'Playful & illustrated', 'Dark & dramatic']
 
 export function TemplateStep({ state, api }: { state: AppState; api: Api }) {
   const [filter, setFilter] = useState(BASE_FILTERS[0])
@@ -27,12 +27,10 @@ export function TemplateStep({ state, api }: { state: AppState; api: Api }) {
         ))}
       </div>
       {list.length === 0 && <p className="sub">No templates in this category yet. This POC includes five.</p>}
-      <div className="tgrid">
-        {list.map((t) => (
-          <TemplateCard key={t.id} t={t} big on={t.id === current} useLabel="Use this template" onLabel="Continue with this"
-            onUse={() => (t.id === current ? api.setStep(2) : api.applyTemplate(t.id))} onView={() => setView(t.id)} />
-        ))}
-      </div>
+      <KindGroups list={list} render={(t) => (
+        <TemplateCard key={t.id} t={t} big on={t.id === current} useLabel="Use this template" onLabel="Continue with this"
+          onUse={() => (t.id === current ? api.setStep(2) : api.applyTemplate(t.id))} onView={() => setView(t.id)} />
+      )} />
       {view && <TemplatePreview tplId={view} state={state} api={api} onClose={() => setView(null)} />}
     </div>
   )

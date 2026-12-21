@@ -1,5 +1,7 @@
 import type { Data } from '@measured/puck'
-import { DEFAULT_GUESTS, DEFAULT_LINKS, DEFAULT_RSVP, themeOf } from './../data'
+import { DEFAULT_GUESTS, DEFAULT_LINKS, DEFAULT_RSVP, THEMES, themeOf } from './../data'
+import { shapeEvent, withOpening, withStarter } from './site'
+import { templateKind } from '../types'
 import type { AppState, Household, InviteLink, RsvpSettings, Section, Tone } from '../types'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -69,16 +71,18 @@ const mk = (type: string, props: Record<string, unknown>) => ({ type, props: { i
 
 const patchChild = (page: any, type: string, props: Record<string, unknown>) => {
   const content = page.props.content ?? []
-  if (!content.some((c: any) => c.type === type)) return page
-  return { ...page, props: { ...page.props, content: content.map((c: any) => (c.type === type ? { ...c, props: { ...c.props, ...props } } : c)) } }
+  if (!content.some((c: any) => c.type === type && !c.props?.starter)) return page
+  // pieces a template put on the page (band headings, stickers...) keep their own words
+  return { ...page, props: { ...page.props, content: content.map((c: any) => (c.type === type && !c.props?.starter ? { ...c, props: { ...c.props, ...props } } : c)) } }
 }
 
 function pageFor(s: Section): any {
   if (s.kind === 'home') return null
-  return {
+  const sheet = templateKind(THEMES.find((t) => t.id === s.themeId)) === 'scrapbook'
+  const page = {
     type: 'Event',
     props: {
-      id: s.id, name: s.name, show: 'yes', inMenu: 'yes', invite: s.invite, themeId: s.themeId, layout: s.layout, align: s.align, spacing: s.spacing,
+      id: s.id, name: s.name, show: 'yes', inMenu: 'yes', pageMode: templateKind(THEMES.find((t) => t.id === s.themeId)) === 'scrapbook' ? 'sheet' : 'page', invite: s.invite, themeId: s.themeId, layout: s.layout, align: s.align, spacing: s.spacing,
       bg: s.bg, bgMode: s.bgMode, bgColour: s.bgColour, bgImage: s.bgImage, photo: s.photo,
       content: [
         mk('Heading', { eyebrow: s.eyebrow, title: s.title, size: s.headingSize }),
@@ -89,6 +93,7 @@ function pageFor(s: Section): any {
       ],
     },
   }
+  return sheet ? shapeEvent(page, 'sheet') : page
 }
 
 /** Write the (possibly changed) AppState back into Puck's data, keeping everything the state doesn't describe. */
@@ -114,9 +119,19 @@ export function fromState(prev: Data, st: AppState): Data {
       : patchChild(patchChild(out, 'Details', { date: s.date, time: s.time, venue: s.venue, dress: s.dress }), 'Countdown', { date: s.date })
     return out
   })
+  // choosing a template in Build brings its starter pieces (stickers, envelope...) onto the cover, and taking another one removes them again
+  if (st.templateId && st.templateId !== prevExtra.templateId) {
+    const mode = templateKind(THEMES.find((t) => t.id === st.templateId)) === 'scrapbook' ? 'sheet' : 'page'
+    for (let i = 0; i < content.length; i++) {
+      if (content[i]?.type === 'Cover') content[i] = withStarter(content[i], st.templateId)
+      else if (content[i]?.type === 'Event') content[i] = shapeEvent(content[i], mode)
+    }
+  }
+  let pageList: any[] = [...(prev.content as any[]).filter((p) => p.type === 'Opening'), ...content]
+  if (st.templateId && st.templateId !== prevExtra.templateId) pageList = withOpening({ ...prev, content: pageList } as Data, st.templateId).content as any[]
   const extra: Extra = { slug: st.slug, guests: st.guests, memories: st.memories, photos: st.photos, step: st.step, templateId: st.templateId, tone: st.tone, links: st.links ?? prevExtra.links, rsvp: st.rsvp ?? prevExtra.rsvp }
   const root: any = prev.root ?? { props: {} }
-  return { ...prev, root: { ...root, props: { ...(root.props ?? {}), extra, template: st.templateId ?? root.props?.template, tone: st.tone } }, content } as Data
+  return { ...prev, root: { ...root, props: { ...(root.props ?? {}), extra, template: st.templateId ?? root.props?.template, tone: st.tone } }, content: pageList } as Data
 }
 
 export { themeOf }

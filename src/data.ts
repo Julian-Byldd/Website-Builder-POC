@@ -4,10 +4,24 @@ import sheeshMahal from '../templates/sheesh-mahal.json'
 import linen from '../templates/linen.json'
 import mehfil from '../templates/mehfil.json'
 import aangan from '../templates/aangan.json'
+import amalfi from '../templates/amalfi.json'
+import invRoyal from '../templates/inv-royal.json'
+import invTemple from '../templates/inv-temple.json'
+import invMehndi from '../templates/inv-mehndi.json'
+import invBotanical from '../templates/inv-botanical.json'
+import invMinimal from '../templates/inv-minimal.json'
+import invBoho from '../templates/inv-boho.json'
+import invCelestial from '../templates/inv-celestial.json'
+import invTropical from '../templates/inv-tropical.json'
+import invDeco from '../templates/inv-deco.json'
+import gardenTuscany from '../templates/garden-tuscany.json'
+import gardenSantorini from '../templates/garden-santorini.json'
+import gardenJaipur from '../templates/garden-jaipur.json'
+import gardenProvence from '../templates/garden-provence.json'
 
 // Whole-site templates live in /templates/*.json (one file each). The API at /api/templates serves the same folder,
 // so a template dropped in there shows up in the editor without a code change.
-export const THEMES: Theme[] = [rajwada, sheeshMahal, linen, mehfil, aangan].map((t) => ({ ...t })) as unknown as Theme[]
+export const THEMES: Theme[] = [rajwada, sheeshMahal, linen, mehfil, aangan, amalfi, invRoyal, invTemple, invMehndi, invBotanical, invMinimal, invBoho, invCelestial, invTropical, invDeco, gardenTuscany, gardenSantorini, gardenJaipur, gardenProvence].map((t) => ({ ...t })) as unknown as Theme[]
 
 export const INVITE_LABEL = { everyone: 'Everyone', family: 'Family only', friends: 'Friends only', party: 'Wedding party' } as const
 export const HOUSEHOLDS = { everyone: 6, family: 3, friends: 4, party: 2 } as const
@@ -98,41 +112,11 @@ const ev = (
 
 // Suggested events for an Indian wedding. All are visible in the preview by default.
 export const SUGGESTED_EVENTS: Section[] = [
-  ev('welcome-party', 'Welcome party', {
-    themeId: 'linen', date: '2027-02-11', time: '7:00 pm', venue: 'Beach terrace',
-    eyebrow: 'Thursday · Arrival night', title: 'Welcome party',
-    welcome: 'Sandals in the sand, cocktails at sunset. Come say hello before the celebrations begin.',
-    dress: 'Beach chic', photo: 'sea', layout: 'left',
-  }),
-  ev('haldi', 'Haldi', {
-    themeId: 'sheesh-mahal', date: '2027-02-12', time: '10:00 am', venue: 'Garden lawn',
-    eyebrow: 'Friday · Morning', title: 'Haldi',
-    welcome: 'Turmeric, laughter and marigolds. Wear something you don’t mind getting golden.',
-    dress: 'Yellow or white', photo: 'marigold', layout: 'right',
-  }),
-  ev('mehendi', 'Mehendi', {
-    themeId: 'rajwada', date: '2027-02-12', time: '4:00 pm', venue: 'Courtyard',
-    eyebrow: 'Friday · Afternoon', title: 'Mehendi',
-    welcome: 'Henna artists, chai and music while the designs set.',
-    dress: 'Greens and pastels', photo: 'mandala', layout: 'top', align: 'center',
-  }),
-  ev('sangeet', 'Sangeet', {
-    themeId: 'rajwada', date: '2027-02-13', time: '8:00 pm', venue: 'Grand ballroom',
-    eyebrow: 'Saturday · Evening', title: 'Sangeet night',
-    welcome: 'Performances, dancing and a lot of dhol. Bring your best moves.',
-    dress: 'Festive Indian', photo: 'arch', layout: 'behind', bg: 'pattern',
-  }),
   ev('wedding', 'Wedding', {
     themeId: 'sheesh-mahal', date: '2027-02-14', time: '11:00 am', venue: 'Mandap by the sea',
     eyebrow: 'Sunday · Ceremony', title: 'The wedding',
     welcome: 'Together with our families, we invite you to witness the pheras and share our joy.',
     dress: 'Traditional', photo: 'marigold', layout: 'right', bg: 'accent',
-  }),
-  ev('reception', 'Reception', {
-    themeId: 'rajwada', date: '2027-02-15', time: '7:30 pm', venue: 'Bombay deco ballroom',
-    eyebrow: 'Monday · In your window', title: 'Dinner, toasts, dancing',
-    welcome: 'We can’t wait to celebrate with you by the sea. Four days of haldi, henna, dancing and margaritas, and we want you there for all of it.',
-    dress: 'Black tie / Indian formal', photo: 'arch', layout: 'right',
   }),
 ]
 
@@ -193,7 +177,7 @@ export const initialState = (): AppState => ({
   links: structuredClone(DEFAULT_LINKS),
   rsvp: structuredClone(DEFAULT_RSVP),
   sections: [HOME, ...SUGGESTED_EVENTS.map((s) => structuredClone(s))],
-  selectedId: 'reception',
+  selectedId: 'wedding',
   elSelected: null,
   device: 'desktop',
 })
