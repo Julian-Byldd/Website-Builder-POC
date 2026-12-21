@@ -85,7 +85,7 @@ export function envelopeOpening(o: { from?: string; names?: string; mono?: strin
   return {
     props: { collage: 'yes', freeH: 560, align: 'center', name: 'Opening' },
     content: [
-      { type: 'Heading', props: { ...base, id: `Heading-${stamp}o1`, x: 5, y: 60, fw: 90, eyebrow: o.from ?? 'Special delivery from', title: (o.names || 'Elena + Luca').replace(/\s*&\s*/g, ' + '), size: 'l', typed: 'no', fontMode: 'script', inkColor: '#5f8aa5', anim: 'fade-up' } },
+      { type: 'Heading', props: { ...base, id: `Heading-${stamp}o1`, x: 5, y: 60, fw: 90, eyebrow: o.from ?? 'Special delivery from', title: (o.names || 'Elena + Luca').replace(/\s*&\s*/g, ' + '), bind: 'namesPlus', bindField: 'title', bindSample: (o.names || 'Elena + Luca').replace(/\s*&\s*/g, ' + '), size: 'l', typed: 'no', fontMode: 'script', inkColor: '#5f8aa5', anim: 'fade-up' } },
       { type: 'EnvelopeButton', props: { ...base, id: `EnvelopeButton-${stamp}o2`, x: 17, y: 210, fw: 66, tint: o.tint ?? 'blue', mono: o.mono ?? '' } },
       { type: 'Text', props: { ...base, id: `Text-${stamp}o3`, x: 10, y: 470, fw: 80, text: o.hint ?? 'Tap the envelope to open', inkColor: '#7d9cb0', anim: 'fade-up' } },
     ],
@@ -104,7 +104,7 @@ export function withOpening(d: Data, tid: string): Data {
     type: 'Opening',
     props: {
       ...(comps.Opening.defaultProps ?? {}), id: 'opening', name: 'Opening', themeId: tid, bgMode: 'theme', ...(o.props ?? {}),
-      content: o.content.filter((b) => comps[b.type]).map((b, i) => ({ type: b.type, props: { ...(comps[b.type].defaultProps ?? {}), ...b.props, ...(names && b.type === 'Heading' ? { title: names } : {}), id: `${b.type}-${stamp}${i}`, show: 'yes', starter: tid } })),
+      content: o.content.filter((b) => comps[b.type]).map((b, i) => ({ type: b.type, props: { ...(comps[b.type].defaultProps ?? {}), ...b.props, ...(names && b.type === 'Heading' ? { title: names, bind: 'namesPlus', bindField: 'title', bindSample: names } : {}), id: `${b.type}-${stamp}${i}`, show: 'yes', starter: tid } })),
     },
   }
   return { ...d, content: [page, ...rest] } as Data
@@ -140,6 +140,7 @@ function syncStarter(kids: any[], st: any, tid: string): { kids: any[]; hit: boo
     if (c.type === 'Heading' && own && c.props.title === own.title && (c.props.eyebrow ?? '') === (own.eyebrow ?? '') && !(tp.title === own.title && (tp.eyebrow ?? '') === (own.eyebrow ?? ''))) q = { ...q, eyebrow: tp.eyebrow ?? '', title: tp.title }
     if (tp.bind && !q.bind) q = { ...q, bind: tp.bind, bindField: tp.bindField, bindSample: tp.bindSample, ...(tp.bindIndex !== undefined ? { bindIndex: tp.bindIndex } : {}) }
     if (tp.show === 'no' && q.show !== 'no') q = { ...q, show: 'no' }
+    if (c.type === 'Heading' && tp.textSize && tp.textSize < 100 && (q.textSize ?? 100) === 100) q = { ...q, textSize: tp.textSize }
     if (q === c.props) return c
     hit = true
     return { ...c, props: q }
@@ -154,12 +155,24 @@ const CD_VER = 2
 export function migrateCountdown(d: Data): Data {
   let changed = false
   const content = pages(d).map((p) => {
+    // the opening page's names heading follows the cover's names (older sites typed them in once, when the page was made)
+    if (p.type === 'Opening' && p.props?.syncMig !== 2) {
+      let any = false
+      const kids = (p.props.content ?? []).map((c: any) => {
+        if (c.type !== 'Heading' || c.props?.bind || !/\S\s[+&]\s\S/.test(String(c.props?.title ?? ''))) return c
+        any = true
+        return { ...c, props: { ...c.props, bind: 'namesPlus', bindField: 'title', bindSample: c.props.title } }
+      })
+      if (!any) return p
+      changed = true
+      return { ...p, props: { ...p.props, content: kids, syncMig: 2 } }
+    }
     const st = THEMES.find((t) => t.id === p.props?.themeId)?.starter
     const want = st?.keep?.Countdown?.d as Record<string, unknown> | undefined
     let kids: any[] = p.props?.content ?? []
     if (!want || !kids.some((c) => c.props?.starter)) return p
     let hit = false
-    if (p.props.syncMig !== 1) { const r = syncStarter(kids, st, String(p.props.themeId)); kids = r.kids; hit = hit || r.hit }
+    if (p.props.syncMig !== 2) { const r = syncStarter(kids, st, String(p.props.themeId)); kids = r.kids; hit = hit || r.hit }
     const mobile = st?.keep?.Countdown as Record<string, any> | undefined
     const next = kids.map((c) => {
       if (c.type !== 'Countdown' || c.props?.free !== 'yes') return c
@@ -172,7 +185,7 @@ export function migrateCountdown(d: Data): Data {
     })
     if (!hit) return p
     changed = true
-    return { ...p, props: { ...p.props, content: next, syncMig: 1 } }
+    return { ...p, props: { ...p.props, content: next, syncMig: 2 } }
   })
   return changed ? ({ ...d, content } as Data) : d
 }

@@ -251,6 +251,12 @@ const TINTS: Record<string, { fill: string; line: string; ink: string }> = {
 const TINT_OPTS = [...Object.keys(TINTS).map((v) => ({ label: cap2(v), value: v })), { label: 'Use the template colours', value: 'theme' }]
 const hex = (v: unknown, d = '') => (typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v.trim()) ? v.trim() : d)
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string))
+/** A template's sample monogram ("A ❦ A", "O&J") keeps its ornament but takes the couple's own initials. Letters that are not a pair of single initials are kept as typed. */
+const monoOf = (sample: string | undefined, env: { mono: [string, string] } | null, dflt: string) => {
+  if (!sample) return env ? `${env.mono[0]}+${env.mono[1]}` : dflt
+  const m = env ? /^(\p{L})(\s*[^\p{L}\s]+\s*)(\p{L})$/u.exec(sample) : null
+  return m && env ? `${env.mono[0]}${m[2]}${env.mono[1]}` : sample
+}
 const longLine = (iso?: string, end?: string) => (iso ? (end && end !== iso ? `${fmtLong(iso)} – ${fmtLong(end)}` : fmtLong(iso)) : '')
 const THEME_CARD = { card: 'var(--card, var(--bg2, #fff))', line: 'var(--card-line, var(--accent, #c0392b))', line2: 'var(--card-line2, var(--card-line, var(--accent, #c0392b)))', ink: 'var(--card-ink, var(--ink, #222))' }
 
@@ -489,7 +495,7 @@ function EnvelopeView({ p, El }: { p: any; El: ElC }) {
   const c = TINTS[p.tint] ?? TINTS.blue
   const rawNames = (p.names || env?.title || 'Elena & Luca')
   const names = rawNames.replace(/\s*&\s*/g, ' + ')
-  const mono = p.mono || (env ? `${env.mono[0]}+${env.mono[1]}` : 'E+L')
+  const mono = monoOf(p.mono, env, 'E+L')
   useEffect(() => { if (live && !introStore.done) { introStore.pending = true; introStore.subs.forEach((f) => f()) } }, [live])
   useEffect(() => {
     if (!live) return
@@ -620,7 +626,7 @@ export function OpeningView({ p, Content, Shell }: { p: any; Content: ComponentT
   const dflt = (kind && INTRO_DEFAULTS[kind]) || {}
   const col = (k: 'colA' | 'colB' | 'colC' | 'bg' | 'line' | 'ink') => hex(p[`scene${k[0].toUpperCase()}${k.slice(1)}`], (dflt as any)[k] ?? '#888888')
   const rawNames = (p.sceneNames || env?.title || 'Elena & Luca')
-  const o = kind ? { kind, kick: esc(p.sceneFrom), names: esc(rawNames.replace(/\s*&\s*/g, ' + ')), mono: esc(p.sceneMono || (env ? `${env.mono[0]}+${env.mono[1]}` : 'E+L')), hint: esc(p.sceneHint), colA: col('colA'), colB: col('colB'), colC: col('colC'), bg: col('bg'), line: col('line'), ink: col('ink'), drawArt: p.sceneArt === 'henna' ? 'henna' : 'kolam', doorStyle: p.sceneDoors === 'deco' ? 'deco' : 'palace', deco: 'none' } : null
+  const o = kind ? { kind, kick: esc(p.sceneFrom), names: esc(rawNames.replace(/\s*&\s*/g, ' + ')), mono: esc(monoOf(p.sceneMono, env, 'E+L')), hint: esc(p.sceneHint), colA: col('colA'), colB: col('colB'), colC: col('colC'), bg: col('bg'), line: col('line'), ink: col('ink'), drawArt: p.sceneArt === 'henna' ? 'henna' : 'kolam', doorStyle: p.sceneDoors === 'deco' ? 'deco' : 'palace', deco: 'none' } : null
   if (editing || live === false) {
     return (
       <>

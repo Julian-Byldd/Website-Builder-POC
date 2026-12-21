@@ -93,7 +93,7 @@ export function bindProps(p: any, env: RsvpEnv | null): any {
     return { ...p, title: ev.name, text: [ev.date ? fmtLong(ev.date) : '', ev.time, ev.venue].filter(Boolean).join(' · ') }
   }
   if (p[f] !== p.bindSample) return p
-  const value = kind === 'names' ? env.title : kind === 'mono' ? (env.mono[0] || env.mono[1] ? `— ${env.mono.filter(Boolean).join(' · ')} —` : '') : kind === 'line' ? [longRange(env.start, env.end), env.venue].filter(Boolean).join(' · ') : kind === 'venue' ? env.venue ?? '' : kind === 'story' ? env.welcome ?? '' : null
+  const value = kind === 'names' ? env.title : kind === 'namesPlus' ? env.title.replace(/\s*&\s*/g, ' + ') : kind === 'mono' ? (env.mono[0] || env.mono[1] ? `— ${env.mono.filter(Boolean).join(' · ')} —` : '') : kind === 'line' ? [longRange(env.start, env.end), env.venue].filter(Boolean).join(' · ') : kind === 'venue' ? env.venue ?? '' : kind === 'story' ? env.welcome ?? '' : null
   return value === null ? p : { ...p, [f]: value }
 }
 

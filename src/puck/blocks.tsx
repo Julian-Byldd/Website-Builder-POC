@@ -28,7 +28,7 @@ const NETWORKS: Record<string, { label: string; icon: string; href: (v: string) 
 function CalloutView({ p: raw, El }: { p: any; El: ElC }) {
   const p = useBound(raw)
   if (p.hidden) return null
-  return <El p={p} type="callout"><div className={`blk-callout ${p.tone}`}><i>{p.icon}</i><div><b>{p.title}</b><p>{p.text}</p></div></div></El>
+  return <El p={p} type="callout"><div className={`blk-callout ${p.tone}${p.bind === 'ev' ? ' ev' : ''}`}><i>{p.icon}</i><div><b>{p.title}</b><p>{p.text}</p></div></div></El>
 }
 
 function Slideshow({ p }: { p: any }) {
