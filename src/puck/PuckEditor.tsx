@@ -21,7 +21,7 @@ import { PreviewCtx } from '../previewContext'
 import type { SitePreview } from '../previewContext'
 import { fromState, toState } from './adapter'
 import { syncBound } from './formSync'
-import { keyOf, locate } from './pieces'
+import { keyOf, locate, movesKey } from './pieces'
 import { canonOf, inDesktopView, needsView, settleView, toDesktopView } from './device'
 import { setRsvpEnv } from './rsvpEnv'
 import { AiChat } from './AiChat'
@@ -90,13 +90,14 @@ function PieceCard({ pc, data, dispatch }: { pc: Piece; data: any; dispatch: (a:
     dispatch({ type: 'setData', data: next })
   }
   const key = keyOf(pc.path)
-  const mv = item.props.moves?.[key] ?? {}
+  const MK = movesKey((document.querySelector('iframe') as HTMLIFrameElement | null)?.contentWindow)
+  const mv = item.props[MK]?.[key] ?? {}
   const putMove = (m: Record<string, number> | null) => {
     const next = JSON.parse(JSON.stringify(data))
     const it = findItem(next.content, pc.id)
-    const all = { ...(it.props.moves ?? {}) }
+    const all = { ...(it.props[MK] ?? {}) }
     if (m) all[key] = { ...(all[key] ?? {}), ...m }; else delete all[key]
-    it.props.moves = all
+    it.props[MK] = all
     dispatch({ type: 'setData', data: next })
   }
   const name = pieceName(pc)
@@ -126,11 +127,11 @@ function PieceCard({ pc, data, dispatch }: { pc: Piece; data: any; dispatch: (a:
         <button onClick={() => putMove({ x: (mv.x ?? 0) - 10 })} title="Left">←</button>
         <button onClick={() => putMove({ x: (mv.x ?? 0) + 10 })} title="Right">→</button>
         <button onClick={() => putMove({ y: (mv.y ?? 0) + 10 })} title="Down">↓</button>
-        <button className="wide" disabled={!item.props.moves?.[key]} onClick={() => putMove(null)}>Put back</button>
+        <button className="wide" disabled={!item.props[MK]?.[key]} onClick={() => putMove(null)}>Put back</button>
       </div>
       <p className="piece-lbl">Size · {Math.round((mv.s ?? 1) * 100)}%</p>
       <input type="range" min={40} max={250} value={Math.round((mv.s ?? 1) * 100)} onChange={(e) => putMove({ s: Number(e.target.value) / 100 })} style={{ width: '100%' }} />
-      <p className="hint" style={{ margin: '10px 0 0' }}>Drag it on the page to move it. Double-click text to type on it. Moving applies to laptop and iPad; on a phone the page keeps its natural order. Click an empty part of the page for the whole page’s settings.</p>
+      <p className="hint" style={{ margin: '10px 0 0' }}>Drag it on the page to move it. Double-click text to type on it. Laptop/iPad and phone each keep their own positions and sizes: switch device at the top to edit the other. Click an empty part of the page for the whole page’s settings.</p>
     </div>
   )
 }
@@ -298,7 +299,7 @@ function SettingsFields({ children, itemSelector }: { children: React.ReactNode;
     const down = (e: PointerEvent) => {
       took = false
       if (!isFlow()) return
-      if (e.button !== 0 || (doc.defaultView?.innerWidth ?? 0) < 900 || (e.target as HTMLElement | null)?.closest?.('.site-nav, .rsvp-block, .site-foot')) return
+      if (e.button !== 0 || (e.target as HTMLElement | null)?.closest?.('.site-nav, .rsvp-block, .site-foot')) return
       const handle = (e.target as HTMLElement | null)?.closest?.('.wb-ph')
       let hit = findAny(under(e.clientX, e.clientY))
       if (handle && piece) {
@@ -310,7 +311,7 @@ function SettingsFields({ children, itemSelector }: { children: React.ReactNode;
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); took = true
         const eat0 = (x: Event) => { x.stopPropagation(); x.stopImmediatePropagation() }
         ;['mouseup', 'click'].forEach((t) => doc.addEventListener(t, eat0, true))
-        const pc0 = piece, key0 = keyOf(pc0.path), base0 = it.props.moves?.[key0] ?? {}
+        const MK0 = movesKey(doc.defaultView), pc0 = piece, key0 = keyOf(pc0.path), base0 = it.props[MK0]?.[key0] ?? {}
         const s0 = base0.s ?? 1, w0 = el.getBoundingClientRect().width || 1, sx0 = e.clientX
         let s1 = s0
         const mv0 = (m: PointerEvent) => { m.preventDefault(); m.stopPropagation(); m.stopImmediatePropagation(); s1 = Math.min(2.5, Math.max(0.3, Math.round((s0 * (w0 + (m.clientX - sx0)) / w0) * 100) / 100)); el.style.scale = String(s1); el.style.transformOrigin = '0 0' }
@@ -318,7 +319,7 @@ function SettingsFields({ children, itemSelector }: { children: React.ReactNode;
           doc.removeEventListener('pointermove', mv0, true); doc.removeEventListener('pointerup', up0, true)
           setTimeout(() => ['mouseup', 'click'].forEach((t) => doc.removeEventListener(t, eat0, true)), 350)
           const next = JSON.parse(JSON.stringify(dataRef.current)); const it2 = findItem(next.content, pc0.id); if (!it2) return
-          it2.props.moves = { ...(it2.props.moves ?? {}), [key0]: { ...base0, s: s1 } }
+          it2.props[MK0] = { ...(it2.props[MK0] ?? {}), [key0]: { ...base0, s: s1 } }
           dispatch({ type: 'setData', data: next } as any)
         }
         doc.addEventListener('pointermove', mv0, true); doc.addEventListener('pointerup', up0, true)
@@ -331,7 +332,8 @@ function SettingsFields({ children, itemSelector }: { children: React.ReactNode;
       if (doc.querySelector('.frame[data-flow="yes"]') && !hit.el.closest('.el.is-free')) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); took = true }
       setPiece({ id: hit.id, path: hit.path, image: hit.image, tag: hit.el.tagName.toLowerCase(), dom: hit.dom, label: hit.txt.slice(0, 40) })
       const key = keyOf(hit.path)
-      const base = item0.props.moves?.[key] ?? {}
+      const MK = movesKey(doc.defaultView)
+      const base = item0.props[MK]?.[key] ?? {}
       const el = hit.el
       const sx = e.clientX, sy = e.clientY
       let moved = false, nx = base.x ?? 0, ny = base.y ?? 0, lx = sx, ly = sy
@@ -357,7 +359,7 @@ function SettingsFields({ children, itemSelector }: { children: React.ReactNode;
         const next = JSON.parse(JSON.stringify(dataRef.current))
         const it = findItem(next.content, hit.id)
         if (!it) return
-        it.props.moves = { ...(it.props.moves ?? {}), [key]: { ...base, x: nx, y: ny } }
+        it.props[MK] = { ...(it.props[MK] ?? {}), [key]: { ...base, x: nx, y: ny } }
         dispatch({ type: 'setData', data: next } as any)
         setPiece({ id: hit.id, path: hit.path, image: hit.image, tag: el.tagName.toLowerCase(), dom: hit.dom, label: hit.txt.slice(0, 40) })
       }

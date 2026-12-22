@@ -20,13 +20,14 @@ export function pieceEl(root: HTMLElement, value: string, image: boolean): HTMLE
   return best
 }
 
-const WIDE = 900 // below this page width the template stays in its natural order, so nothing is moved
+export const WIDE = 900 // below this page width the phone layout is used: it keeps its own moves (`movesM`), separate from the laptop/iPad ones (`moves`)
+export const movesKey = (win: Window | null | undefined) => ((win?.innerWidth ?? WIDE) < WIDE ? 'movesM' : 'moves')
 export function applyMoves(root: HTMLElement, props: any) {
   // only touch what changed: the editor measures the page after every change, so rewriting styles on each render would never settle
   const want = new Map<HTMLElement, { t: string; s: string }>()
-  const moves = props?.moves as Record<string, Move> | undefined
   const win = root.ownerDocument.defaultView
-  if (moves && win && win.innerWidth >= WIDE) {
+  const moves = props?.[movesKey(win)] as Record<string, Move> | undefined
+  if (moves && win) {
     for (const [k, m] of Object.entries(moves)) {
       let path: (string | number)[]
       try { path = JSON.parse(k) } catch { continue }
