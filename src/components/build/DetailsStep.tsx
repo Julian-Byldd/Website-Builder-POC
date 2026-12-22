@@ -8,6 +8,9 @@ import { readImage } from '../../image'
 import type { AppState } from '../../types'
 import type { Api } from '../../App'
 import { PhotoArt } from '../PhotoArt'
+import { PhotoPick } from './PhotoPick'
+import { MoreCard } from './MoreCard'
+import { MoodboardPicker } from '../../puck/config'
 
 const fmt = (iso: string) => new Date(iso + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
 
@@ -18,6 +21,60 @@ function Card({ title, req, children, sub }: { title: string; req?: boolean; sub
       {sub && <p className="sub s">{sub}</p>}
       {children}
     </div>
+  )
+}
+
+const CHAPTER_IDEAS = ['How we met', 'First date', 'The proposal', 'Long distance', 'Why this place']
+
+/** The couple's story, written once here. Templates with a story section (and the "meet the couple" section) show it; the preview fills in as you type. */
+function StoryCard({ state, api }: { state: AppState; api: Api }) {
+  const s = state.story ?? {}
+  const chapters = s.chapters ?? []
+  const years = s.years ?? []
+  const setChapter = (i: number, p: Partial<{ label: string; text: string }>) => api.setStory({ chapters: chapters.map((c, k) => (k === i ? { ...c, ...p } : c)) })
+  const setYear = (i: number, p: Partial<{ year: string; text: string; image: string }>) => api.setStory({ years: years.map((c, k) => (k === i ? { ...c, ...p } : c)) })
+  return (
+    <Card title="Your story" sub="Tell guests how you met. Templates with a story section show it, and the preview fills in as you type. Leave it alone and the template's sample story stays.">
+      <label className="field">Line above your story <em>Optional</em>
+        <input placeholder="Six years, two cities" value={s.eyebrow ?? ''} onChange={(e) => api.setStory({ eyebrow: e.target.value })} />
+      </label>
+      <p className="label first">Chapters</p>
+      {chapters.map((c, i) => (
+        <div className="srow" key={i}>
+          <input className="slab" placeholder="How we met" value={c.label} onChange={(e) => setChapter(i, { label: e.target.value })} />
+          <textarea rows={2} placeholder="What happened" value={c.text} onChange={(e) => setChapter(i, { text: e.target.value })} />
+          <button className="icon-x" title="Remove" onClick={() => api.setStory({ chapters: chapters.filter((_, k) => k !== i) })}>✕</button>
+        </div>
+      ))}
+      <div className="fchips sm">
+        {CHAPTER_IDEAS.filter((l) => !chapters.some((c) => c.label === l)).map((l) => <button key={l} onClick={() => api.setStory({ chapters: [...chapters, { label: l, text: '' }] })}>+ {l}</button>)}
+        <button onClick={() => api.setStory({ chapters: [...chapters, { label: '', text: '' }] })}>+ Your own</button>
+      </div>
+      <p className="label">Years</p>
+      {years.map((y, i) => (
+        <div className="srow year" key={i}>
+          <input className="syr" placeholder="2019" value={y.year} onChange={(e) => setYear(i, { year: e.target.value })} />
+          <input placeholder="Met in Mumbai" value={y.text} onChange={(e) => setYear(i, { text: e.target.value })} />
+          <button className="icon-x" title="Remove" onClick={() => api.setStory({ years: years.filter((_, k) => k !== i) })}>✕</button>
+          <PhotoPick value={y.image} label="Add a photo" size={500} onPick={(src) => setYear(i, { image: src })} />
+        </div>
+      ))}
+      <div className="fchips sm"><button onClick={() => api.setStory({ years: [...years, { year: '', text: '' }] })}>+ Add a year</button></div>
+      <p className="label">Photos</p>
+      <div className="two">
+        <div><p className="sub s">Beside your story</p><PhotoPick value={s.photo} onPick={(src) => api.setStory({ photo: src })} /></div>
+        <div />
+        <div><p className="sub s">Partner one</p><PhotoPick value={s.photoA} onPick={(src) => api.setStory({ photoA: src })} /></div>
+        <div><p className="sub s">Partner two</p><PhotoPick value={s.photoB} onPick={(src) => api.setStory({ photoB: src })} /></div>
+      </div>
+      <div className="two">
+        <label className="field">About partner one <em>Optional</em><textarea rows={3} placeholder="A line or two about them" value={s.bioA ?? ''} onChange={(e) => api.setStory({ bioA: e.target.value })} /></label>
+        <label className="field">About partner two <em>Optional</em><textarea rows={3} placeholder="A line or two about them" value={s.bioB ?? ''} onChange={(e) => api.setStory({ bioB: e.target.value })} /></label>
+      </div>
+      <label className="field">Hashtag <em>Optional</em>
+        <input placeholder="#YourNamesHere" value={s.hashtag ?? ''} onChange={(e) => api.setStory({ hashtag: e.target.value })} />
+      </label>
+    </Card>
   )
 }
 
@@ -61,6 +118,38 @@ export function DetailsStep({ state, api }: { state: AppState; api: Api }) {
         {a && <small className="shown">Shown as: {fmt(a)} – {fmt(b ?? a)}</small>}
       </Card>
 
+      <Card title="Cover and welcome">
+        <div className="cover-row">
+          <div className="cover-l">
+            <div className="cover-prev" style={vars}>
+              <PhotoArt src={d.coverPhoto} />
+            </div>
+            <label className="btn wide upload">
+              Upload a photo
+              <input type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files?.[0])} />
+            </label>
+            <MoodboardPicker onPick={(src) => { api.addPhoto(src); api.setDetail({ coverPhoto: src }) }} />
+          </div>
+          <div className="cover-r">
+            <p className="label first">Or pick one of your photos</p>
+            <div className="pgrid" style={vars}>
+              {[...PHOTO_ART.map((p) => p.id), ...state.photos].map((src, i) => (
+                <button key={i} className={d.coverPhoto === src ? 'on' : ''} onClick={() => api.setDetail({ coverPhoto: src })}>
+                  <PhotoArt src={src} />
+                </button>
+              ))}
+            </div>
+            <label className="field">Welcome message
+              <textarea rows={4} value={d.welcome} onChange={(e) => api.setDetail({ welcome: e.target.value })} />
+            </label>
+          </div>
+        </div>
+      </Card>
+
+      {themeOf(api.templateId()).starter?.flow && <StoryCard state={state} api={api} />}
+
+      {themeOf(api.templateId()).starter?.flow && <MoreCard state={state} api={api} />}
+
       <Card title="Your website link" req sub="This goes on your save the dates, so keep it short and easy to say out loud.">
         <div className="slug">
           <input value={state.slug} onChange={(e) => api.setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''))} />
@@ -77,33 +166,6 @@ export function DetailsStep({ state, api }: { state: AppState; api: Api }) {
         </div>
         <button className="link more" onClick={() => setMore(!more)}>{more ? '▾' : '▸'} More options</button>
         {more && <p className="sub s">Custom domains (like yournames.com) are not part of this POC.</p>}
-      </Card>
-
-      <Card title="Cover and welcome">
-        <div className="cover-row">
-          <div className="cover-l">
-            <div className="cover-prev" style={vars}>
-              <PhotoArt src={d.coverPhoto} />
-            </div>
-            <label className="btn wide upload">
-              Upload a photo
-              <input type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files?.[0])} />
-            </label>
-          </div>
-          <div className="cover-r">
-            <p className="label first">Or pick one of your photos</p>
-            <div className="pgrid" style={vars}>
-              {[...PHOTO_ART.map((p) => p.id), ...state.photos].map((src, i) => (
-                <button key={i} className={d.coverPhoto === src ? 'on' : ''} onClick={() => api.setDetail({ coverPhoto: src })}>
-                  <PhotoArt src={src} />
-                </button>
-              ))}
-            </div>
-            <label className="field">Welcome message
-              <textarea rows={4} value={d.welcome} onChange={(e) => api.setDetail({ welcome: e.target.value })} />
-            </label>
-          </div>
-        </div>
       </Card>
     </div>
   )

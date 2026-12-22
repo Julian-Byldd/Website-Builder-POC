@@ -117,14 +117,15 @@ export function TemplatePreview({ tplId, state, api, onClose }: { tplId: string;
 }
 
 
-export function TemplateCard({ t, on, onUse, onView, useLabel, onLabel, disableOn = false, big = false }: {
-  t: Theme; on: boolean; onUse: () => void; onView?: () => void; useLabel: string; onLabel: string; disableOn?: boolean; big?: boolean
+export function TemplateCard({ t, on, onUse, onView, useLabel, onLabel, disableOn = false, big = false, onDelete }: {
+  t: Theme; on: boolean; onUse: () => void; onView?: () => void; onDelete?: () => void; useLabel: string; onLabel: string; disableOn?: boolean; big?: boolean
 }) {
   return (
     <div className={`tcard ${on ? 'on' : ''} ${big ? 'big' : ''}`}>
       <div className="tthumb">
         <TemplateThumb id={t.id} />
         {on && <span className="badge">Your template</span>}
+        {(t.aiCreated || t.category === 'AI looks') && !on && <span className="badge">Made by AI</span>}
       </div>
       <div className="tbody">
         <small className="caps2">{t.category}</small>
@@ -133,6 +134,7 @@ export function TemplateCard({ t, on, onUse, onView, useLabel, onLabel, disableO
         <div className="sw">{t.swatch.map((c) => <i key={c} style={{ background: c }} />)}</div>
         <div className="trow">
           {onView && <button className="icon round" title="Preview with your content" onClick={onView}>👁</button>}
+          {onDelete && (t.aiCreated || t.category === 'AI looks') && <button className="icon round" title={on ? 'Delete this template (in use: your site goes back to Rajwada)' : 'Delete this template (made by the AI)'} onClick={onDelete}>🗑</button>}
           <button className="btn grow" disabled={on && disableOn} onClick={onUse}>{on ? onLabel : useLabel}</button>
         </div>
       </div>
@@ -144,7 +146,7 @@ export function TemplateCard({ t, on, onUse, onView, useLabel, onLabel, disableO
 export function KindGroups({ list, render, grid = true }: { list: Theme[]; render: (t: Theme) => ReactNode; grid?: boolean }) {
   return (
     <>
-      {(['layout', 'scrapbook', 'website'] as TemplateKind[]).map((k) => {
+      {(['website', 'layout', 'scrapbook'] as TemplateKind[]).map((k) => {
         const items = list.filter((t) => templateKind(t) === k)
         if (!items.length) return null
         return (

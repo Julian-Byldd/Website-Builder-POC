@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react'
 export interface NavLink { id: string; name: string; href?: string }
 
 /** Site header. On narrow frames the links collapse into a hamburger menu for quick access. */
-export function SiteNav({ links, style, onPick, mono }: { links: NavLink[]; style?: CSSProperties; onPick?: (id: string) => void; mono?: [string, string] }) {
+export function SiteNav({ links, style, onPick, mono, rsvpLabel }: { links: NavLink[]; style?: CSSProperties; onPick?: (id: string) => void; mono?: [string, string]; rsvpLabel?: string }) {
   const [open, setOpen] = useState(false)
   /** Scroll to the page whose section has id "pg-<id>" (in the same document as the clicked link, so it also works inside the editor frame). */
   const go = (e: React.MouseEvent<HTMLAnchorElement>, l: NavLink) => {
@@ -19,7 +19,7 @@ export function SiteNav({ links, style, onPick, mono }: { links: NavLink[]; styl
       <span className="mono">{mono ? `${mono[0]} & ${mono[1]}` : 'A & A'}</span>
       <nav>
         {links.map((l) => <a key={l.id} href={l.href} onClick={(e) => go(e, l)}>{l.name}</a>)}
-        <span className="rsvp-pill">RSVP</span>
+        <span className="rsvp-pill">{rsvpLabel || 'RSVP'}</span>
         <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
           <i /><i /><i />
         </button>
@@ -27,7 +27,7 @@ export function SiteNav({ links, style, onPick, mono }: { links: NavLink[]; styl
       {open && (
         <div className="nav-menu">
           {links.map((l) => <a key={l.id} href={l.href} onClick={(e) => pick(e, l)}>{l.name}</a>)}
-          <span className="rsvp-pill">RSVP</span>
+          <span className="rsvp-pill">{rsvpLabel || 'RSVP'}</span>
         </div>
       )}
     </header>

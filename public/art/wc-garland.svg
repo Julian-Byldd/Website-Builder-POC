@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 0 1248 130">
+<defs>
+<filter id="l" x="-5%" y="-20%" width="110%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="5" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feGaussianBlur in="d" stdDeviation=".45" result="b"></feGaussianBlur><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="9" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0 0 0 .74" result="ga"></feColorMatrix><feComposite in="b" in2="ga" operator="in"></feComposite></filter>
+<g id="m"><circle r="15" fill="#F4A51C" fill-opacity=".85"></circle><circle r="9" fill="#E27A10" fill-opacity=".6"></circle><circle r="3.5" fill="#B9540A" fill-opacity=".6"></circle></g>
+<g id="y"><circle r="15" fill="#F8C93E" fill-opacity=".9"></circle><circle r="9" fill="#EFA31F" fill-opacity=".6"></circle><circle r="3.5" fill="#C9740E" fill-opacity=".6"></circle></g>
+<g id="pd"><path d="M0 84q-10 16 0 36q10-18 0-36z" fill="#4F8A4B" fill-opacity=".75"></path><g transform="translate(0 52) scale(.72)"><use href="#y"></use></g><g transform="translate(0 72) scale(.6)"><use href="#m"></use></g><use href="#m" y="24"></use></g>
+<g id="sw">
+<path d="M0 24Q120 116 240 24" fill="none" stroke="#5E8C4A" stroke-width="2" stroke-opacity=".6"></path>
+<use href="#y" x="30" y="42"></use><use href="#m" x="60" y="56"></use><use href="#y" x="90" y="66"></use><use href="#m" x="120" y="70"></use><use href="#y" x="150" y="66"></use><use href="#m" x="180" y="56"></use><use href="#y" x="210" y="42"></use>
+<use href="#pd"></use>
+</g>
+</defs>
+<g filter="url(#l)">
+<use href="#sw"></use><use href="#sw" x="240"></use><use href="#sw" x="480"></use><use href="#sw" x="720"></use><use href="#sw" x="960"></use><use href="#pd" x="1200"></use>
+</g>
+</svg>

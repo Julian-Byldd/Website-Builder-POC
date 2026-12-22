@@ -1,0 +1,645 @@
+{
+  "kind": "website",
+  "order": 23,
+  "id": "watercolour",
+  "name": "Watercolour journal",
+  "blurb": "A flowing website with watercolour paintings: hero with a countdown, save the date, your story and years, the couple, families, wedding party, photos, then a page of celebrations, dress and rituals, travel and stay, and gifts and questions.",
+  "category": "Playful & illustrated",
+  "swatch": [
+    "#faf6ee",
+    "#1e6f73",
+    "#8a6516",
+    "#b8246a"
+  ],
+  "vars": {
+    "--bg": "#faf6ee",
+    "--bg2": "#f5eedf",
+    "--ink": "#4a2f1d",
+    "--muted": "#6f513a",
+    "--accent": "#1e6f73",
+    "--accent-ink": "#ffffff",
+    "--line": "#dccba8",
+    "--serif": "'Cormorant Garamond', Georgia, serif",
+    "--script": "'Cormorant Garamond', Georgia, serif",
+    "--bfont": "'EB Garamond', Georgia, serif",
+    "--card": "#fffdf8",
+    "--card-ink": "#4a2f1d",
+    "--card-line": "#e6dac3"
+  },
+  "style": {
+    "photoShape": "rect",
+    "frame": "none",
+    "divider": "none",
+    "button": "pill",
+    "title": "normal",
+    "pattern": "none"
+  },
+  "preset": {
+    "home": {
+      "layout": "text",
+      "align": "left",
+      "spacing": "comfortable",
+      "headingSize": "l"
+    },
+    "event": {
+      "layouts": [
+        "left",
+        "right"
+      ],
+      "align": "left",
+      "spacing": "comfortable",
+      "headingSize": "m",
+      "bg": "theme"
+    }
+  },
+  "starter": {
+    "flow": true,
+    "cover": [
+      {
+        "type": "Hero",
+        "props": {
+          "links": [
+            {
+              "label": "See the schedule",
+              "href": "#pg-info-watercolour-0"
+            },
+            {
+              "label": "Travel and stay",
+              "href": "#pg-info-watercolour-2"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Picture",
+        "props": {
+          "src": "/art/wc-garland.svg",
+          "alt": "",
+          "max": 1160,
+          "align": "center",
+          "spacing": "none"
+        }
+      },
+      {
+        "type": "SaveDate",
+        "props": {}
+      },
+      {
+        "type": "Story",
+        "props": {}
+      },
+      {
+        "type": "Couple",
+        "props": {}
+      },
+      {
+        "type": "Picture",
+        "props": {
+          "src": "/art/wc-garland.svg",
+          "alt": "",
+          "max": 1160,
+          "align": "center",
+          "spacing": "none"
+        }
+      },
+      {
+        "type": "Credits",
+        "props": {
+          "formKey": "families"
+        }
+      },
+      {
+        "type": "Facts",
+        "props": {
+          "look": "ruled",
+          "columns": 2,
+          "band": "no",
+          "items": [
+            {
+              "label": "Grandparents",
+              "text": "Nani and Nana (Shanti & Om Prakash Mehta)\nDadi (Kamla Kapoor)"
+            },
+            {
+              "label": "Siblings",
+              "text": "Ishaan Mehta (Anika’s brother)\nRiya Kapoor (Rohan’s sister)"
+            }
+          ],
+          "formKey": "family"
+        }
+      },
+      {
+        "type": "Roster",
+        "props": {
+          "formKey": "party"
+        }
+      },
+      {
+        "type": "Facts",
+        "props": {
+          "eyebrow": "Photos and memories",
+          "title": "Engagement shoot in Goa",
+          "intro": "",
+          "items": [],
+          "band": "no"
+        }
+      },
+      {
+        "type": "Gallery",
+        "props": {
+          "source": "form",
+          "columns": 3,
+          "gap": 14,
+          "shape": "rounded",
+          "images": [
+            {
+              "src": "/art/wc-photo.svg",
+              "caption": "Photo 1"
+            },
+            {
+              "src": "/art/wc-photo.svg",
+              "caption": "Photo 2"
+            },
+            {
+              "src": "/art/wc-photo.svg",
+              "caption": "Photo 3"
+            },
+            {
+              "src": "/art/wc-photo.svg",
+              "caption": "Photo 4"
+            },
+            {
+              "src": "/art/wc-photo.svg",
+              "caption": "Photo 5"
+            },
+            {
+              "src": "/art/wc-photo.svg",
+              "caption": "+ more"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Facts",
+        "props": {
+          "look": "ruled",
+          "columns": 3,
+          "band": "no",
+          "items": [
+            {
+              "label": "Guest photo wall",
+              "text": "Upload your photos during the wedding. Find yourself by face (opt-in)."
+            },
+            {
+              "label": "Photographer",
+              "text": "Stories by Joseph Radhik"
+            }
+          ],
+          "formKey": "phototeam"
+        }
+      },
+      {
+        "type": "Hashtag",
+        "props": {
+          "tag": "#AnikaFoundHerRo",
+          "line": "Share your photos with us",
+          "bind": "hashtag",
+          "bindField": "tag",
+          "bindSample": "#AnikaFoundHerRo",
+          "align": "center"
+        }
+      }
+    ],
+    "coverProps": {
+      "collage": "no",
+      "freeH": 0,
+      "align": "left"
+    },
+    "keep": {},
+    "menu": "pages",
+    "eventArt": {
+      "welcome": "/art/wc-welcome.svg",
+      "haldi": "/art/wc-haldi.svg",
+      "mehendi": "/art/wc-mehendi.svg",
+      "mehndi": "/art/wc-mehendi.svg",
+      "henna": "/art/wc-mehendi.svg",
+      "sangeet": "/art/wc-sangeet.svg",
+      "wedding": "/art/wc-wedding.svg",
+      "pheras": "/art/wc-wedding.svg",
+      "baraat": "/art/wc-wedding.svg",
+      "reception": "/art/wc-reception.svg",
+      "brunch": "/art/wc-brunch.svg",
+      "farewell": "/art/wc-brunch.svg"
+    },
+    "pages": [
+      {
+        "name": "Celebrations",
+        "place": "before",
+        "content": [
+          {
+            "type": "Facts",
+            "props": {
+              "eyebrow": "",
+              "title": "The celebrations",
+              "intro": "Six celebrations over four nights, and a farewell brunch for anyone still standing. Hotel shuttles run between every event.",
+              "items": [],
+              "band": "no",
+              "formKey": "celebrations"
+            }
+          },
+          {
+            "type": "Roster",
+            "props": {
+              "source": "events",
+              "rowStyle": "stack",
+              "eyebrow": "Schedule at a glance",
+              "title": "",
+              "band": "no",
+              "cards": []
+            }
+          },
+          {
+            "type": "Picture",
+            "props": {
+              "src": "/art/wc-garland.svg",
+              "alt": "",
+              "max": 1160,
+              "align": "center",
+              "spacing": "none"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Dress and rituals",
+        "place": "after",
+        "props": {
+          "inMenu": "no"
+        },
+        "content": [
+          {
+            "type": "Roster",
+            "props": {
+              "source": "here",
+              "rowStyle": "split",
+              "eyebrow": "24–29 °C, sunny, light breeze in the evenings",
+              "title": "What to wear and pack",
+              "band": "yes",
+              "cards": [
+                {
+                  "title": "What to wear",
+                  "tone": "rose",
+                  "rows": [
+                    {
+                      "a": "Welcome",
+                      "b": "Bright and breezy"
+                    },
+                    {
+                      "a": "Haldi",
+                      "b": "Yellow"
+                    },
+                    {
+                      "a": "Mehendi",
+                      "b": "Green"
+                    },
+                    {
+                      "a": "Sangeet",
+                      "b": "Jewel tones"
+                    },
+                    {
+                      "a": "Wedding",
+                      "b": "Ivory and gold"
+                    },
+                    {
+                      "a": "Reception",
+                      "b": "Black tie"
+                    }
+                  ]
+                },
+                {
+                  "title": "Good to pack",
+                  "tone": "teal",
+                  "rows": [
+                    {
+                      "a": "",
+                      "b": "Sunscreen and sunglasses"
+                    },
+                    {
+                      "a": "",
+                      "b": "A light shawl for evenings"
+                    },
+                    {
+                      "a": "",
+                      "b": "Flat shoes for the beach"
+                    },
+                    {
+                      "a": "",
+                      "b": "Swimwear"
+                    }
+                  ]
+                }
+              ],
+              "formKey": "dress"
+            }
+          },
+          {
+            "type": "Facts",
+            "props": {
+              "eyebrow": "For first-timers",
+              "title": "A guide to our rituals",
+              "look": "ruled",
+              "columns": 3,
+              "band": "no",
+              "items": [
+                {
+                  "label": "Haldi",
+                  "text": "Turmeric paste is applied to the couple for luck and glow. You will get messy."
+                },
+                {
+                  "label": "Mehendi",
+                  "text": "Henna designs are drawn on hands and feet. The darker the colour, the stronger the love, apparently."
+                },
+                {
+                  "label": "Sangeet",
+                  "text": "A night of music and dance where both families perform for each other."
+                },
+                {
+                  "label": "Baraat",
+                  "text": "The groom arrives with his family, dancing all the way. Join in."
+                },
+                {
+                  "label": "Pheras",
+                  "text": "The couple walk around a sacred fire seven times, making seven vows."
+                },
+                {
+                  "label": "Vidaai",
+                  "text": "An emotional farewell to the bride. Bring tissues."
+                }
+              ],
+              "formKey": "rituals"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Travel and stay",
+        "place": "after",
+        "content": [
+          {
+            "type": "Facts",
+            "props": {
+              "eyebrow": "Getting to Cancún",
+              "title": "Travel and stay",
+              "intro": "Fly into Cancún International Airport (CUN). It’s 25 minutes from the airport to the hotel. Send us your flight number when you RSVP and we’ll arrange a pickup.",
+              "items": [],
+              "band": "no",
+              "formKey": "travelIntro"
+            }
+          },
+          {
+            "type": "Picture",
+            "props": {
+              "src": "/art/wc-route.svg",
+              "alt": "",
+              "max": 512,
+              "align": "center"
+            }
+          },
+          {
+            "type": "Facts",
+            "props": {
+              "look": "ruled",
+              "columns": 2,
+              "band": "no",
+              "items": [
+                {
+                  "label": "Fly into",
+                  "text": "Cancún International Airport (CUN)"
+                },
+                {
+                  "label": "Popular routes",
+                  "text": "Mumbai or Delhi via London, Frankfurt or Dubai. London to Cancún direct with British Airways and TUI."
+                },
+                {
+                  "label": "Airport to hotel",
+                  "text": "25 minutes. Send us your flight number when you RSVP and we’ll arrange a pickup."
+                },
+                {
+                  "label": "Visa",
+                  "text": "Indian passport holders need a Mexican visa, unless they hold a valid US, UK, Canada, Japan or Schengen visa. Apply at least 8 weeks before. We’re happy to send an invitation letter."
+                },
+                {
+                  "label": "Currency",
+                  "text": "Mexican peso (MXN). US dollars are widely accepted."
+                },
+                {
+                  "label": "Time zone",
+                  "text": "Eastern Standard Time (GMT −5)."
+                },
+                {
+                  "label": "Getting around",
+                  "text": "Hotel shuttles run between every event. Taxis and Uber are available in the hotel zone."
+                }
+              ],
+              "formKey": "travel"
+            }
+          },
+          {
+            "type": "Picture",
+            "props": {
+              "src": "/art/wc-hotel.svg",
+              "alt": "",
+              "max": 544,
+              "align": "center"
+            }
+          },
+          {
+            "type": "Facts",
+            "props": {
+              "eyebrow": "Where to stay · our hotel block",
+              "title": "Hacienda del Mar",
+              "intro": "USD 245 per night, breakfast included. Rooms are held from 10 to 15 February 2028.",
+              "look": "ruled",
+              "columns": 2,
+              "band": "yes",
+              "items": [
+                {
+                  "label": "Booking code",
+                  "text": "ANIKAROHAN28"
+                },
+                {
+                  "label": "Book by",
+                  "text": "1 December 2027"
+                },
+                {
+                  "label": "Phone",
+                  "text": "+52 998 555 0142"
+                },
+                {
+                  "label": "Email",
+                  "text": "groups@haciendadelmar.example"
+                },
+                {
+                  "label": "Casa Coral Boutique Hotel",
+                  "text": "5 min walk · from USD 160"
+                },
+                {
+                  "label": "Playa Azul Suites",
+                  "text": "10 min drive · from USD 120"
+                }
+              ],
+              "formKey": "hotel"
+            }
+          },
+          {
+            "type": "Picture",
+            "props": {
+              "src": "/art/wc-pyramid.svg",
+              "alt": "",
+              "max": 544,
+              "align": "center"
+            }
+          },
+          {
+            "type": "Facts",
+            "props": {
+              "eyebrow": "Come early, stay late",
+              "title": "Things to do in Cancún",
+              "look": "plain",
+              "columns": 2,
+              "band": "no",
+              "items": [
+                {
+                  "label": "Cenotes",
+                  "text": "Swim in a cenote: Ik Kil and Dos Ojos"
+                },
+                {
+                  "label": "Chichén Itzá",
+                  "text": "Day trip, about 2.5 hours away"
+                },
+                {
+                  "label": "Isla Mujeres",
+                  "text": "Ferry over for snorkelling"
+                },
+                {
+                  "label": "Tacos",
+                  "text": "Mercado 28"
+                },
+                {
+                  "label": "Sunset",
+                  "text": "Playa Delfines"
+                }
+              ],
+              "formKey": "todo"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Questions and gifts",
+        "place": "after",
+        "content": [
+          {
+            "type": "Facts",
+            "props": {
+              "eyebrow": "Gifts and blessings",
+              "title": "Gifts",
+              "intro": "Your presence, all the way to Cancún, is the gift. If you’d like to give something, we’re saving for our first home in London.",
+              "look": "ruled",
+              "columns": 3,
+              "band": "yes",
+              "items": [
+                {
+                  "label": "Honeymoon fund",
+                  "text": "Kyoto and Hokkaido, spring 2028"
+                },
+                {
+                  "label": "Charity",
+                  "text": "Donations to Educate Girls in our names are always welcome"
+                },
+                {
+                  "label": "Shagun",
+                  "text": "Envelopes can be given at the Reception"
+                }
+              ],
+              "formKey": "gifts"
+            }
+          },
+          {
+            "type": "Faq",
+            "props": {
+              "title": "Frequently asked questions",
+              "items": [
+                {
+                  "q": "Is this an adults-only wedding?",
+                  "a": "No, children are welcome."
+                },
+                {
+                  "q": "Can I bring a guest?",
+                  "a": "Only guests named on your invitation, as space at the beach venue is limited."
+                },
+                {
+                  "q": "What if I can only come for some events?",
+                  "a": "That’s fine. Just say so when you RSVP."
+                },
+                {
+                  "q": "Is there parking?",
+                  "a": "You won’t need it. Shuttles run between every event."
+                },
+                {
+                  "q": "Will there be vegetarian food?",
+                  "a": "Plenty, at every meal, and Jain options too."
+                },
+                {
+                  "q": "Is the venue accessible?",
+                  "a": "Yes. There are ramps at every venue, and a beach mat to the mandap."
+                },
+                {
+                  "q": "Can I post photos?",
+                  "a": "Please do, with our hashtag. Please keep phones away during the pheras."
+                },
+                {
+                  "q": "What if it rains?",
+                  "a": "Every outdoor event has a covered back-up at the hotel."
+                }
+              ],
+              "formKey": "faq"
+            }
+          },
+          {
+            "type": "Contact",
+            "props": {
+              "title": "Who to call",
+              "items": [
+                {
+                  "name": "Priya Sethi",
+                  "role": "Wedding planner, Sethi Celebrations",
+                  "phone": "+91 98200 55501",
+                  "email": "priya@sethicelebrations.example"
+                },
+                {
+                  "name": "Carlos Ruiz",
+                  "role": "On the ground in Cancún",
+                  "phone": "+52 998 555 0199",
+                  "email": ""
+                },
+                {
+                  "name": "Ishaan Mehta",
+                  "role": "Bride’s family",
+                  "phone": "+44 7700 900123",
+                  "email": ""
+                },
+                {
+                  "name": "Riya Kapoor",
+                  "role": "Groom’s family",
+                  "phone": "+91 98110 22345",
+                  "email": ""
+                }
+              ],
+              "formKey": "contacts"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -583,7 +583,11 @@ function TextView({ p: raw }: { p: any }) {
   return <El p={p} type="text"><p className="welcome free">{p.text}</p></El>
 }
 
-function El({ p, type, secAlign, children }: { p: any; type: string; secAlign?: string; children: ReactNode }) {
+/** Page-wide compositions of the journal template: they always span the page (a free position or a narrow width would squeeze them into a thin column). */
+import { applyMoves } from './pieces'
+const SPAN_FULL = new Set(['hero', 'savedate', 'story', 'couple', 'roster', 'facts', 'credits', 'gallery', 'hashtag', 'picture'])
+function El({ p: p0, type, secAlign, children }: { p: any; type: string; secAlign?: string; children: ReactNode }) {
+  const p = SPAN_FULL.has(type) && (p0.free === 'yes' || (p0.width && p0.width !== 'full')) ? { ...p0, free: 'no', width: 'full' } : p0
   const editing = !!p.puck?.isEditing
   const anim: string = p.anim && p.anim !== 'none' ? p.anim : ''
   const ref = useRef<HTMLDivElement>(null)
@@ -617,6 +621,8 @@ function El({ p, type, secAlign, children }: { p: any; type: string; secAlign?: 
     return () => io.disconnect()
   }, [anim, editing])
 
+  // pieces of a template block that were moved or resized (see pieces.ts)
+  useEffect(() => { if (ref.current) applyMoves(ref.current, p) })
   const align = p.align ?? secAlign ?? 'left'
   const free = p.free === 'yes'
   const st: CSSProperties = { textAlign: align, marginTop: GAP[p.spacing ?? 'comfortable'], marginBottom: GAP[p.spacing ?? 'comfortable'] }
@@ -642,6 +648,8 @@ function El({ p, type, secAlign, children }: { p: any; type: string; secAlign?: 
   const dd = !editing && p.d && typeof p.d === 'object' ? p.d : null
   const deskOff = dd && dd.show !== undefined ? dd.show === 'no' : off
   if (!editing && off && deskOff) return null
+  // the template hid its own pieces of the old cover (starterPrev marks them): they are not shown while editing either. Pieces the couple hid themselves still show, faded, so they can be brought back.
+  if (editing && off && p.starterPrev) return null
   const dAttrs: Record<string, string | undefined> = {}
   if (dd && free) {
     const g = (k: string) => (dd[k] !== undefined ? dd[k] : p[k])
@@ -808,6 +816,8 @@ function DecoEditor({ p }: { p: any }) {
       }
       const cur = getMsel().page === p.id ? getMsel().ids : []
       const elNode = t.closest<HTMLElement>('.el[data-eid]')
+      // website-style templates: a press on one of their pieces is handled by the piece tools (PuckEditor), not by the page-level selection
+      if (elNode && !elNode.classList.contains('is-free') && doc.querySelector('.frame[data-flow="yes"]')) return
       if (elNode && elNode.classList.contains('is-free')) {
         const id = `e:${elNode.dataset.eid}`
         if (e.shiftKey) {
@@ -833,6 +843,7 @@ function DecoEditor({ p }: { p: any }) {
         }
         return false
       })
+      if (onEl && doc.querySelector('.frame[data-flow="yes"]')) return
       const hit = onEl ? undefined : [...sec.querySelectorAll<HTMLElement>('.deco-item[data-deco], .sec-photo[data-photo]')].reverse().find((n) => { const r = n.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom })
       if (hit) {
         const key = hit.dataset.deco ?? 'photo'
@@ -1110,7 +1121,7 @@ function SectionShell({ p, children }: { p: any; children: ReactNode }) {
   const theme = themeOf(p.themeId)
   const off = p.show === 'no'
   if ((off || p.pageMode === 'sheet') && !p.puck?.isEditing) return null
-  const hasPhoto = p.layout !== 'text' && p.pageMode !== 'sheet'
+  const hasPhoto = p.layout !== 'text' && p.pageMode !== 'sheet' && !(theme.starter?.flow && p.id === 'cover')
   const po: DecoOverride | undefined = p.deco?.photo
   const photoMoved = !!po && po.x !== undefined && po.y !== undefined
   const photoStyle: CSSProperties | undefined = po
@@ -1134,7 +1145,7 @@ function SectionShell({ p, children }: { p: any; children: ReactNode }) {
     Object.assign(style, { '--bg': base, '--bg2': p.bgMode === 'gradient' ? gradOf(p).b : base, '--ink': bgInk, '--muted': bgInk, '--accent-ink': base })
   }
   return (
-    <section id={`pg-${p.id}`} className={`sec ${off ? 'is-off' : ''}`} data-theme={p.themeId} data-collage={p.collage === 'yes' ? 'yes' : undefined} data-wide={wide ? 'yes' : undefined} data-layout={hasPhoto ? p.layout : 'text'} data-align={p.align} data-spacing={p.spacing} data-bg={p.bgMode === 'theme' || !p.bgMode ? p.bg : 'theme'} data-photo-shape={theme.style?.photoShape} data-frame={theme.style?.frame} data-divider={theme.style?.divider} data-button={theme.style?.button} data-title={theme.style?.title} data-pattern={theme.style?.pattern} style={style}>
+    <section id={`pg-${p.id}`} className={`sec ${off ? 'is-off' : ''}`} data-theme={p.themeId} data-flow={theme.starter?.flow ? 'yes' : undefined} data-collage={p.collage === 'yes' ? 'yes' : undefined} data-wide={wide ? 'yes' : undefined} data-layout={hasPhoto ? p.layout : 'text'} data-align={p.align} data-spacing={p.spacing} data-bg={p.bgMode === 'theme' || !p.bgMode ? p.bg : 'theme'} data-photo-shape={theme.style?.photoShape} data-frame={theme.style?.frame} data-divider={theme.style?.divider} data-button={theme.style?.button} data-title={theme.style?.title} data-pattern={theme.style?.pattern} style={style}>
       <BgLayer p={p} ink={bgInk} />
       {off && <span className="off-badge">Hidden from your website</span>}
       <ThemeDeco themeId={p.themeId} bgMode={p.bgMode} deco={p.deco} editing={!!p.puck?.isEditing} />
@@ -1159,7 +1170,7 @@ const sectionFields = {
   deco: decoField,
   collage: { type: 'radio' as const, label: 'Page shape', options: [{ label: 'Full width', value: 'no' }, { label: 'Narrow card (scrapbook)', value: 'yes' }] },
   wide: { type: 'custom' as const, label: 'Desktop layout', render: () => <DesktopLayoutField /> },
-  themeId: { type: 'select' as const, label: 'Theme', options: ALL_THEMES.map((t) => ({ label: t.name, value: t.id })) },
+  themeId: { type: 'select' as const, label: 'Theme', options: ALL_THEMES.filter((t) => !t.hidden).map((t) => ({ label: t.name, value: t.id })) },
   layout: { type: 'radio' as const, options: opts(['right', 'left', 'top', 'text']) },
   align: { type: 'radio' as const, options: opts(['left', 'center']) },
   spacing: { type: 'radio' as const, options: opts(['compact', 'comfortable', 'airy']) },
@@ -1185,7 +1196,7 @@ const sectionFields = {
 }
 
 // themes made by the AI appear in the page's Theme list
-themeListeners.add(() => { const o = sectionFields.themeId.options as { label: string; value: string }[]; o.splice(0, o.length, ...ALL_THEMES.map((t) => ({ label: t.name, value: t.id }))) })
+themeListeners.add(() => { const o = sectionFields.themeId.options as { label: string; value: string }[]; o.splice(0, o.length, ...ALL_THEMES.filter((t) => !t.hidden).map((t) => ({ label: t.name, value: t.id }))) })
 
 /** Picking a colour or an image is a clear request for that background, so switch the Background mode to match. */
 const autoBackground = (data: any, { changed, trigger }: any) => {
@@ -1278,14 +1289,14 @@ function ReuseStyle() {
 }
 const sectionDefaults = { pageMode: 'page', collage: 'no', wide: 'no', show: 'yes', inMenu: 'yes', invite: 'everyone', themeId: 'linen', layout: 'right', align: 'left', spacing: 'comfortable', bg: 'theme', bgMode: 'theme', bgColour: '#1d3b57', bgImage: 'sea', bgGradient: 'marigold-sunset', bgColour2: '#0b1a28', bgPattern: 'dots', bgOverlay: 55, bgFixed: 'scroll', bgScale: 1, photo: 'arch', freeH: 0 }
 
-function RsvpBlock() {
+function RsvpBlock({ c }: { c: any }) {
   const env = useRsvpEnv()
   return (
     <>
-      <p className="eyebrow">{env?.rsvp.replyBy ? `Kindly reply by ${fmtLong(env.rsvp.replyBy)}` : 'Kindly reply'}</p>
-      <h2 className="title sz-m">Will you celebrate with us?</h2>
-      <p className="meta">One reply covers every celebration you’re invited to.</p>
-      <RsvpButton label="RSVP" className="pink" />
+      <p className="eyebrow">{c.rsvpEyebrow || (env?.rsvp.replyBy ? `Kindly reply by ${fmtLong(env.rsvp.replyBy)}` : 'Kindly reply')}</p>
+      <h2 className="title sz-m">{c.rsvpTitle || 'Will you celebrate with us?'}</h2>
+      <p className="meta">{c.rsvpMeta || 'One reply covers every celebration you’re invited to.'}</p>
+      <RsvpButton label={c.rsvpButton || 'RSVP'} className="pink" />
     </>
   )
 }
@@ -1295,36 +1306,45 @@ function MonogramView({ p }: { p: any }) {
   const auto = /^A\s*[·&]\s*A$/.test(String(p.text ?? '').trim())
   return <El p={p} type="monogram"><span className="monogram">{auto && env ? `${env.mono[0]} · ${env.mono[1]}` : p.text}</span></El>
 }
-/** The site header lists the real event pages (so a renamed or added event shows up in the menu). */
-function SiteNavLive({ style }: { style: CSSProperties }) {
+/** The closing lines of the site: the couple's initials, and for a website-style template a line with their names. */
+function SiteFoot({ style, flow, c }: { style: CSSProperties; flow: boolean; c: any }) {
   const env = useRsvpEnv()
-  const links = env?.events.length ? env.events.filter((e) => e.page !== false) : SUGGESTED_EVENTS.map((e) => ({ id: e.id, name: e.name }))
-  return <SiteNav style={style} links={links} mono={env?.mono} />
+  const names = env?.title?.trim()
+  return (
+    <footer className="site-foot" style={style}>
+      <span className="mono">{c.footerMain || (flow && names ? `Made with love by ${names}` : env ? `${env.mono[0]} & ${env.mono[1]}` : 'A & A')}</span>
+      <p>{c.footerLine || `Made with love · ${ROOT_DOMAIN}`}</p>
+    </footer>
+  )
+}
+/** The site header lists the real event pages (so a renamed or added event shows up in the menu). */
+function SiteNavLive({ style, rsvpLabel }: { style: CSSProperties; rsvpLabel?: string }) {
+  const env = useRsvpEnv()
+  const links = env?.nav?.length ? env.nav : SUGGESTED_EVENTS.map((e) => ({ id: e.id, name: e.name }))
+  return <SiteNav style={style} links={links} mono={env?.mono} rsvpLabel={rsvpLabel} />
 }
 const NAV = SUGGESTED_EVENTS.map((e) => e.name)
 const dates = SUGGESTED_EVENTS.map((e) => e.date).sort()
 
 export const config: Config<any> = {
   root: {
-    render: ({ children, template }: any) => {
+    render: ({ children, template, chrome }: any) => {
+      const c = chrome ?? {}
       // Nav, RSVP block and footer follow the template applied to the whole site.
       const th = themeOf(template || HOME.themeId)
       const t = th.vars as CSSProperties
       return (
-        <div className="frame desktop puck-site" data-theme={th.id}>
+        <div className="frame desktop puck-site" data-theme={th.id} data-flow={th.starter?.flow ? 'yes' : undefined} style={th.starter?.flow ? t : undefined}>
           {/* a scrapbook invitation is one screen of its own: no menu, no extra RSVP block, no footer (its closing words are on the page) */}
-          {templateKind(th) !== 'scrapbook' && <SiteNavLive style={t} />}
+          {templateKind(th) !== 'scrapbook' && <SiteNavLive style={t} rsvpLabel={c.navRsvp} />}
           {children}
           {templateKind(th) !== 'scrapbook' && (
-            <section className="sec rsvp-block" style={t}>
-              <RsvpBlock />
+            <section className="sec rsvp-block" style={t} data-theme={th.id} data-flow={th.starter?.flow ? 'yes' : undefined}>
+              <RsvpBlock c={c} />
             </section>
           )}
           {templateKind(th) !== 'scrapbook' && (
-            <footer className="site-foot" style={t}>
-              <span className="mono">A &amp; A</span>
-              <p>Made with love · {ROOT_DOMAIN}</p>
-            </footer>
+            <SiteFoot style={t} flow={!!th.starter?.flow} c={c} />
           )}
         </div>
       )

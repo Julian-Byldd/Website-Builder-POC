@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { useTemplates } from '../../useTemplates'
+import { deleteAiTemplate } from '../../templates'
 import type { AppState } from '../../types'
 import type { Api } from '../../App'
 import { KindGroups, TemplateCard, TemplatePreview } from '../TemplateParts'
@@ -13,7 +14,7 @@ export function TemplateStep({ state, api }: { state: AppState; api: Api }) {
   const current = api.templateId()
   const all = useTemplates()
   // a chip for the looks the AI assistant made, shown once there is one
-  const FILTERS = all.some((t) => t.category === 'AI looks') ? [...BASE_FILTERS, 'AI looks'] : BASE_FILTERS
+  const FILTERS = [...BASE_FILTERS, 'AI looks'].filter((f, i) => i === 0 || all.some((t) => t.category === f))
   const list = all.filter((t) => filter === FILTERS[0] || t.category === filter)
 
   return (
@@ -29,7 +30,8 @@ export function TemplateStep({ state, api }: { state: AppState; api: Api }) {
       {list.length === 0 && <p className="sub">No templates in this category yet. This POC includes five.</p>}
       <KindGroups list={list} render={(t) => (
         <TemplateCard key={t.id} t={t} big on={t.id === current} useLabel="Use this template" onLabel="Continue with this"
-          onUse={() => (t.id === current ? api.setStep(2) : api.applyTemplate(t.id))} onView={() => setView(t.id)} />
+          onUse={() => (t.id === current ? api.setStep(2) : api.applyTemplate(t.id))} onView={() => setView(t.id)}
+          onDelete={!t.aiCreated ? undefined : async () => { const inUse = t.id === current; if (!window.confirm(`Delete the template “${t.name}”? It was made by the AI.${inUse ? ' Your site is using it, so it goes back to Rajwada (your content stays).' : ''}`)) return; if (inUse) api.applyTemplate('rajwada'); const err = await deleteAiTemplate(t.id); if (err) window.alert(err) }} />
       )} />
       {view && <TemplatePreview tplId={view} state={state} api={api} onClose={() => setView(null)} />}
     </div>

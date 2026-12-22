@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400">
+<defs>
+<filter id="w" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="3" result="e"></feMorphology><feGaussianBlur in="e" stdDeviation="3" result="eb"></feGaussianBlur><feComposite in="SourceGraphic" in2="eb" operator="out" result="rim"></feComposite><feMerge result="m"><feMergeNode in="SourceGraphic"></feMergeNode><feMergeNode in="rim"></feMergeNode></feMerge><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="4" result="n"></feTurbulence><feDisplacementMap in="m" in2="n" scale="12" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feGaussianBlur in="d" stdDeviation=".6" result="b"></feGaussianBlur><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="9" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0 0 0 .74" result="ga"></feColorMatrix><feComposite in="b" in2="ga" operator="in"></feComposite></filter>
+<filter id="l" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="5" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feGaussianBlur in="d" stdDeviation=".35"></feGaussianBlur></filter>
+<g id="b"><circle cy="-8" r="10"></circle><circle cx="7" cy="5" r="10"></circle><circle cx="-7" cy="5" r="10"></circle></g>
+<path id="lf" d="M0 0Q16-12 40 0Q16 12 0 0Z"></path>
+</defs>
+<g filter="url(#l)" fill="none" stroke="#7A5A3E" stroke-opacity=".85" stroke-linecap="round">
+<path d="M0 96C90 70 190 84 290 120 350 142 400 150 440 190" stroke-width="7"></path>
+<path d="M150 82c30 40 40 80 30 130M290 120c20 40 20 90 0 140M380 150c20 20 30 50 26 90M96 80c-6 14-8 22-6 34M236 100c-4-18 2-30 14-40" stroke-width="3.5"></path>
+</g>
+<g filter="url(#w)" fill="#4F8A4B" fill-opacity=".65">
+<use href="#lf" transform="translate(50 86) rotate(-50)"></use><use href="#lf" transform="translate(120 76) rotate(-70)"></use><use href="#lf" transform="translate(200 90) rotate(-40)"></use><use href="#lf" transform="translate(270 112) rotate(-60)"></use><use href="#lf" transform="translate(340 138) rotate(-30)"></use><use href="#lf" transform="translate(410 166) rotate(-10)"></use><use href="#lf" transform="translate(172 150) rotate(20)"></use><use href="#lf" transform="translate(300 170) rotate(160)"></use><use href="#lf" transform="translate(396 196) rotate(30)"></use><use href="#lf" transform="translate(440 190) rotate(60)"></use><use href="#lf" transform="translate(246 70) rotate(-100)"></use>
+</g>
+<g filter="url(#w)" fill="#EE6FA8" fill-opacity=".6">
+<use href="#b" x="84" y="108"></use><use href="#b" x="140" y="62"></use><use href="#b" x="192" y="162"></use><use href="#b" x="150" y="198"></use><use href="#b" x="186" y="252"></use><use href="#b" x="302" y="216"></use><use href="#b" x="262" y="274"></use><use href="#b" x="296" y="298"></use><use href="#b" x="380" y="186"></use><use href="#b" x="404" y="282"></use><use href="#b" x="252" y="56"></use><use href="#b" x="442" y="212"></use>
+</g>
+<g filter="url(#w)" fill="#D6337A" fill-opacity=".62">
+<use href="#b" x="60" y="86"></use><use href="#b" x="112" y="72"></use><use href="#b" x="170" y="100"></use><use href="#b" x="176" y="192"></use><use href="#b" x="202" y="224"></use><use href="#b" x="160" y="230"></use><use href="#b" x="290" y="184"></use><use href="#b" x="276" y="246"></use><use href="#b" x="312" y="270"></use><use href="#b" x="396" y="218"></use><use href="#b" x="422" y="252"></use><use href="#b" x="88" y="128"></use>
+</g>
+<g filter="url(#w)" fill="#A81E63" fill-opacity=".5">
+<use href="#b" x="178" y="216"></use><use href="#b" x="290" y="258"></use><use href="#b" x="408" y="242"></use><use href="#b" x="120" y="92"></use>
+</g>
+<g fill="#FFF3C4" fill-opacity=".9"><circle cx="176" cy="192" r="2.5"></circle><circle cx="290" cy="184" r="2.5"></circle><circle cx="396" cy="218" r="2.5"></circle><circle cx="112" cy="72" r="2.5"></circle><circle cx="276" cy="246" r="2.5"></circle><circle cx="202" cy="224" r="2.5"></circle></g>
+</svg>

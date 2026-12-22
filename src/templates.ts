@@ -1,4 +1,4 @@
-import { SKETCH_VARIANTS, THEMES } from './data'
+import { ALL_THEMES, SKETCH_VARIANTS, THEMES, themeListeners } from './data'
 import type { Theme } from './types'
 
 /**
@@ -58,6 +58,9 @@ export function validateTemplate(x: unknown): { ok: true; template: Theme } | { 
     if (!isObj(st) || !Array.isArray(st.cover) || st.cover.length > 60 || !st.cover.every(okBlock)) return { ok: false, error: 'starter.cover must be a list of { type, props } blocks (at most 60)' }
     if (st.coverProps !== undefined && !isObj(st.coverProps)) return { ok: false, error: 'starter.coverProps must be an object' }
     if (st.keep !== undefined && !(isObj(st.keep) && Object.values(st.keep).every(isObj))) return { ok: false, error: 'starter.keep must map a block type to settings' }
+    if (st.pages !== undefined && !(Array.isArray(st.pages) && st.pages.length <= 8 && st.pages.every((g: unknown) => isObj(g) && isStr(g.name, 60) && (g.place === 'before' || g.place === 'after') && Array.isArray(g.content) && g.content.length <= 40 && g.content.every(okBlock)))) return { ok: false, error: 'starter.pages must be a list of { name, place: before|after, content: blocks } (at most 8)' }
+    if (st.eventArt !== undefined && !(isObj(st.eventArt) && Object.values(st.eventArt).every((v) => typeof v === 'string' && /^(\/art\/|data:image\/)/.test(v)))) return { ok: false, error: 'starter.eventArt must map a word to a picture under /art/' }
+    if (st.menu !== undefined && st.menu !== 'events' && st.menu !== 'pages') return { ok: false, error: 'starter.menu must be events or pages' }
     starter = st as Theme['starter']
   }
   let art: Theme['art']
@@ -70,7 +73,7 @@ export function validateTemplate(x: unknown): { ok: true; template: Theme } | { 
   for (const [k, v] of Object.entries(x.vars)) if (k.startsWith('--') && isStr(v, 200)) vars[k] = v
   return {
     ok: true,
-    template: { id: x.id, name: x.name, blurb: x.blurb, category: x.category, swatch: x.swatch as string[], vars, order: typeof x.order === 'number' ? x.order : 999, ...(preset ? { preset } : {}), ...(style ? { style } : {}), ...(art ? { art } : {}), ...(starter ? { starter } : {}), ...(x.kind === 'layout' || x.kind === 'scrapbook' || x.kind === 'website' ? { kind: x.kind } : {}) },
+    template: { id: x.id, name: x.name, blurb: x.blurb, category: x.category, swatch: x.swatch as string[], vars, order: typeof x.order === 'number' ? x.order : 999, ...(preset ? { preset } : {}), ...(style ? { style } : {}), ...(art ? { art } : {}), ...(starter ? { starter } : {}), ...(x.aiCreated === true ? { aiCreated: true } : {}), ...(x.kind === 'layout' || x.kind === 'scrapbook' || x.kind === 'website' ? { kind: x.kind } : {}) },
   }
 }
 
@@ -80,8 +83,25 @@ export function registerTemplates(list: Theme[]) {
     const i = THEMES.findIndex((x) => x.id === t.id)
     if (i >= 0) THEMES[i] = t
     else THEMES.push(t)
+    // themeOf() looks in ALL_THEMES (a separate list made when the app starts), so a template file that is not built in must be added there too
+    const j = ALL_THEMES.findIndex((x) => x.id === t.id)
+    if (j >= 0) ALL_THEMES[j] = t
+    else ALL_THEMES.push(t)
   }
   THEMES.sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
+  themeListeners.forEach((f) => f())
+}
+
+/** Deletes a template the AI made: the file is removed on the server (a copy is kept in .data/template-backups), then it leaves the lists. Resolves to an error message, or '' when done. */
+export async function deleteAiTemplate(id: string): Promise<string> {
+  try {
+    const r = await fetch(`/api/templates/${id}`, { method: 'DELETE' })
+    const j = await r.json().catch(() => ({}))
+    if (!r.ok) return j.message || 'Could not delete the template.'
+  } catch { return 'Could not reach the server.' }
+  for (const list of [THEMES, ALL_THEMES]) { const i = list.findIndex((x) => x.id === id); if (i >= 0) list.splice(i, 1) }
+  themeListeners.forEach((f) => f())
+  return ''
 }
 
 /** Fetch the template list from the API. Resolves to how many templates are now available; keeps the built-in ones on any failure. */

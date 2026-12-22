@@ -5,6 +5,7 @@ import { PHOTO_ART, themeOf } from '../../data'
 import type { AppState, Section } from '../../types'
 import type { Api } from '../../App'
 import { PhotoArt } from '../PhotoArt'
+import { PhotoPick } from './PhotoPick'
 
 const long = (iso: string) => new Date(iso + 'T00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 const QUICK = ['Engagement', 'Cocktail night', 'Puja', 'Farewell brunch']
@@ -147,6 +148,8 @@ function EventModal({ s, api, onClose }: { s: Section; api: Api; onClose: () => 
             <>
               <label className="field">Dress code<input value={d.dress} onChange={(e) => set({ dress: e.target.value })} /></label>
               <p className="label">Photo</p>
+              <PhotoPick value={/^(data:|https?:)/.test(d.photo) ? d.photo : ''} onPick={(src) => set({ photo: src || 'arch' })} />
+              <p className="label">Or pick a design</p>
               <div className="pgrid sm" style={vars}>
                 {PHOTO_ART.map((p) => (
                   <button key={p.id} className={d.photo === p.id ? 'on' : ''} onClick={() => set({ photo: p.id })}><PhotoArt src={p.id} /></button>

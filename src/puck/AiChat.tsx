@@ -26,6 +26,7 @@ const IDEAS = [
 import { currentTemplate } from './site'
 import { THEMES } from '../data'
 import { templateKind } from '../types'
+import { loadTemplates } from '../templates'
 const tplInfo = (d: any) => { const id = currentTemplate(d); const t = THEMES.find((x) => x.id === id); return { id, name: t?.name ?? id, kind: templateKind(t), eventsAre: templateKind(t) === 'scrapbook' ? 'listed in the Details tap sticker, not separate pages' : 'sections of the site' } }
 export function AiChat() {
   const getPuck = useGetPuck()
@@ -51,6 +52,23 @@ export function AiChat() {
       setMsgs((m) => [...m, { role: 'user', text: prompt }, { role: 'ai', text: 'Done. I put the page back exactly as it was before my last change.' }])
       return
     }
+    // "create a template ...", "edit the Botanical template": the AI writes a template file in /templates (following docs/TEMPLATE-AUTHORING.md); the site itself is not changed
+    if (/\b(create|make|design|build|generate|new|edit|modify|update|tweak)\b[^.]{0,60}\btemplate\b/i.test(prompt) && !/\b(use|switch|apply|try|pick)\b[^.]{0,20}\btemplate\b/i.test(prompt)) {
+      setText(''); setBusy(true)
+      setMsgs((m) => [...m, { role: 'user', text: prompt }, { role: 'ai', text: 'Writing the template file from the closest existing template…' }])
+      let reply = ''
+      try {
+        const r = await fetch('/api/ai/template', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt }) })
+        const j = await r.json().catch(() => ({}))
+        if (r.ok && j.ok) {
+          await loadTemplates()
+          reply = `${j.mode === 'edit' ? 'Updated' : 'Created'} the template “${j.name}” (based on ${j.base}). ${j.message ?? ''} Open the Templates tab to try it; your site has not been changed.${j.backup ? ' The old file was backed up.' : ''}${j.notes?.length ? ' Notes: ' + j.notes.join('; ') + '.' : ''}`
+        } else reply = j.message || 'I could not write the template. Try again in a moment.'
+      } catch { reply = 'I could not reach the AI service. Try again in a moment.' }
+      setMsgs((m) => [...m.filter((x) => !x.text.startsWith('Writing the template file')), { role: 'ai', text: reply }])
+      setBusy(false)
+      return
+    }
     setText(''); setBusy(true)
     const hist = msgs.slice(1).slice(-6).map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }))
     setMsgs((m) => [...m, { role: 'user', text: prompt }])
@@ -74,7 +92,7 @@ export function AiChat() {
       let done = res.done, skipped = res.skipped
       // A restyle that only changed the look is not finished: the words, event names, background and decorations have to follow, so ask once more for the rest.
       const kinds = new Set(res.ops.map((o) => o.op))
-      const designed = /invitation|invite|sticker|collage|scrapbook|envelope|petal|opening animation|illustrat|cover design|design (a|an|the|my) /i.test(prompt)
+      const designed = /(create|build|design|generate|make)\s+(me|us)?\s*(a|an|new|my)\s+[^.]{0,30}(website|web site|site)\b|invitation|invite|sticker|collage|scrapbook|envelope|petal|opening animation|illustrat|cover design|design (a|an|the|my) /i.test(prompt)
       if (kinds.has('createTheme') && designed && !kinds.has('composePage')) {
         setMsgs((m) => [...m, { role: 'ai', text: 'Look designed. Now I am laying out the cover…' }])
         const more = await round(`Finish this design: "${prompt}". The colours and font are already in place. Now call composePage on pageId "cover" with clear true: EnvelopeIntro first, Particles, 6 to 12 decorative Sticker pieces around the edges, the InviteCard, three TapStickers (details, rsvp, story), a typed Heading and the Countdown, using the layout recipe. Do not change any other page.`, res.data, [{ role: 'user', content: prompt }, { role: 'assistant', content: res.message || 'Look designed.' }])

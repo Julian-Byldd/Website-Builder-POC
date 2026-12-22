@@ -60,6 +60,8 @@ export interface Section {
 
 export interface Theme {
   id: string
+  /** a reference template: still works for projects that use it, but is not offered in pickers */
+  hidden?: boolean
   name: string
   blurb: string
   category: string
@@ -74,6 +76,8 @@ export interface Theme {
   starter?: Starter
   /** layout = a page per event; scrapbook = one card, events live in the Details sheet; website = one illustrated scrolling page with a section per event. Worked out from the template when missing. */
   kind?: TemplateKind
+  /** Written by the AI assistant (only these can be deleted from the editor). */
+  aiCreated?: boolean
 }
 export type TemplateKind = 'layout' | 'scrapbook' | 'website'
 export const KIND_LABEL: Record<TemplateKind, string> = { layout: 'Layouts', scrapbook: 'Scrapbook invitations', website: 'Illustrated websites' }
@@ -85,6 +89,36 @@ export const KIND_NOTE: Record<TemplateKind, string> = {
 export const templateKind = (t?: { id: string; kind?: TemplateKind; starter?: Starter }): TemplateKind =>
   t?.kind ?? (t?.id.startsWith('garden-') ? 'website' : t?.starter?.cover?.some((b) => b.type === 'TapSticker') ? 'scrapbook' : 'layout')
 
+/** An extra page a template adds to the site (travel and stay, gifts and questions...). It is a normal page of the site but not an event: no RSVP, no guest list. */
+export interface StarterPage {
+  name: string
+  /** before = above the event pages, after = below them */
+  place: 'before' | 'after'
+  props?: Record<string, unknown>
+  content: { type: string; props: Record<string, unknown> }[]
+}
+
+/** The couple's story, written once in the form (Build, step 2) and shown by every template that has a story section. */
+export interface StoryData {
+  /** small line above "Our story" */
+  eyebrow?: string
+  /** "How we met", "The proposal"... */
+  chapters?: { label: string; text: string }[]
+  /** a short timeline: 2019 Met in Mumbai */
+  years?: { year: string; text: string; image?: string }[]
+  /** pictures: beside the story, and one of each of the two */
+  photo?: string
+  photoA?: string
+  photoB?: string
+  /** a line about each of the two */
+  bioA?: string
+  bioB?: string
+  hashtag?: string
+  /** answers to the extra questions of long-page templates, by group (see storyForm.ts) */
+  more?: Record<string, any>
+}
+// A field that was never touched is undefined, and the template's sample words stay; once it is written (even emptied) the form's value is what shows.
+
 export interface Starter {
   cover: { type: string; props: Record<string, unknown> }[]
   /** Extra settings for the cover page itself (for example the narrow card shape). */
@@ -93,6 +127,14 @@ export interface Starter {
   keep?: Record<string, Record<string, unknown>>
   /** An opening page guests see first (a letter, an envelope...): its own page, laid out freely like the cover. */
   opening?: { props?: Record<string, unknown>; content: { type: string; props: Record<string, unknown> }[] }
+  /** Extra pages that are not events, placed before or after the event pages. */
+  pages?: StarterPage[]
+  /** Pictures for the event pages, by a word in the event name ("haldi", "sangeet"...). Used when the template is chosen. */
+  eventArt?: Record<string, string>
+  /** events = the menu lists the event pages (default); pages = it lists Home and the extra pages, and the events are articles inside the site. */
+  menu?: 'events' | 'pages'
+  /** The pages are real website sections: full width of the screen, as tall as their content, not scaled to one screen each and no snapping while scrolling. */
+  flow?: boolean
 }
 
 /** Layout a template applies to the pages (templates with different structure). */
@@ -146,6 +188,8 @@ export interface AppState {
   elSelected: string | null // El.id
   tone?: Tone
   device: 'desktop' | 'mobile'
+  /** The couple's story, written in the form; templates with a story section show it. */
+  story?: StoryData
 }
 
 export const EL_LABEL: Record<ElType, string> = {

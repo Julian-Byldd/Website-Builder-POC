@@ -1,4 +1,4 @@
-import { FUNCTION_THEMES, THEMES, libFind, themeOf, toneText, withTemplate, LIBRARY, SKETCHES } from './data'
+import { FUNCTION_THEMES, THEMES, shownThemes, libFind, themeOf, toneText, withTemplate, LIBRARY, SKETCHES } from './data'
 import type { AppState, Section, Tone } from './types'
 
 /**
@@ -35,7 +35,7 @@ const HEX = /^#[0-9a-fA-F]{6}$/
 /** Everything the model is allowed to use, sent with each request. */
 export const SCHEMA_INFO = {
   tones: ['warm', 'playful', 'classic'],
-  templates: THEMES.map((t) => ({ id: t.id, name: t.name, about: t.blurb })),
+  templates: shownThemes().map((t) => ({ id: t.id, name: t.name, about: t.blurb })),
   functionThemes: FUNCTION_THEMES.map((t) => ({ id: t.id, name: t.name, about: t.blurb })),
   sectionFields: { ...ENUM, text: SECTION_TEXT, bgColour: 'hex like #1d3b57' },
   elementFields: { ...EL_ENUM, bgColour: 'hex', text: 'only for text elements' },
@@ -163,7 +163,7 @@ export function localInterpret(prompt: string, st: AppState): Op[] {
   for (const t of SCHEMA_INFO.tones) if (p.includes(t)) ops.push({ op: 'setTone', tone: t as Tone })
   if (/formal|traditional/.test(p) && !ops.length) ops.push({ op: 'setTone', tone: 'classic' })
   if (/fun|cheeky|casual/.test(p) && !ops.length) ops.push({ op: 'setTone', tone: 'playful' })
-  for (const t of THEMES) if (p.includes(t.name.toLowerCase())) ops.push({ op: 'applyTemplate', templateId: t.id })
+  for (const t of shownThemes()) if (p.includes(t.name.toLowerCase())) ops.push({ op: 'applyTemplate', templateId: t.id })
   for (const t of FUNCTION_THEMES) {
     if (!p.includes(t.name.toLowerCase())) continue
     if (named.length) scope.forEach((id) => ops.push({ op: 'setTheme', sectionId: id, themeId: t.id }))

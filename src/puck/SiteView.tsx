@@ -35,7 +35,8 @@ export function SiteView({ initial, published }: { initial?: Data; published?: b
       // the real height of the sticky site header: pages fill exactly the rest of the screen, so no gap above and no peek of the next page below
       const navH = document.querySelector<HTMLElement>('.preview-page .site-nav')?.offsetHeight ?? 64
       document.querySelector<HTMLElement>('.preview-page')?.style.setProperty('--nav', `${navH}px`)
-      const secs = Array.from(document.querySelectorAll<HTMLElement>('.preview-page .sec'))
+      // sections of a template that is a flowing website keep their real width and height (they are not scaled to one screen)
+      const secs = Array.from(document.querySelectorAll<HTMLElement>('.preview-page .sec:not([data-flow])'))
       secs.forEach((e) => { e.style.zoom = ''; e.style.removeProperty('--z'); e.style.minHeight = '0px' })
       if (device === 'desktop') {
         const base = Math.max(1, window.innerWidth / 860)
@@ -61,7 +62,7 @@ export function SiteView({ initial, published }: { initial?: Data; published?: b
     const x = getExtra(data)
     const link = x.links.find((l) => l.id === id)
     if (!link || !x.rsvp.onlyOwn) return data
-    return { ...data, content: (data.content as any[]).filter((p) => p.type !== 'Event' || link.events.includes(p.props.id)) } as Data
+    return { ...data, content: (data.content as any[]).filter((p) => p.type !== 'Event' || p.props.info === 'yes' || link.events.includes(p.props.id)) } as Data
   }, [data])
   if (!data || !shown) return null
   return (

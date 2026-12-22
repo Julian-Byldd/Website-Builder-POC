@@ -1,16 +1,19 @@
 import type { Data } from '@measured/puck'
 import { FUNCTION_THEMES, THEMES, toneText } from '../data'
 import { templateKind } from '../types'
-import type { Tone } from '../types'
+import type { StarterPage, Tone } from '../types'
 import { config, newEvent } from './config'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** Whole-site actions on Puck's JSON, mirroring Website settings in the main editor. */
 const pages = (d: Data) => d.content as any[]
 
+/** A page a template added that is not an event (travel and stay, gifts and questions...). It has no RSVP and is not in the guest list. */
+export const isInfo = (p: any) => p?.type === 'Event' && p.props?.info === 'yes'
+
 const mapPages = (d: Data, fn: (item: any, eventIndex: number) => any): Data => {
   let i = 0
-  return { ...d, content: pages(d).map((it) => (it.type === 'Event' ? fn(it, i++) : it.type === 'Cover' ? fn(it, -1) : it)) } as Data
+  return { ...d, content: pages(d).map((it) => (it.type === 'Event' && !isInfo(it) ? fn(it, i++) : it.type === 'Cover' ? fn(it, -1) : it)) } as Data
 }
 const mapChildren = (it: any, fn: (c: any) => any) => ({ ...it, props: { ...it.props, content: (it.props.content ?? []).map(fn) } })
 
@@ -58,24 +61,99 @@ export function shapeEvent(it: any, mode: 'page' | 'sheet'): any {
   return { ...it, props: { ...rest, pageMode: 'page', content: base.map((c) => (c.type === 'Details' && details ? details : c)) } }
 }
 
-export function applyTemplate(d: Data, id: string): Data {
+const STYLE_RESET: Record<string, unknown> = { textSize: 100, inkColor: '', fontMode: 'theme', opacity: 100, anim: 'none', animDelay: 0, animDur: 0 }
+
+/**
+ * Switching template starts the page again from the template as it comes: what the AI added to the old look (pieces it composed or added) goes,
+ * and the couple's own pieces lose their custom text colour, size, font, opacity and animation. Names, dates, events and photos stay.
+ */
+export function freshForTemplate(it: any, prevTpl: string | undefined): any {
+  const kids: any[] = it.props?.content
+  if (!Array.isArray(kids)) return it
+  const prevWasLook = !!prevTpl && !THEMES.some((t) => t.id === prevTpl) // a look made by the AI, saved before its pieces were marked
+  const left = kids.filter((c) => !c.props?.aiMade && !(prevWasLook && it.type === 'Cover' && !c.props?.starter && ((c.props?.free === 'yes' && c.type !== 'Countdown') || c.type === 'EnvelopeIntro' || c.type === 'Particles')))
+  const clean = left.map((c) => {
+    if (c.props?.starter) return c
+    const reset = Object.entries(STYLE_RESET).filter(([k, v]) => k in (c.props ?? {}) && c.props[k] !== v)
+    return reset.length ? { ...c, props: { ...c.props, ...Object.fromEntries(reset) } } : c
+  })
+  return left.length === kids.length && clean.every((c, i) => c === kids[i]) ? it : { ...it, props: { ...it.props, content: clean } }
+}
+
+const ownArt = (v: unknown) => typeof v === 'string' && v.startsWith('/art/')
+
+/**
+ * A template can bring a picture for each kind of event (a bowl of haldi for the Haldi, a dhol for the Sangeet), found by a word in the event's name.
+ * A picture the couple chose themselves is left alone; one that came with a template is swapped for the new template's, or put back to the plain arch when the new template has none.
+ */
+export function artForEvent(it: any, tid: string): any {
+  if (it?.type !== 'Event' || isInfo(it)) return it
+  const art = THEMES.find((t) => t.id === tid)?.starter?.eventArt
+  const cur = it.props?.photo
+  const mine = ['arch', 'sea', 'mandala', 'marigold'].includes(cur) || ownArt(cur) || cur === undefined
+  if (!mine) return it
+  const name = `${it.props?.name ?? ''} ${it.props?.id ?? ''}`.toLowerCase()
+  const hit = art ? Object.entries(art).find(([k]) => name.includes(k.toLowerCase()))?.[1] : undefined
+  const next = hit ?? (ownArt(cur) ? 'arch' : cur)
+  return next === cur ? it : { ...it, props: { ...it.props, photo: next } }
+}
+
+/** Puts the template's own extra pages in (travel and stay, gifts and questions...) and takes the previous template's away. They sit above or below the event pages. */
+export function withPages(d: Data, tid: string): Data {
+  const all = pages(d)
+  const rest = all.filter((p) => !p.props?.starterPage)
+  const list: StarterPage[] = THEMES.find((t) => t.id === tid)?.starter?.pages ?? []
+  if (!list.length && rest.length === all.length) return d
+  const comps = config.components as Record<string, any>
+  const stamp = Date.now().toString(36)
+  const mine = list.map((pg, i) => ({
+    type: 'Event',
+    props: {
+      ...(comps.Event.defaultProps ?? {}), id: `info-${tid}-${i}`, name: pg.name, info: 'yes', infoPlace: pg.place, starterPage: tid, themeId: tid, bgMode: 'theme', bg: 'theme',
+      layout: 'text', align: 'left', spacing: 'comfortable', pageMode: 'page', show: 'yes', inMenu: 'yes', invite: 'everyone', ...(pg.props ?? {}),
+      content: pg.content.filter((b) => comps[b.type]).map((b, k) => ({ type: b.type, props: { ...(comps[b.type].defaultProps ?? {}), ...b.props, id: `${b.type}-${stamp}p${i}${k}`, show: 'yes', starter: tid } })),
+    },
+  }))
+  const at = rest.findIndex((p) => p.type === 'Cover')
+  const firstEv = rest.findIndex((p, i) => i > at && p.type === 'Event')
+  const lastEv = rest.reduce((a, p, i) => (p.type === 'Event' ? i : a), at)
+  const before = mine.filter((p) => p.props.infoPlace === 'before')
+  const after = mine.filter((p) => p.props.infoPlace !== 'before')
+  const out = [...rest]
+  out.splice(lastEv + 1, 0, ...after)
+  out.splice(firstEv >= 0 ? firstEv : at + 1, 0, ...before)
+  return { ...d, content: out } as Data
+}
+
+/** Answers the couple gave for one template (their own cover photo) are not carried to the next one. */
+export function forgetAnswers(it: any): any {
+  const ph = String(it?.props?.photo ?? '')
+  return /^(data:|https?:)/.test(ph) ? { ...it, props: { ...it.props, photo: 'arch' } } : it
+}
+
+export function applyTemplate(d0: Data, id: string): Data {
+  const prevTpl = (d0.root as any)?.props?.template as string | undefined
+  const switched = !!prevTpl && prevTpl !== id
+  const d = mapPages(d0, (it) => freshForTemplate(switched && it.type === 'Cover' ? forgetAnswers(it) : it, prevTpl))
   const mode = templateKind(THEMES.find((t) => t.id === id)) === 'scrapbook' ? 'sheet' : 'page'
   const preset = THEMES.find((t) => t.id === id)?.preset
   const out = mapPages(d, (it, i) => {
     // Switching template also drops any custom page colour or image, so the new template's colours show everywhere.
-    if (!preset) { const o = { ...it, props: { ...it.props, themeId: id, bgMode: 'theme', } }; return it.type === 'Cover' ? withStarter(o, id) : shapeEvent(o, mode) }
+    if (!preset) { const o = { ...it, props: { ...it.props, themeId: id, bgMode: 'theme', } }; return it.type === 'Cover' ? withStarter(o, id) : artForEvent(shapeEvent(o, mode), id) }
     if (it.type === 'Cover') {
       const { layout, align, spacing, headingSize } = preset.home
       return withStarter(mapChildren({ ...it, props: { ...it.props, themeId: id, bgMode: 'theme', layout, align, spacing } }, (c) => (c.type === 'Heading' && !c.props?.starter ? { ...c, props: { ...c.props, size: headingSize } } : c)), id)
     }
     const { layouts, align, spacing, headingSize, bg } = preset.event
-    return shapeEvent(mapChildren(
+    return artForEvent(shapeEvent(mapChildren(
       { ...it, props: { ...it.props, themeId: id, bgMode: 'theme', layout: layouts[i % layouts.length], align, spacing, bg } },
       (c) => (c.type === 'Heading' ? { ...c, props: { ...c.props, size: headingSize } } : c),
-    ), mode)
+    ), mode), id)
   })
-  const withOpen = withOpening(out, id)
-  return { ...withOpen, root: { ...withOpen.root, props: { ...(withOpen.root as any).props, template: id } } } as Data
+  const withOpen = withPages(withOpening(out, id), id)
+  const rp = (withOpen.root as any).props ?? {}
+  const extra = switched && rp.extra ? { ...rp.extra, story: undefined } : rp.extra
+  return { ...withOpen, root: { ...withOpen.root, props: { ...rp, template: id, ...(extra ? { extra } : {}) } } } as Data
 }
 
 /** The pieces of an envelope opening page: names above, the envelope in the middle, a hint under it. All placed freely, so each can be moved, resized or replaced. */
@@ -187,7 +265,27 @@ export function migrateCountdown(d: Data): Data {
     changed = true
     return { ...p, props: { ...p.props, content: next, syncMig: 2 } }
   })
-  return changed ? ({ ...d, content } as Data) : d
+  return tagOlderAiPieces(changed ? ({ ...d, content } as Data) : d)
+}
+
+/**
+ * One-time, for sites the AI designed before its pieces were tagged: if the site has looks made by the AI, the cover's loose pieces that don't belong to a template
+ * (stickers, cards, the opening animation, falling petals) are marked as AI-made, so "Use this template" clears them. Only marks; nothing is removed here.
+ */
+export function tagOlderAiPieces(d: Data): Data {
+  const rp: any = (d.root as any)?.props ?? {}
+  if (rp.aiTagged) return d
+  const used = (rp.customThemes ?? []).length > 0 || (!!rp.template && !THEMES.some((t) => t.id === rp.template))
+  const content = used ? pages(d).map((p) => {
+    if (p.type !== 'Cover') return p
+    const kids: any[] = p.props?.content ?? []
+    const next = kids.map((c) => {
+      const loose = !c.props?.starter && !c.props?.aiMade && ((c.props?.free === 'yes' && c.type !== 'Countdown') || c.type === 'EnvelopeIntro' || c.type === 'Particles')
+      return loose ? { ...c, props: { ...c.props, aiMade: 'yes' } } : c
+    })
+    return { ...p, props: { ...p.props, content: next } }
+  }) : (d as any).content
+  return { ...d, content, root: { ...d.root, props: { ...rp, aiTagged: 1 } } } as Data
 }
 
 /** A site made before the opening was a page keeps its envelope as a piece on the cover. Turn that into the opening page, so it can be edited like the rest. */
@@ -289,6 +387,7 @@ export function newEventFor(d: Data, name?: string): any {
   const sample = evs[evs.length - 1] ?? pages(d)[0]
   if (name && name.trim()) { ev.props.name = name.trim().slice(0, 60); ev.props.content[0].props.title = ev.props.name }
   ev.props.themeId = tid; ev.props.bgMode = 'theme'
+  Object.assign(ev.props, artForEvent(ev, tid).props)
   const kind = templateKind(theme)
   ev.props.pageMode = kind === 'scrapbook' ? 'sheet' : 'page'
   if (theme?.preset) {

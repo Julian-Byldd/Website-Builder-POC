@@ -1,8 +1,9 @@
 import type { Data } from '@measured/puck'
 import { DEFAULT_GUESTS, DEFAULT_LINKS, DEFAULT_RSVP, THEMES, themeOf } from './../data'
-import { shapeEvent, withOpening, withStarter } from './site'
+import { readForm, syncBound, writeForm } from './formSync'
+import { artForEvent, forgetAnswers, freshForTemplate, isInfo, shapeEvent, withOpening, withPages, withStarter } from './site'
 import { templateKind } from '../types'
-import type { AppState, Household, InviteLink, RsvpSettings, Section, Tone } from '../types'
+import type { AppState, Household, InviteLink, RsvpSettings, Section, StoryData, Tone } from '../types'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
@@ -19,6 +20,7 @@ export interface Extra {
   tone?: Tone
   links: InviteLink[]
   rsvp: RsvpSettings
+  story?: StoryData
 }
 
 export const defaultExtra = (): Extra => ({ slug: 'your-names', guests: structuredClone(DEFAULT_GUESTS), memories: [], photos: [], step: 1, templateId: 'rajwada', tone: 'classic', links: structuredClone(DEFAULT_LINKS), rsvp: structuredClone(DEFAULT_RSVP) })
@@ -39,7 +41,7 @@ const yes = (v: unknown) => v !== 'no'
 export function toState(d: Data): AppState {
   const x = getExtra(d)
   const sections: Section[] = (d.content as any[])
-    .filter((p) => p.type === 'Cover' || p.type === 'Event')
+    .filter((p) => p.type === 'Cover' || (p.type === 'Event' && !isInfo(p)))
     .map((p): Section => {
       const pr = p.props
       const isHome = p.type === 'Cover'
@@ -62,7 +64,7 @@ export function toState(d: Data): AppState {
     })
   return {
     mode: 'customise', step: x.step, slug: x.slug, guests: x.guests, memories: x.memories, photos: x.photos, links: x.links, rsvp: x.rsvp,
-    sections, selectedId: sections[1]?.id ?? 'cover', templateId: x.templateId, elSelected: null, tone: x.tone, device: 'desktop',
+    sections, selectedId: sections[1]?.id ?? 'cover', templateId: x.templateId, elSelected: null, tone: x.tone, device: 'desktop', story: readForm(d.content as any[], x.story),
   }
 }
 
@@ -93,7 +95,8 @@ function pageFor(s: Section): any {
       ],
     },
   }
-  return sheet ? shapeEvent(page, 'sheet') : page
+  const withArt = artForEvent(page, s.themeId)
+  return sheet ? shapeEvent(withArt, 'sheet') : withArt
 }
 
 /** Write the (possibly changed) AppState back into Puck's data, keeping everything the state doesn't describe. */
@@ -119,19 +122,27 @@ export function fromState(prev: Data, st: AppState): Data {
       : patchChild(patchChild(out, 'Details', { date: s.date, time: s.time, venue: s.venue, dress: s.dress }), 'Countdown', { date: s.date })
     return out
   })
+  const switched = !!st.templateId && st.templateId !== prevExtra.templateId // a new template: its answers (story, extra sections, cover photo) are asked again
   // choosing a template in Build brings its starter pieces (stickers, envelope...) onto the cover, and taking another one removes them again
   if (st.templateId && st.templateId !== prevExtra.templateId) {
     const mode = templateKind(THEMES.find((t) => t.id === st.templateId)) === 'scrapbook' ? 'sheet' : 'page'
     for (let i = 0; i < content.length; i++) {
-      if (content[i]?.type === 'Cover') content[i] = withStarter(content[i], st.templateId)
-      else if (content[i]?.type === 'Event') content[i] = shapeEvent(content[i], mode)
+      content[i] = freshForTemplate(content[i], prevExtra.templateId)
+      // answers given for the old template (the cover photo) start again on the new one
+      if (content[i]?.type === 'Cover') content[i] = withStarter(forgetAnswers(content[i]), st.templateId)
+      else if (content[i]?.type === 'Event') content[i] = artForEvent(shapeEvent(content[i], mode), st.templateId)
     }
   }
-  let pageList: any[] = [...(prev.content as any[]).filter((p) => p.type === 'Opening'), ...content]
-  if (st.templateId && st.templateId !== prevExtra.templateId) pageList = withOpening({ ...prev, content: pageList } as Data, st.templateId).content as any[]
-  const extra: Extra = { slug: st.slug, guests: st.guests, memories: st.memories, photos: st.photos, step: st.step, templateId: st.templateId, tone: st.tone, links: st.links ?? prevExtra.links, rsvp: st.rsvp ?? prevExtra.rsvp }
+  // pages a template added that are not events (travel, gifts...) are not in the form's list of sections: keep them, before or after the events
+  const infos = (prev.content as any[]).filter(isInfo)
+  const ci = content.findIndex((p) => p?.type === 'Cover')
+  const evs = content.filter((p, i) => i !== ci)
+  let pageList: any[] = [...(prev.content as any[]).filter((p) => p.type === 'Opening'), ...(ci >= 0 ? [content[ci]] : []), ...infos.filter((p) => p.props.infoPlace === 'before'), ...evs, ...infos.filter((p) => p.props.infoPlace !== 'before')]
+  if (st.templateId && st.templateId !== prevExtra.templateId) pageList = withPages(withOpening({ ...prev, content: pageList } as Data, st.templateId), st.templateId).content as any[]
+  pageList = writeForm(pageList, switched ? undefined : st.story, st.templateId)
+  const extra: Extra = { slug: st.slug, guests: st.guests, memories: st.memories, photos: st.photos, step: st.step, templateId: st.templateId, tone: st.tone, links: st.links ?? prevExtra.links, rsvp: st.rsvp ?? prevExtra.rsvp, story: switched ? undefined : st.story ?? prevExtra.story }
   const root: any = prev.root ?? { props: {} }
-  return { ...prev, root: { ...root, props: { ...(root.props ?? {}), extra, template: st.templateId ?? root.props?.template, tone: st.tone } }, content: pageList } as Data
+  return syncBound({ ...prev, root: { ...root, props: { ...(root.props ?? {}), extra, template: st.templateId ?? root.props?.template, tone: st.tone } }, content: pageList } as Data)
 }
 
 export { themeOf }

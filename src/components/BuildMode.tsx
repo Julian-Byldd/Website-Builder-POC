@@ -1,4 +1,5 @@
 'use client'
+import { useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { themeOf } from '../data'
 import { detailsProblem, stepDone } from '../details'
@@ -15,13 +16,23 @@ import { useSitePreview } from '../previewContext'
 const STEPS = ['Template', 'Wedding details', 'Events', 'Guests & memories']
 const noop = () => {}
 
-export function BuildMode({ state, api }: { state: AppState; api: Api }) {
+export function BuildMode({ state, api, device = 'desktop' }: { state: AppState; api: Api; device?: 'desktop' | 'mobile' }) {
   const sitePreview = useSitePreview()
   const hasIntro = useHasIntro()
   const n = state.step
   const done = stepDone(state)
   const problem = n === 2 ? detailsProblem(state) : null
   const count = done.filter(Boolean).length
+  // when a cover photo is added, scroll the live preview to where it shows (the "Save the date" polaroid, if the template has one)
+  const cover = state.sections.find((x) => x.kind === 'home')?.photo
+  const lastCover = useRef(cover)
+  useEffect(() => {
+    if (cover === lastCover.current) return
+    lastCover.current = cover
+    if (!cover || !/^(data:|https?:)/.test(cover)) return
+    const t = setTimeout(() => document.querySelector('.live .wc-polaroid')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 400)
+    return () => clearTimeout(t)
+  }, [cover])
 
   return (
     <main className="build">
@@ -70,9 +81,9 @@ export function BuildMode({ state, api }: { state: AppState; api: Api }) {
             <a onClick={() => api.setMode('customise')}>Customise this site →</a>
           </div>
           <div className="live-scroll">
-            <div className="live-zoom" style={themeOf(api.templateId()).vars as CSSProperties}>
-              {sitePreview ? sitePreview(state.sections, { device: 'desktop', idp: 'live-' }) : (
-                <Preview readOnly idp="live-" memories={state.memories} sections={state.sections} selectedId="" elSelected={null} device="desktop"
+            <div className={`live-zoom ${device}${device === 'desktop' && themeOf(api.templateId()).starter?.flow ? ' wide' : ''}`} style={themeOf(api.templateId()).vars as CSSProperties}>
+              {sitePreview ? (device === 'mobile' ? <div className="tpl-render mobile">{sitePreview(state.sections, { device, idp: 'live-' })}</div> : sitePreview(state.sections, { device, idp: 'live-' })) : (
+                <Preview readOnly idp="live-" memories={state.memories} sections={state.sections} selectedId="" elSelected={null} device={device}
                   onSelect={noop} onAdd={noop} onMove={noop} onShift={noop} onHide={noop} onPatch={noop} onPatchEl={noop} />
               )}
             </div>

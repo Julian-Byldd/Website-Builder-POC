@@ -99,3 +99,7 @@ A page of its own that guests see first and tap to open the site (the letter in 
 ```
 
 `EnvelopeButton` is the envelope that opens when the page is tapped. A template with `opening` replaces the old opening page; one without it removes it. The older `EnvelopeIntro` block on the cover still works for the animated intros (doors, curtain, kolam...) of the `inv-*` templates. A site that still has an `EnvelopeIntro` envelope on its cover is turned into an opening page when it is opened in the editor.
+
+## The reference folder
+
+`templates/reference/` holds templates that are **not offered** in the template pickers any more. They stay in the app so projects that already use one still open, and the AI looks at them as examples when it designs a new look or template (`/api/ai` and `/api/ai/template` read both folders). To show one again, move its file back into `templates/` and add its id to `SHOWN` in `src/data.ts`.

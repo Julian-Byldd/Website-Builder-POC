@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode } from 'react'
 import { timelineIcon, TIMELINE_ICONS } from './art'
 import { useBound } from './rsvpEnv'
 import { SCRAP_LABEL, SCRAP_NAMES, SCRAP_TYPE, makeScrapbook } from './scrapbook'
+import { JOURNAL_LABEL, JOURNAL_NAMES, JOURNAL_TYPE, makeJournal } from './journal'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type ElC = ComponentType<{ p: any; type: string; children: ReactNode }>
@@ -59,24 +60,6 @@ function Slideshow({ p }: { p: any }) {
 /** Wix-style content blocks. Each one is a normal page element: it can sit in the layout or float, resize, animate and be hidden like the rest. */
 export const makeBlocks = (El: ElC, elFields: Record<string, any>, elDefaults: Record<string, any>, imageField: any) => ({
   ...makeScrapbook(El, elFields, elDefaults, imageField),
-  Gallery: {
-    label: 'Photo gallery',
-    fields: {
-      images: arr('Pictures', { src: imageField, caption: t('Caption') }, { src: '', caption: '' }, 'caption'),
-      columns: radio('Columns', [['2', 2], ['3', 3], ['4', 4]]),
-      gap: { type: 'number' as const, label: 'Space between (px)', min: 0, max: 40 },
-      shape: radio('Shape', [['Square', 'square'], ['Rounded', 'rounded'], ['Round', 'circle']]),
-      ...elFields,
-    },
-    defaultProps: { images: [{ src: '', caption: '' }, { src: '', caption: '' }, { src: '', caption: '' }], columns: 3, gap: 10, shape: 'rounded', ...elDefaults },
-    render: (p: any) => (
-      <El p={p} type="gallery">
-        <div className={`blk-gal shape-${p.shape}`} style={{ gridTemplateColumns: `repeat(${p.columns ?? 3}, minmax(0, 1fr))`, gap: p.gap ?? 10 }}>
-          {(p.images ?? []).map((m: any, i: number) => <figure key={i}>{m.src ? <img src={m.src} alt={m.caption ?? ''} draggable={false} /> : <span>{p.puck?.isEditing ? 'Add picture' : ''}</span>}{m.caption && <figcaption>{m.caption}</figcaption>}</figure>)}
-        </div>
-      </El>
-    ),
-  },
   Slideshow: {
     label: 'Slideshow',
     fields: { images: arr('Pictures', { src: imageField, caption: t('Caption') }, { src: '', caption: '' }, 'caption'), seconds: { type: 'number' as const, label: 'Change every (seconds, 0 = manual)', min: 0, max: 20 }, height: { type: 'number' as const, label: 'Height (px)', min: 100, max: 1000, step: 10 }, ...elFields },
@@ -135,12 +118,6 @@ export const makeBlocks = (El: ElC, elFields: Record<string, any>, elDefaults: R
     defaultProps: { title: 'Our song', src: '', ...elDefaults },
     render: (p: any) => <El p={p} type="audio"><div className="blk-audio"><b>♪ {p.title}</b>{/^https?:\/\//.test(p.src ?? '') ? <audio src={p.src} controls preload="none" /> : <small>{p.puck?.isEditing ? 'Add an .mp3 address in the panel' : ''}</small>}</div></El>,
   },
-  Hashtag: {
-    label: 'Hashtag',
-    fields: { tag: t('Hashtag'), line: t('Line under it'), ...elFields },
-    defaultProps: { tag: '#AnkushWedsJennifer', line: 'Share your photos with us', ...elDefaults },
-    render: (p: any) => <El p={p} type="hashtag"><div className="blk-tag"><strong>{p.tag}</strong>{p.line && <span>{p.line}</span>}</div></El>,
-  },
   Card: {
     label: 'Card (picture + text)',
     fields: { src: imageField, title: t('Title'), text: ta('Text'), button: t('Button text (empty = none)'), href: t('Button link'), side: radio('Picture', [['On top', 'top'], ['On the left', 'left']]), ...elFields },
@@ -198,8 +175,10 @@ export const makeBlocks = (El: ElC, elFields: Record<string, any>, elDefaults: R
     defaultProps: { items: [{ number: '500', label: 'Guests' }, { number: '6', label: 'Functions' }, { number: '4', label: 'Days' }], ...elDefaults },
     render: (p: any) => <El p={p} type="stats2"><div className="blk-stats">{(p.items ?? []).map((m: any, i: number) => <div key={i}><b>{m.number}</b><span>{m.label}</span></div>)}</div></El>,
   },
+  // the website-style blocks (including Gallery and Hashtag, which can follow the form's photos and hashtag)
+  ...makeJournal(El, elFields, elDefaults, imageField),
 })
 
-export const BLOCK_NAMES = ['Gallery', 'Slideshow', 'Quote', 'Timeline', 'Faq', 'Social', 'Embed', 'Audio', 'Hashtag', 'Card', 'Callout', 'Ticker', 'Contact', 'Registry', 'IconList', 'Stats', ...SCRAP_NAMES]
-export const BLOCK_LABEL: Record<string, string> = { Gallery: 'Photo gallery', Slideshow: 'Slideshow', Quote: 'Quote', Timeline: 'Schedule', Faq: 'Questions', Social: 'Social links', Embed: 'Embed', Audio: 'Music', Hashtag: 'Hashtag', Card: 'Card', Callout: 'Callout', Ticker: 'Scrolling text', Contact: 'Contact', Registry: 'Gift registry', IconList: 'Icon list', Stats: 'Big numbers', ...SCRAP_LABEL }
-export const BLOCK_TYPE: Record<string, string> = { Gallery: 'gallery', Slideshow: 'slideshow', Quote: 'quote', Timeline: 'timeline', Faq: 'faq', Social: 'social', Embed: 'embed', Audio: 'audio', Hashtag: 'hashtag', Card: 'card', Callout: 'callout', Ticker: 'ticker', Contact: 'contact', Registry: 'registry', IconList: 'iconlist', Stats: 'stats2', ...SCRAP_TYPE }
+export const BLOCK_NAMES = ['Gallery', 'Slideshow', 'Quote', 'Timeline', 'Faq', 'Social', 'Embed', 'Audio', 'Hashtag', 'Card', 'Callout', 'Ticker', 'Contact', 'Registry', 'IconList', 'Stats', ...JOURNAL_NAMES, ...SCRAP_NAMES]
+export const BLOCK_LABEL: Record<string, string> = { Gallery: 'Photo gallery', Slideshow: 'Slideshow', Quote: 'Quote', Timeline: 'Schedule', Faq: 'Questions', Social: 'Social links', Embed: 'Embed', Audio: 'Music', Hashtag: 'Hashtag', Card: 'Card', Callout: 'Callout', Ticker: 'Scrolling text', Contact: 'Contact', Registry: 'Gift registry', IconList: 'Icon list', Stats: 'Big numbers', ...JOURNAL_LABEL, ...SCRAP_LABEL }
+export const BLOCK_TYPE: Record<string, string> = { Gallery: 'gallery', Slideshow: 'slideshow', Quote: 'quote', Timeline: 'timeline', Faq: 'faq', Social: 'social', Embed: 'embed', Audio: 'audio', Hashtag: 'hashtag', Card: 'card', Callout: 'callout', Ticker: 'ticker', Contact: 'contact', Registry: 'registry', IconList: 'iconlist', Stats: 'stats2', ...JOURNAL_TYPE, ...SCRAP_TYPE }

@@ -1,7 +1,7 @@
 import { NEW_EVENT_TEMPLATE, libFind, themeOf, toneText, withTemplate, THEMES } from './data'
 import { householdsFor, namesTitle, getDetails, autoSlug } from './details'
 import { moveItem } from './hooks'
-import type { AppState, El, Group, Household, Invite, InviteLink, RsvpSettings, Section, Tone } from './types'
+import type { AppState, El, Group, Household, Invite, InviteLink, RsvpSettings, Section, StoryData, Tone } from './types'
 import type { Op } from './ai'
 import { applyOps } from './ai'
 
@@ -28,6 +28,7 @@ export interface Api {
   setStep: (n: 1 | 2 | 3 | 4) => void
   setSlug: (s: string) => void
   setDetail: (p: Partial<{ p1: string; p2: string; weddingTitle: string; firstDay: string; lastDay: string; location: string; welcome: string; coverPhoto: string }>) => void
+  setStory: (p: Partial<StoryData>) => void
   addPhoto: (url: string) => void
   addMemory: (url: string) => void
   removeMemory: (i: number) => void
@@ -147,6 +148,7 @@ export function createApi(state: AppState, set: SetState, opts: { setMode?: (m: 
           ),
         }
       }),
+    setStory: (p) => set((st) => ({ ...st, story: { ...(st.story ?? {}), ...p } })),
     addPhoto: (url) => set((st) => ({ ...st, photos: [...st.photos, url] })),
     addMemory: (url) => set((st) => ({ ...st, memories: [...st.memories, url] })),
     removeMemory: (i) => set((st) => ({ ...st, memories: st.memories.filter((_, k) => k !== i) })),
@@ -189,7 +191,7 @@ export function createApi(state: AppState, set: SetState, opts: { setMode?: (m: 
     resetStyle: (id) =>
       upd(id, (s) => ({ ...s, layout: s.kind === 'home' ? 'text' : 'right', align: 'left', spacing: 'comfortable', bg: 'theme', bgMode: 'theme', headingSize: s.kind === 'home' ? 'l' : 'm' })),
     applyThemeAll: (themeId) => set((st) => ({ ...st, templateId: THEMES.some((t) => t.id === themeId) ? themeId : st.templateId, sections: st.sections.map((s) => ({ ...s, themeId, bgMode: 'theme' as const })) })),
-    applyTemplate: (id) => set((st) => ({ ...st, templateId: id, sections: withTemplate(st.sections, id) })),
+    applyTemplate: (id) => set((st) => ({ ...st, templateId: id, sections: withTemplate(st.sections, id), ...(id !== (st.templateId ?? st.sections[0]?.themeId) ? { step: 2 as const } : {}) })),
     templateId: () => state.templateId ?? state.sections[0]?.themeId ?? 'rajwada',
     applyStyleToAll: (id) =>
       set((st) => {

@@ -1,6 +1,6 @@
 /** Themed placeholder "photos" (SVG) so the preview never shows broken images. Uploaded photos are data URLs. */
 export function PhotoArt({ src }: { src: string }) {
-  if (src.startsWith('data:') || src.startsWith('http')) {
+  if (src.startsWith('data:') || src.startsWith('http') || src.startsWith('/')) {
     return <img className="photo-img" src={src} alt="" />
   }
   return (

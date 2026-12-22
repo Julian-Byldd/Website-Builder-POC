@@ -1,27 +1,30 @@
 import type { Tone, AppState, El, ElType, Household, InviteLink, RsvpSettings, Section, Theme } from './types'
 import rajwada from '../templates/rajwada.json'
-import sheeshMahal from '../templates/sheesh-mahal.json'
-import linen from '../templates/linen.json'
-import mehfil from '../templates/mehfil.json'
-import aangan from '../templates/aangan.json'
-import amalfi from '../templates/amalfi.json'
-import invRoyal from '../templates/inv-royal.json'
+import sheeshMahal from '../templates/reference/sheesh-mahal.json'
+import linen from '../templates/reference/linen.json'
+import mehfil from '../templates/reference/mehfil.json'
+import aangan from '../templates/reference/aangan.json'
+import amalfi from '../templates/reference/amalfi.json'
+import invRoyal from '../templates/reference/inv-royal.json'
 import invTemple from '../templates/inv-temple.json'
-import invMehndi from '../templates/inv-mehndi.json'
-import invBotanical from '../templates/inv-botanical.json'
-import invMinimal from '../templates/inv-minimal.json'
-import invBoho from '../templates/inv-boho.json'
-import invCelestial from '../templates/inv-celestial.json'
-import invTropical from '../templates/inv-tropical.json'
-import invDeco from '../templates/inv-deco.json'
-import gardenTuscany from '../templates/garden-tuscany.json'
-import gardenSantorini from '../templates/garden-santorini.json'
-import gardenJaipur from '../templates/garden-jaipur.json'
-import gardenProvence from '../templates/garden-provence.json'
+import invMehndi from '../templates/reference/inv-mehndi.json'
+import invBotanical from '../templates/reference/inv-botanical.json'
+import invMinimal from '../templates/reference/inv-minimal.json'
+import invBoho from '../templates/reference/inv-boho.json'
+import invCelestial from '../templates/reference/inv-celestial.json'
+import invTropical from '../templates/reference/inv-tropical.json'
+import invDeco from '../templates/reference/inv-deco.json'
+import gardenTuscany from '../templates/reference/garden-tuscany.json'
+import gardenSantorini from '../templates/reference/garden-santorini.json'
+import gardenJaipur from '../templates/reference/garden-jaipur.json'
+import gardenProvence from '../templates/reference/garden-provence.json'
+import watercolour from '../templates/watercolour.json'
 
 // Whole-site templates live in /templates/*.json (one file each). The API at /api/templates serves the same folder,
 // so a template dropped in there shows up in the editor without a code change.
-export const THEMES: Theme[] = [rajwada, sheeshMahal, linen, mehfil, aangan, amalfi, invRoyal, invTemple, invMehndi, invBotanical, invMinimal, invBoho, invCelestial, invTropical, invDeco, gardenTuscany, gardenSantorini, gardenJaipur, gardenProvence].map((t) => ({ ...t })) as unknown as Theme[]
+/** The templates people can pick. The others stay in templates/reference/: projects already on them still open, and the AI copies from them, but they are not offered. */
+const SHOWN = ['rajwada', 'inv-temple', 'watercolour']
+export const THEMES: Theme[] = [rajwada, sheeshMahal, linen, mehfil, aangan, amalfi, invRoyal, invTemple, invMehndi, invBotanical, invMinimal, invBoho, invCelestial, invTropical, invDeco, gardenTuscany, gardenSantorini, gardenJaipur, gardenProvence, watercolour].map((t) => ({ ...t, ...(SHOWN.includes(t.id) ? {} : { hidden: true }) })) as unknown as Theme[]
 
 export const INVITE_LABEL = { everyone: 'Everyone', family: 'Family only', friends: 'Friends only', party: 'Wedding party' } as const
 export const HOUSEHOLDS = { everyone: 6, family: 3, friends: 4, party: 2 } as const
@@ -51,7 +54,15 @@ export function registerCustomThemes(list: Theme[] | undefined) {
   if (changed) themeListeners.forEach((f) => f())
 }
 /** The looks made by the AI assistant for this site (they sit in ALL_THEMES after the built-in templates and function themes). */
+/** The templates offered in pickers and to the AI (everything in THEMES except the reference ones). */
+export const shownThemes = (): Theme[] => THEMES.filter((t) => !t.hidden)
 export const customThemes = (): Theme[] => ALL_THEMES.filter((t) => !THEMES.some((x) => x.id === t.id) && !FUNCTION_THEMES.some((x) => x.id === t.id))
+/** Takes a look made by the AI out of the lists (it was deleted from the site). */
+export function forgetCustomTheme(id: string) {
+  const i = ALL_THEMES.findIndex((x) => x.id === id)
+  if (i >= 0 && !THEMES.some((x) => x.id === id)) ALL_THEMES.splice(i, 1)
+  themeListeners.forEach((f) => f())
+}
 export const themeOf = (id: string) => ALL_THEMES.find((t) => t.id === id) ?? THEMES[0]
 
 export const ADD_MIME = 'application/x-wb-add'

@@ -4,6 +4,7 @@ import { siteHost } from '../../domain'
 import { readImage } from '../../image'
 import type { AppState, InviteLink } from '../../types'
 import type { Api } from '../../App'
+import { MoodboardPicker } from '../../puck/config'
 import { fmtLong, readReplies, rsvpClosed } from '../../puck/rsvpEnv'
 
 const SUGGESTED_GROUPS = ['Extended family', 'Neighbours']
@@ -325,6 +326,7 @@ function Memories({ state, api }: { state: AppState; api: Api }) {
         ))}
       </div>
       <label className="btn upload">Upload photos<input type="file" accept="image/*" multiple hidden onChange={(e) => addMemories(e.target.files)} /></label>
+      <MoodboardPicker onPick={(src) => api.addMemory(src)} />
     </div>
   )
 }

@@ -8,8 +8,9 @@ import { TemplateThumb } from './TemplateParts'
 /** Website settings panel, shared by the main editor and the Puck prototype so they stay identical. */
 export interface Row { id: string; name: string; themeId: string }
 
-export function SettingsPanel({ template, tone, rows, initialTheme, onBrowse, onTone, onThemeAll }: {
+export function SettingsPanel({ template, tone, rows, initialTheme, onBrowse, onTone, onThemeAll, chrome, onChrome }: {
   template: string; tone: Tone | null; rows: Row[]; initialTheme?: string | null; onBrowse: () => void; onTone: (t: Tone) => void; onThemeAll: (themeId: string) => void
+  chrome?: Record<string, string>; onChrome?: (k: string, v: string) => void
 }) {
   const [all, setAll] = useState(false)
   const current = themeOf(template)
@@ -40,6 +41,23 @@ export function SettingsPanel({ template, tone, rows, initialTheme, onBrowse, on
           ))}
         </div>
         <p className="ws-note">Rewrites the welcome on every page in this voice.</p>
+        {onChrome && (
+          <div id="ws-chrome">
+            <p className="ws-label">Menu, RSVP section &amp; footer</p>
+            {([
+              ['navRsvp', 'Menu RSVP button', 'RSVP'],
+              ['rsvpEyebrow', 'RSVP section · small line', 'Kindly reply'],
+              ['rsvpTitle', 'RSVP section · heading', 'Will you celebrate with us?'],
+              ['rsvpMeta', 'RSVP section · text', 'One reply covers every celebration you’re invited to.'],
+              ['rsvpButton', 'RSVP section · button', 'RSVP'],
+              ['footerMain', 'Footer · main line', 'Made with love by …'],
+              ['footerLine', 'Footer · small line', 'Made with love'],
+            ] as const).map(([k, l, ph]) => (
+              <label key={k} className="ws-field"><span>{l}</span><input className="input" value={chrome?.[k] ?? ''} placeholder={ph} onChange={(e) => onChrome(k, e.target.value)} /></label>
+            ))}
+            <p className="ws-note">Leave a box empty to use the template’s wording.</p>
+          </div>
+        )}
       </div>
       {all && <ThemeAllModal initial={initialTheme ?? undefined} rows={rows} onApply={onThemeAll} onClose={() => setAll(false)} />}
     </aside>

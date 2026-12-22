@@ -146,7 +146,7 @@ export function applyPuckOps(data: any, ops: PuckOp[]): { data: any; done: strin
         if (!targets.length) { bad('unknown page'); break }
         const props = clean(c.fields, o.props ?? {})
         map(o.pageId, (p) => {
-          const item: any = { type: o.block, props: { ...structuredClone(c.defaultProps ?? {}), ...props, id: rid(o.block) } }
+          const item: any = { type: o.block, props: { ...structuredClone(c.defaultProps ?? {}), ...props, id: rid(o.block), aiMade: 'yes' } }
           const list = p.props.content ?? []
           let extraP: Record<string, unknown> = {}
           // On an illustrated card page everything is placed freely, so a new piece goes under the last one instead of behind the artwork
@@ -211,7 +211,7 @@ export function applyPuckOps(data: any, ops: PuckOp[]): { data: any; done: strin
           if (b && !b.anim) b.anim = b.animate ?? b.animation
           const c = comps()[b?.block]
           if (!c || !blockNames().includes(b.block)) { skipped.push(`composePage: unknown block ${String(b?.block).slice(0, 30)}`); return }
-          const props: Record<string, unknown> = { ...structuredClone(c.defaultProps ?? {}), ...clean(c.fields, b.props ?? {}), id: rid(b.block) }
+          const props: Record<string, unknown> = { ...structuredClone(c.defaultProps ?? {}), ...clean(c.fields, b.props ?? {}), id: rid(b.block), aiMade: 'yes' }
           const isIntro = b.block === 'EnvelopeIntro' || b.block === 'Particles'
           if (!isIntro) {
             const y = Math.round(num(b.y, -200, 8000, 0)), w = Math.round(num(b.width, 4, 100, 30) * 10) / 10
