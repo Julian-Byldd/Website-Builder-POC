@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { downloadTemplate } from '../templates'
 import type { ReactNode } from 'react'
 import { ALL_THEMES, THEMES, withTemplate } from '../data'
 import { KIND_LABEL, KIND_NOTE, templateKind } from '../types'
@@ -135,7 +134,6 @@ export function TemplateCard({ t, on, onUse, onView, useLabel, onLabel, disableO
         <div className="sw">{t.swatch.map((c) => <i key={c} style={{ background: c }} />)}</div>
         <div className="trow">
           {onView && <button className="icon round" title="Preview with your content" onClick={onView}>👁</button>}
-          {t.aiCreated && <button className="icon round" title="Download this template as a file" onClick={() => downloadTemplate(t)}>⬇</button>}
           {onDelete && (t.aiCreated || t.category === 'AI looks') && <button className="icon round" title={on ? 'Delete this template (in use: your site goes back to Rajwada)' : 'Delete this template (made by the AI)'} onClick={onDelete}>🗑</button>}
           <button className="btn grow" disabled={on && disableOn} onClick={onUse}>{on ? onLabel : useLabel}</button>
         </div>
