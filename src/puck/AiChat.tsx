@@ -29,7 +29,7 @@ const IDEAS = [
 import { applyTemplate, currentTemplate } from './site'
 import { THEMES } from '../data'
 import { templateKind } from '../types'
-import { downloadTemplate, loadTemplates } from '../templates'
+import { loadTemplates } from '../templates'
 const tplInfo = (d: any) => { const id = currentTemplate(d); const t = THEMES.find((x) => x.id === id); return { id, name: t?.name ?? id, kind: templateKind(t), eventsAre: templateKind(t) === 'scrapbook' ? 'listed in the Details tap sticker, not separate pages' : 'sections of the site' } }
 export function AiChat() {
   const getPuck = useGetPuck()
@@ -179,7 +179,6 @@ export function AiChat() {
                 <p>{m.text}</p>
                 {m.done && m.done.length > 0 && <ul>{m.done.map((d, k) => <li key={k}>{d}</li>)}</ul>}
                 {m.tpl && <button className="ai-undo" style={{ marginRight: 6 }} onClick={() => useTemplate(i, m.tpl as string)}>Use this template</button>}
-                {m.tpl && <button className="ai-undo" style={{ marginRight: 6 }} onClick={() => { const t = THEMES.find((x) => x.id === m.tpl); if (t) downloadTemplate(t) }}>Download JSON</button>}
                 {!!m.skipped && <small>Skipped {m.skipped} invalid change{m.skipped === 1 ? '' : 's'}.</small>}
                 {m.done && m.done.length > 0 && <button className="ai-undo" disabled={m.undone} onClick={() => undo(i)}>{m.undone ? 'Undone' : 'Undo'}</button>}
                 {m.offline && <small>Offline mode: no AI key on the server, so simple keyword rules were used.</small>}
