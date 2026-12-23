@@ -15,12 +15,12 @@ import { Garland, MapArt, Sketch, ThemeDeco, decoItems } from '../components/Dec
 import type { DecoMap, DecoOverride } from '../components/Decor'
 import { contrast } from '../color'
 import { SiteNav } from '../components/SiteNav'
-import { RsvpButton } from './RsvpDialog'
+import { RsvpButton, RsvpForm } from './RsvpDialog'
 import { OpeningView, SheetPreview, Typed, STICKER_IDS, stickerComponent } from './scrapbook'
 import { INTRO_KINDS } from './art'
 import { templateKind } from '../types'
 import { canonOf, makeWide, settleView } from './device'
-import { fmtLong, useBound, useRsvpEnv } from './rsvpEnv'
+import { fmtLong, rsvpClosed, useBound, useRsvpEnv } from './rsvpEnv'
 import { projectToken, pullProject } from '../projectSync'
 import { listAiImages } from './aiImages'
 import type { AiImage } from './aiImages'
@@ -1337,7 +1337,14 @@ function SiteFoot({ style, flow, c }: { style: CSSProperties; flow: boolean; c: 
 function SiteNavLive({ style, rsvpLabel }: { style: CSSProperties; rsvpLabel?: string }) {
   const env = useRsvpEnv()
   const links = env?.nav?.length ? env.nav : SUGGESTED_EVENTS.map((e) => ({ id: e.id, name: e.name }))
-  return <SiteNav style={style} links={links} mono={env?.mono} rsvpLabel={rsvpLabel} />
+  const [open, setOpen] = useState(false)
+  const closed = !!env && rsvpClosed(env.rsvp)
+  return (
+    <>
+      <SiteNav style={style} links={links} mono={env?.mono} rsvpLabel={closed ? 'RSVP closed' : rsvpLabel} onRsvp={env && !closed ? () => setOpen(true) : undefined} />
+      {open && env && <RsvpForm onClose={() => setOpen(false)} />}
+    </>
+  )
 }
 const NAV = SUGGESTED_EVENTS.map((e) => e.name)
 const dates = SUGGESTED_EVENTS.map((e) => e.date).sort()
