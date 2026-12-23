@@ -846,16 +846,6 @@ function Templates() {
   return (
     <div className="scroll">
       <p className="hint">Your details stay when you switch.</p>
-      <button className="btn wide" title="Downloads a template file of this cover: its stickers, card, tap stickers and animations" onClick={() => {
-        const name = window.prompt('Name this template', 'My cover')
-        if (!name) return
-        const t = exportTemplate(canonOf(data), name)
-        const a = document.createElement('a')
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(t, null, 1)], { type: 'application/json' }))
-        a.download = `${t.id}.json`
-        a.click()
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000)
-      }}>⬇ Save this cover as a template file</button>
       <KindGroups list={all} grid={false} render={(t) => (
         <TemplateCard key={t.id} t={t} on={t.id === current} useLabel="Use this template" onLabel="In use" disableOn onUse={() => use(t.id)} onView={() => setView(t.id)} onDelete={() => removeAiTemplate(t, t.id === current, data, (d) => dispatch({ type: 'setData', data: d }))} />
       )} />
