@@ -34,7 +34,7 @@ async function post<T>(url: string, body: unknown): Promise<T> {
 
 /** Pictures go to the server's moodboard folder; the board only keeps their short address. */
 async function uploadImage(file: File): Promise<string> {
-  const fd = new FormData(); fd.append('file', file)
+  const fd = new FormData(); fd.append('file', file); fd.append('projectId', projectToken())
   const r = await fetch('/api/moodboard/upload', { method: 'POST', body: fd })
   const j = await r.json().catch(() => ({}))
   if (!r.ok || !j.url) throw new Error(j.error || 'Could not upload the picture.')

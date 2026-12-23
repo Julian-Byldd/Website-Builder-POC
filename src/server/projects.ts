@@ -20,7 +20,8 @@ export interface ProjectPatch {
 }
 
 export const TOKEN = /^[a-f0-9]{32,64}$/
-const idOf = (token: string) => createHash('sha256').update(token).digest('hex')
+/** The id a project is stored under (a hash of its secret token). Pictures carry the same id, so they can be matched to their project. */
+export const idOf = (token: string) => createHash('sha256').update(token).digest('hex')
 const fdir = () => path.join(process.cwd(), '.data', 'projects')
 
 /** Mongo documents may not hold keys that start with "$"; the saved site data never does, but a bad upload must not crash the save. */

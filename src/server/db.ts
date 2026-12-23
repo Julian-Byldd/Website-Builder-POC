@@ -16,6 +16,7 @@ export function db(): Promise<Db> {
     const d = client.db(process.env.MONGODB_DB || undefined) // the database named in the URI, else "test" unless MONGODB_DB is set
     // a few indexes; the collections themselves are created on first write
     await d.collection('projects').createIndex({ updatedAt: -1 })
+    await d.collection('images').createIndex({ project: 1, createdAt: -1 })
     return d
   })().catch((e) => { g.__wbMongo = undefined; throw e })
   return g.__wbMongo
