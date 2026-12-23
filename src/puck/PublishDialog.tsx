@@ -7,6 +7,7 @@ import { fmtLong } from './rsvpEnv'
 import { autoSlug, getDetails, siteSlug, slugStatus } from '../details'
 import { siteHost, siteUrl } from '../domain'
 import { useTemplates } from '../useTemplates'
+import { withMyTemplates } from '../templates'
 import { projectToken, pushProject } from '../projectSync'
 
 export interface Published { slug: string; url: string; at: string }
@@ -45,7 +46,7 @@ export function PublishDialog({ data, onClose, onPublished }: { data: Data; onCl
     setPhase('busy'); setErr('')
     try {
       try { localStorage.setItem('wb-puck-v4', JSON.stringify(data)) } catch { /* too large */ }
-      const r = await fetch('/api/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, data, key: publishKey() }) })
+      const r = await fetch('/api/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, data: withMyTemplates(data), key: publishKey() }) })
       const j = await r.json()
       if (!r.ok) { setErr(j.error || 'Could not publish.'); setPhase('ready'); return }
       const p: Published = { slug, url: j.url, at: new Date().toISOString() }

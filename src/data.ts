@@ -57,8 +57,11 @@ export function registerCustomThemes(list: Theme[] | undefined) {
 /** The templates offered in pickers and to the AI (everything in THEMES except the reference ones). */
 export const shownThemes = (): Theme[] => THEMES.filter((t) => !t.hidden)
 export const customThemes = (): Theme[] => ALL_THEMES.filter((t) => !THEMES.some((x) => x.id === t.id) && !FUNCTION_THEMES.some((x) => x.id === t.id))
+/** Looks deleted in this session: they are also taken out of the site's saved list the next time it is saved. */
+export const deletedLooks = new Set<string>()
 /** Takes a look made by the AI out of the lists (it was deleted from the site). */
 export function forgetCustomTheme(id: string) {
+  deletedLooks.add(id)
   const i = ALL_THEMES.findIndex((x) => x.id === id)
   if (i >= 0 && !THEMES.some((x) => x.id === id)) ALL_THEMES.splice(i, 1)
   themeListeners.forEach((f) => f())

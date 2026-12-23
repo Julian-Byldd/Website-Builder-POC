@@ -205,3 +205,87 @@ export function syncBound(d: Data): Data {
   const content = eachBlock(d.content as any[], (c) => syncProps(c, env), true)
   return content.some((pg, i) => pg !== (d.content as any[])[i]) ? ({ ...d, content } as Data) : d
 }
+
+/**
+ * The other way round from syncBound: words a person typed over by hand in Customise (the names, the welcome words, the hashtag, the cover photo)
+ * are written back to where Build keeps them, so the forms show them when you switch to Build. The piece then follows the form again.
+ */
+export function pullBack(d: Data): Data {
+  const content = d.content as any[]
+  const ci = content.findIndex((p) => p?.type === 'Cover')
+  const cover = content[ci]
+  if (!THEMES.find((t) => t.id === cover?.props?.themeId)?.starter?.flow) return d
+  const env = envOf(d)
+  let heading: string | undefined, welcome: string | undefined, hashtag: string | undefined, photo: string | undefined
+  const fix = (c: any) => {
+    const p = c.props
+    let q = p
+    const set = (k: string, v: any) => { if (q === p) q = { ...p }; q[k] = v }
+    const take = (kind: string, field: string, sample: any): boolean => {
+      const cur = p[field]
+      if (typeof cur !== 'string' || cur === sample) return false
+      if (kind === 'names' && cur.trim()) heading = cur
+      else if (kind === 'story') welcome = cur
+      else if (kind === 'hashtag') hashtag = cur
+      else return false
+      return true
+    }
+    if (Array.isArray(p.binds)) {
+      const binds = p.binds.map((b: any) => (take(b.bind, b.field, b.sample) ? { ...b, sample: p[b.field] } : b))
+      if (binds.some((b: any, i: number) => b !== p.binds[i])) set('binds', binds)
+    } else if (p.bind && take(p.bind, p.bindField || 'text', p.bindSample)) set('bindSample', p[p.bindField || 'text'])
+    if (c.type === 'SaveDate' && realPhoto(p.photo) && p.photo !== p.photoSample && p.photo !== env.coverPhoto) { photo = p.photo; set('photoSample', p.photo) }
+    return q === p ? c : { ...c, props: q }
+  }
+  const pages = content.map((pg) => {
+    if (!pg || !(pg.type === 'Cover' || pg.props?.info === 'yes')) return pg
+    const kids: any[] = pg.props?.content ?? []
+    const next = kids.map((c) => (c.props && (c.props.bind || Array.isArray(c.props.binds) || c.type === 'SaveDate') ? fix(c) : c))
+    return next.some((c, i) => c !== kids[i]) ? { ...pg, props: { ...pg.props, content: next } } : pg
+  })
+  if (heading === undefined && welcome === undefined && hashtag === undefined && photo === undefined && pages.every((p, i) => p === content[i])) return d
+  // the cover's own title and welcome (hidden behind the template's pieces) are what the form reads
+  const kids: any[] = pages[ci].props.content ?? []
+  const cov = { ...pages[ci], props: { ...pages[ci].props, ...(photo ? { photo } : {}), content: kids.map((c) => (c.type === 'Heading' && heading !== undefined ? { ...c, props: { ...c.props, title: heading } } : c.type === 'Welcome' && welcome !== undefined ? { ...c, props: { ...c.props, text: welcome } } : c)) } }
+  const out: any = { ...d, content: pages.map((p, i) => (i === ci ? cov : p)) }
+  if (hashtag !== undefined) {
+    const extra = (d.root as any)?.props?.extra ?? {}
+    out.root = { ...d.root, props: { ...(d.root as any)?.props, extra: { ...extra, story: { ...(extra.story ?? {}), hashtag } } } }
+  }
+  return out as Data
+}
+
+/**
+ * An event page's name (the list on the left, the page settings on the right) and its countdown follow what is typed on the page itself:
+ * change the heading in the middle and the page is renamed; change the date in the details and the countdown counts to it.
+ * `nameSeen` / `dateSeen` remember the last value that was carried over, so a change made on the left or the right is not undone.
+ */
+export function pullEvents(d: Data): Data {
+  const content = d.content as any[]
+  let changed = false
+  const out = content.map((pg) => {
+    if (!pg || pg.type !== 'Event') return pg
+    const kids: any[] = pg.props?.content ?? []
+    const h = kids.find((c) => c.type === 'Heading')
+    const det = kids.find((c) => c.type === 'Details')
+    let props = pg.props
+    let nk = kids
+    const title = typeof h?.props?.title === 'string' ? h.props.title.trim() : undefined
+    if (title !== undefined) {
+      if (props.nameSeen === undefined) { props = { ...props, nameSeen: title }; changed = true }
+      else if (title !== props.nameSeen) { props = { ...props, nameSeen: title, ...(title ? { name: title } : {}) }; changed = true }
+    }
+    const date = det?.props?.date
+    if (typeof date === 'string') {
+      if (props.dateSeen === undefined) { props = { ...props, dateSeen: date }; changed = true }
+      else if (date !== props.dateSeen) {
+        props = { ...props, dateSeen: date }
+        nk = nk.map((c) => (c.type === 'Countdown' ? { ...c, props: { ...c.props, date } } : c))
+        changed = true
+      }
+    }
+    if (props === pg.props) return pg
+    return { ...pg, props: { ...props, content: nk } }
+  })
+  return changed ? ({ ...d, content: out } as Data) : d
+}

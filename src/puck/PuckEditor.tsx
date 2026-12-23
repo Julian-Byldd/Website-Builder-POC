@@ -20,7 +20,7 @@ import { createApi } from '../api'
 import { PreviewCtx } from '../previewContext'
 import type { SitePreview } from '../previewContext'
 import { fromState, toState } from './adapter'
-import { syncBound } from './formSync'
+import { pullBack, pullEvents, syncBound } from './formSync'
 import { keyOf, locate, movesKey } from './pieces'
 import { canonOf, inDesktopView, needsView, settleView, toDesktopView } from './device'
 import { setRsvpEnv } from './rsvpEnv'
@@ -651,7 +651,7 @@ function TopBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
   const setDevice = (m: boolean) => setWidth(m ? 390 : 1280)
   // pieces that follow the forms show their latest value in the panel too (see syncBound)
   useEffect(() => {
-    const n = syncBound(appState.data as any)
+    const n = syncBound(pullBack(pullEvents(appState.data as any)))
     if (n !== (appState.data as any)) dispatch({ type: 'setData', data: n } as any)
   }, [appState.data, dispatch])
   useEffect(() => { if (mode === 'customise') zoomTo100() }, [mode])

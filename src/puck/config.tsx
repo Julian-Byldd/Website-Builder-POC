@@ -22,6 +22,8 @@ import { templateKind } from '../types'
 import { canonOf, makeWide, settleView } from './device'
 import { fmtLong, useBound, useRsvpEnv } from './rsvpEnv'
 import { projectToken, pullProject } from '../projectSync'
+import { listAiImages } from './aiImages'
+import type { AiImage } from './aiImages'
 
 /* The markup and class names below mirror components/Preview.tsx so a page looks the same in both editors. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -1102,6 +1104,19 @@ export function MoodboardPicker({ onPick }: { onPick: (src: string) => void }) {
     </>
   )
 }
+/** The pictures of the AI assistant for this project: photos uploaded in the chat, pictures it generated and the crops it made from your photos. */
+export function AiPicturePicker({ onPick }: { onPick: (src: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const [list, setList] = useState<AiImage[] | null>(null)
+  return (
+    <>
+      <button type="button" className="btn wide" onClick={async () => { const o = !open; setOpen(o); if (o) setList(await listAiImages()) }}>{open ? 'Hide AI pictures' : 'Pick from your AI pictures'}</button>
+      {open && (list === null ? <small>Looking…</small> : list.length === 0 ? <small>No AI pictures yet. In the ✦ assistant, use + to upload a photo or generate one.</small> : (
+        <div className="mb-grid">{list.map((m) => <button type="button" key={m.id} title={m.prompt || (m.source === 'upload' ? 'Your photo' : 'From your photos')} onClick={() => { onPick(m.url); setOpen(false) }}><img src={m.url} alt={m.prompt ?? ''} /></button>)}</div>
+      ))}
+    </>
+  )
+}
 /** Picture field: choose a file (it is shrunk and kept inside the site), pick one from the moodboard, or paste an address. */
 const imageField = {
   type: 'custom' as const,
@@ -1111,6 +1126,7 @@ const imageField = {
       {value && <img src={value} alt="" />}
       <label className="btn wide">{value ? 'Change picture' : 'Choose a picture'}<input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) onChange(await readImage(f)) }} /></label>
       <MoodboardPicker onPick={onChange} />
+      <AiPicturePicker onPick={onChange} />
       <input type="text" placeholder="…or paste an image address" value={value?.startsWith('data:') ? '' : value ?? ''} onChange={(e) => onChange(e.target.value)} />
       {value && <button type="button" className="btn wide" onClick={() => onChange('')}>Remove picture</button>}
     </div>

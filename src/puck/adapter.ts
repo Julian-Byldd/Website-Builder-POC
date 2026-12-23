@@ -1,5 +1,5 @@
 import type { Data } from '@measured/puck'
-import { DEFAULT_GUESTS, DEFAULT_LINKS, DEFAULT_RSVP, THEMES, themeOf } from './../data'
+import { DEFAULT_GUESTS, DEFAULT_LINKS, DEFAULT_RSVP, THEMES, deletedLooks, themeOf } from './../data'
 import { readForm, syncBound, writeForm } from './formSync'
 import { artForEvent, forgetAnswers, freshForTemplate, isInfo, shapeEvent, withOpening, withPages, withStarter } from './site'
 import { templateKind } from '../types'
@@ -142,7 +142,7 @@ export function fromState(prev: Data, st: AppState): Data {
   pageList = writeForm(pageList, switched ? undefined : st.story, st.templateId)
   const extra: Extra = { slug: st.slug, guests: st.guests, memories: st.memories, photos: st.photos, step: st.step, templateId: st.templateId, tone: st.tone, links: st.links ?? prevExtra.links, rsvp: st.rsvp ?? prevExtra.rsvp, story: switched ? undefined : st.story ?? prevExtra.story }
   const root: any = prev.root ?? { props: {} }
-  return syncBound({ ...prev, root: { ...root, props: { ...(root.props ?? {}), extra, template: st.templateId ?? root.props?.template, tone: st.tone } }, content: pageList } as Data)
+  return syncBound({ ...prev, root: { ...root, props: { ...(root.props ?? {}), ...(Array.isArray(root.props?.customThemes) && root.props.customThemes.some((x: any) => deletedLooks.has(x?.id)) ? { customThemes: root.props.customThemes.filter((x: any) => !deletedLooks.has(x?.id)) } : {}), extra, template: st.templateId ?? root.props?.template, tone: st.tone } }, content: pageList } as Data)
 }
 
 export { themeOf }

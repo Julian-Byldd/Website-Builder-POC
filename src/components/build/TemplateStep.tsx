@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useTemplates } from '../../useTemplates'
 import { deleteAiTemplate } from '../../templates'
+import { forgetCustomTheme } from '../../data'
 import type { AppState } from '../../types'
 import type { Api } from '../../App'
 import { KindGroups, TemplateCard, TemplatePreview } from '../TemplateParts'
@@ -31,7 +32,7 @@ export function TemplateStep({ state, api }: { state: AppState; api: Api }) {
       <KindGroups list={list} render={(t) => (
         <TemplateCard key={t.id} t={t} big on={t.id === current} useLabel="Use this template" onLabel="Continue with this"
           onUse={() => (t.id === current ? api.setStep(2) : api.applyTemplate(t.id))} onView={() => setView(t.id)}
-          onDelete={!t.aiCreated ? undefined : async () => { const inUse = t.id === current; if (!window.confirm(`Delete the template “${t.name}”? It was made by the AI.${inUse ? ' Your site is using it, so it goes back to Rajwada (your content stays).' : ''}`)) return; if (inUse) api.applyTemplate('rajwada'); const err = await deleteAiTemplate(t.id); if (err) window.alert(err) }} />
+          onDelete={!(t.aiCreated || t.category === 'AI looks') ? undefined : async () => { const inUse = t.id === current; if (!window.confirm(`Delete the template “${t.name}”? It was made by the AI.${inUse ? ' Your site is using it, so it goes back to Rajwada (your content stays).' : ''}`)) return; if (inUse) api.applyTemplate('rajwada'); if (!t.aiCreated) { forgetCustomTheme(t.id); if (!inUse && current) api.applyTemplate(current); return } const err = await deleteAiTemplate(t.id); if (err) window.alert(err) }} />
       )} />
       {view && <TemplatePreview tplId={view} state={state} api={api} onClose={() => setView(null)} />}
     </div>

@@ -11,7 +11,10 @@ export async function GET(_: Request, { params }: { params: { token: string } })
   if (!TOKEN.test(params.token)) return NextResponse.json({ error: 'Bad project link.' }, { status: 400 })
   try {
     const p = await getProject(params.token)
-    return p ? NextResponse.json(p) : NextResponse.json({ error: 'not found' }, { status: 404 })
+    if (!p) return NextResponse.json({ error: 'not found' }, { status: 404 })
+    const { templates: _t, art: _a, ...rest } = p // the AI's templates and their pictures have their own routes
+    void _t; void _a
+    return NextResponse.json(rest)
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : 'Could not read the project.' }, { status: 500 })
   }

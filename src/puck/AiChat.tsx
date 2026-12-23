@@ -1,5 +1,6 @@
 'use client'
 import { canonOf } from './device'
+import { projectToken } from '../projectSync'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useGetPuck, usePuck } from '@measured/puck'
@@ -8,6 +9,8 @@ import type { Op } from '../ai'
 import { fromState, toState } from './adapter'
 import { applyPuckOps, localPuckOps, puckContext, puckSchema } from '../puckOps'
 import type { PuckOp } from '../puckOps'
+import { generateAiImage, listAiImages, removeAiImage, uploadAiImages } from './aiImages'
+import type { AiImage } from './aiImages'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 interface Msg { role: 'user' | 'ai'; text: string; done?: string[]; skipped?: number; offline?: boolean; undone?: boolean; before?: unknown }
@@ -36,6 +39,34 @@ export function AiChat() {
   const [busy, setBusy] = useState(false)
   const [msgs, setMsgs] = useState<Msg[]>([{ role: 'ai', text: 'Hi! Tell me what to change on your website, for example “make the sangeet more playful” or “switch to the Mehfil template”. I can change templates, themes, tone, layout and text, add or remove events and blocks (gallery, schedule, FAQ, quote, registry and more) and set gradient, pattern, image or video backgrounds.' }])
   const end = useRef<HTMLDivElement>(null)
+  // pictures for making a template: photos uploaded here and pictures generated here (kept on the server, apart from the moodboard)
+  const [lib, setLib] = useState<AiImage[]>([])
+  const [picked, setPicked] = useState<string[]>([])
+  const [panel, setPanel] = useState<null | 'gen' | 'lib'>(null)
+  const [menu, setMenu] = useState(false)
+  const [genText, setGenText] = useState('')
+  const [aspect, setAspect] = useState('portrait')
+  const [quality, setQuality] = useState('medium')
+  const [imgBusy, setImgBusy] = useState('')
+  const [imgErr, setImgErr] = useState('')
+  const file = useRef<HTMLInputElement>(null)
+  useEffect(() => { if (open) listAiImages().then((l) => setLib(l.filter((i) => i.source !== 'extract'))) }, [open])
+  const upload = async (files: File[]) => {
+    if (!files.length) return
+    setImgBusy(`Uploading ${files.length} photo${files.length === 1 ? '' : 's'}…`); setImgErr('')
+    const r = await uploadAiImages(files)
+    if (r.images.length) { setLib((l) => [...r.images, ...l]); setPicked((p) => [...p, ...r.images.map((i) => i.id)]) }
+    if (r.problems.length) setImgErr(r.problems.join(' '))
+    setImgBusy('')
+  }
+  const make = async () => {
+    if (!genText.trim() || imgBusy) return
+    setImgBusy('Drawing your picture, this takes up to a minute…'); setImgErr('')
+    const r = await generateAiImage(genText, aspect, quality)
+    if (r.image) { setLib((l) => [r.image as AiImage, ...l]); setPicked((p) => [...p, (r.image as AiImage).id]); setGenText('') } else setImgErr(r.error ?? 'Could not make the picture.')
+    setImgBusy('')
+  }
+  const drop = async (id: string) => { if (await removeAiImage(id)) { setLib((l) => l.filter((i) => i.id !== id)); setPicked((p) => p.filter((x) => x !== id)) } }
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [msgs, open, busy])
 
   const send = async (t = text) => {
@@ -53,19 +84,22 @@ export function AiChat() {
       return
     }
     // "create a template ...", "edit the Botanical template": the AI writes a template file in /templates (following docs/TEMPLATE-AUTHORING.md); the site itself is not changed
-    if (/\b(create|make|design|build|generate|new|edit|modify|update|tweak)\b[^.]{0,60}\btemplate\b/i.test(prompt) && !/\b(use|switch|apply|try|pick)\b[^.]{0,20}\btemplate\b/i.test(prompt)) {
+    // asking for a whole new website with a theme ("create a website with an Indian theme") also starts from the Watercolour template and makes a new template file
+    const newSite = /\b(create|make|design|build|generate)\b[^.]{0,40}\b(website|web site|site)\b[^.]{0,120}\b(theme|themed|style|inspired|photos?|pictures?|images?|indian|desi|rajasthani|punjabi|south indian|goa|kerala)\b/i.test(prompt)
+    const withPhotos = picked.length > 0 && /\b(website|web site|site|template|theme|invitation|invite|photos?|pictures?|images?)\b/i.test(prompt)
+    if ((newSite || withPhotos || /\b(create|make|design|build|generate|new|edit|modify|update|tweak)\b[^.]{0,60}\btemplate\b/i.test(prompt)) && !/\b(use|switch|apply|try|pick)\b[^.]{0,20}\btemplate\b/i.test(prompt)) {
       setText(''); setBusy(true)
-      setMsgs((m) => [...m, { role: 'user', text: prompt }, { role: 'ai', text: 'Writing the template file from the closest existing template…' }])
+      setMsgs((m) => [...m, { role: 'user', text: prompt }, { role: 'ai', text: picked.length ? `Making a template from your ${picked.length} picture${picked.length === 1 ? '' : 's'}…` : 'Writing the template file from the closest existing template…' }])
       let reply = ''
       try {
-        const r = await fetch('/api/ai/template', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt }) })
+        const r = await fetch('/api/ai/template', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt, projectId: projectToken(), imageIds: picked }) })
         const j = await r.json().catch(() => ({}))
         if (r.ok && j.ok) {
           await loadTemplates()
-          reply = `${j.mode === 'edit' ? 'Updated' : 'Created'} the template “${j.name}” (based on ${j.base}). ${j.message ?? ''} Open the Templates tab to try it; your site has not been changed.${j.backup ? ' The old file was backed up.' : ''}${j.notes?.length ? ' Notes: ' + j.notes.join('; ') + '.' : ''}`
+          reply = `${j.mode === 'edit' ? 'Updated' : 'Created'} the template “${j.name}” (based on ${j.base}). ${j.message ?? ''} It is saved to your project only, so nobody else sees it. Open the Templates tab to try it; your site has not been changed.${j.notes?.length ? ' Notes: ' + j.notes.join('; ') + '.' : ''}`
         } else reply = j.message || 'I could not write the template. Try again in a moment.'
       } catch { reply = 'I could not reach the AI service. Try again in a moment.' }
-      setMsgs((m) => [...m.filter((x) => !x.text.startsWith('Writing the template file')), { role: 'ai', text: reply }])
+      setMsgs((m) => [...m.filter((x) => !x.text.startsWith('Writing the template file') && !x.text.startsWith('Making a template')), { role: 'ai', text: reply }])
       setBusy(false)
       return
     }
@@ -142,7 +176,50 @@ export function AiChat() {
             <div ref={end} />
           </div>
           {msgs.length < 3 && <div className="ai-ideas">{IDEAS.map((i) => <button key={i} onClick={() => send(i)}>{i}</button>)}</div>}
+          {(panel || picked.length > 0 || imgBusy || imgErr) && (
+            <div className="ai-pics">
+              {panel === 'gen' && (
+                <div className="ai-gen">
+                  <textarea rows={2} value={genText} placeholder="Describe the picture, e.g. a couple under a marigold mandap at sunset" onChange={(e) => setGenText(e.target.value)} />
+                  <div>
+                    <select value={aspect} onChange={(e) => setAspect(e.target.value)} aria-label="Shape"><option value="portrait">Portrait</option><option value="square">Square</option><option value="landscape">Landscape</option></select>
+                    <select value={quality} onChange={(e) => setQuality(e.target.value)} aria-label="Quality"><option value="low">Draft</option><option value="medium">Standard</option><option value="high">Best</option></select>
+                    <button type="button" onClick={make} disabled={!!imgBusy || !genText.trim()}>Generate</button>
+                  </div>
+                </div>
+              )}
+              {imgBusy && <small>{imgBusy}</small>}
+              {imgErr && <small className="err">{imgErr}</small>}
+              {panel === 'lib' && (lib.length ? <div className="ai-thumbs">
+                {lib.map((im) => (
+                  <div key={im.id} className={picked.includes(im.id) ? 'on' : ''}>
+                    <button type="button" onClick={() => setPicked((p) => (p.includes(im.id) ? p.filter((x) => x !== im.id) : [...p, im.id]))} title={im.prompt || 'Your photo'} aria-pressed={picked.includes(im.id)}><img src={im.url} alt={im.prompt || 'Your photo'} draggable={false} /></button>
+                    <i aria-hidden="true">{picked.includes(im.id) ? picked.indexOf(im.id) + 1 : ''}</i>
+                    <b role="button" tabIndex={0} aria-label="Delete this picture" onClick={() => drop(im.id)} onKeyDown={(e) => { if (e.key === 'Enter') drop(im.id) }}>×</b>
+                  </div>
+                ))}
+              </div> : <small>No pictures yet. Use + to upload photos or generate one.</small>)}
+              {panel !== 'lib' && picked.length > 0 && (
+                <div className="ai-chips">
+                  {picked.map((id) => { const im = lib.find((x) => x.id === id); return im ? <span key={id}><img src={im.url} alt="" draggable={false} /><b role="button" tabIndex={0} aria-label="Remove from the template" onClick={() => setPicked((p) => p.filter((x) => x !== id))} onKeyDown={(e) => { if (e.key === 'Enter') setPicked((p) => p.filter((x) => x !== id)) }}>×</b></span> : null })}
+                  <small>{picked.length} picture{picked.length === 1 ? '' : 's'} for the template. Now describe the look you want.</small>
+                </div>
+              )}
+              {panel && <button type="button" className="ai-pics-close" onClick={() => setPanel(null)}>Close</button>}
+            </div>
+          )}
           <form onSubmit={(e) => { e.preventDefault(); send() }}>
+            <div className="ai-plus-wrap">
+              <button type="button" className="ai-plus" aria-label="Add pictures" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>+</button>
+              {menu && (
+                <div className="ai-menu" role="menu">
+                  <button type="button" role="menuitem" onClick={() => { setMenu(false); file.current?.click() }}>Upload photos</button>
+                  <button type="button" role="menuitem" onClick={() => { setMenu(false); setPanel('gen') }}>✦ Generate a picture</button>
+                  <button type="button" role="menuitem" onClick={() => { setMenu(false); setPanel('lib'); listAiImages().then((l) => setLib(l.filter((i) => i.source !== 'extract'))) }}>Choose from my pictures{lib.length ? ` (${lib.length})` : ''}</button>
+                </div>
+              )}
+              <input ref={file} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => { upload(Array.from(e.target.files ?? [])); e.target.value = '' }} />
+            </div>
             <textarea rows={2} value={text} placeholder="What should I change?" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }} />
             <button type="submit" disabled={busy || !text.trim()}>Send</button>
           </form>

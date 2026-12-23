@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { config, initialData } from './config'
 import { getExtra } from './adapter'
 import { setRsvpEnv } from './rsvpEnv'
-import { loadTemplates } from '../templates'
+import { loadTemplates, registerCarriedTemplates } from '../templates'
 import { migrateCountdown } from './site'
 
 /** Read-only view of a site. `initial` is a published site; without it the draft saved in this browser is shown (the editor's preview). */
@@ -17,7 +17,7 @@ export function SiteView({ initial, published }: { initial?: Data; published?: b
   useEffect(() => {
     let live = true
     // sites saved before a template changed are brought up to date as they are shown (the template list says where each piece belongs)
-    const show = async (d: Data) => { await loadTemplates(); if (!live) return; const m = migrateCountdown(d); setRsvpEnv(m); setData(m) }
+    const show = async (d: Data) => { await loadTemplates(); registerCarriedTemplates(d); if (!live) return; const m = migrateCountdown(d); setRsvpEnv(m); setData(m) }
     if (initial) { show(initial); return () => { live = false } }
     try {
       const raw = localStorage.getItem('wb-puck-v4')
