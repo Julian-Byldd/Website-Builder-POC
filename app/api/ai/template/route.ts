@@ -5,12 +5,14 @@ import { validateTemplate } from '../../../../src/templates'
 import { TOKEN, getProject, idOf, saveProject } from '../../../../src/server/projects'
 import { randomBytes } from 'crypto'
 import { KINDS, renderScene } from '../../../../src/server/scene'
-import { ownedAiImages, saveAiImage } from '../../../../src/server/aiImages'
+import { listAiImages, ownedAiImages, saveAiImage } from '../../../../src/server/aiImages'
 import { cropTo, paletteOf, smartCut } from '../../../../src/server/photoTools'
+import { makeTheme } from '../../../../src/server/themeMaker'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
+export const maxDuration = 300
 
 /**
  * POST /api/ai/template  { prompt, mode?: 'create' | 'edit', baseId? }
@@ -106,14 +108,32 @@ function setSlot(t: any, at: string, value: string): boolean {
   return true
 }
 
+/** "use the photos I uploaded earlier": the person means pictures they already gave, without picking them again. */
+const EARLIER = /\b(uploaded|earlier|previous|same|my|these|those)\b[^.]{0,30}\b(photos?|pictures?|images?)\b|\b(photos?|pictures?|images?)\b[^.]{0,30}\b(uploaded|earlier|gave|shared|before)\b/i
+/** "put my photos on the page": the photos themselves become the pictures (cut to shape). Otherwise photos are only a reference for the place, colours and decor. */
+const PHOTOS_ON_PAGE = /\b(put|place|show|include|display|insert)\b[^.]{0,40}\b(photos?|pictures?|images?)\b/i
+
+/** A plain copy on disk (template file plus its drawings), ready to be copied into /templates and /public/art. Only where the disk is yours to write to. */
+async function writeCopy(t: any, art: { name: string; svg: string }[], artUrl: (n: string) => string): Promise<string> {
+  if (process.env.NODE_ENV === 'production' && process.env.WB_TEMPLATE_WRITE !== '1') return ''
+  try {
+    const dir = path.join(process.cwd(), '.data', 'generated-templates', t.id)
+    await fs.mkdir(path.join(dir, 'templates'), { recursive: true }); await fs.mkdir(path.join(dir, 'public', 'art'), { recursive: true })
+    let json = JSON.stringify(t, null, 2)
+    for (const a of art) { json = json.split(artUrl(a.name)).join(`/art/${a.name}.svg`); await fs.writeFile(path.join(dir, 'public', 'art', `${a.name}.svg`), a.svg) }
+    await fs.writeFile(path.join(dir, 'templates', `${t.id}.json`), json + '\n')
+    return `.data/generated-templates/${t.id}`
+  } catch { return '' }
+}
+
 const GEOMETRY = new Set(['x', 'y', 'fw', 'fh', 'rot', 'z', 'height', 'freeH', 'freeHd'])
 
 async function ask(key: string, system: string, user: string, tool: { name: string; description: string; parameters: any }, max = 6000, images: string[] = []) {
-  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+  const r = await fetch(`${(process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '')}/chat/completions`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model: MODEL, max_tokens: max, messages: [{ role: 'system', content: system }, { role: 'user', content: images.length ? [{ type: 'text', text: user }, ...images.map((u) => ({ type: 'image_url', image_url: { url: u, detail: 'low' } }))] : user }],
+      model: MODEL, max_completion_tokens: max, messages: [{ role: 'system', content: system }, { role: 'user', content: images.length ? [{ type: 'text', text: user }, ...images.map((u) => ({ type: 'image_url', image_url: { url: u, detail: 'low' } }))] : user }],
       tools: [{ type: 'function', function: tool }], tool_choice: { type: 'function', function: { name: tool.name } },
     }),
   })
@@ -156,7 +176,9 @@ export async function POST(req: Request) {
 
   try {
     // photos the person chose in the chat (uploaded or generated): they become the template's own pictures, in the places the model template has pictures
-    const photos = await ownedAiImages(token, (Array.isArray(body.imageIds) ? body.imageIds : []).map(String).slice(0, 12))
+    let ids = (Array.isArray(body.imageIds) ? body.imageIds : []).map(String).slice(0, 12)
+    if (!ids.length && EARLIER.test(prompt) && !/\bnew\b[^.]{0,20}\b(photos?|pictures?|images?)\b/i.test(prompt)) ids = (await listAiImages(token)).filter((i) => i.source === 'upload').slice(0, 4).map((i) => i.id)
+    const photos = await ownedAiImages(token, ids)
     // the main colours of each photo: the template's colours are taken from them
     const colours = await Promise.all(photos.slice(0, 6).map((p) => paletteOf(p.data).catch(() => [] as string[])))
     const shared = await readAll()
@@ -183,6 +205,18 @@ export async function POST(req: Request) {
     // only a template this person made can be changed in place; a shared one is copied, so the shared file never changes
     const mode: 'create' | 'edit' = asked === 'edit' && mineT[baseId] ? 'edit' : 'create'
     if (!base) return NextResponse.json({ error: 'no-base', message: 'I could not find a template to start from.' }, { status: 422 })
+
+    // A new template from the Watercolour journal has its own maker: theme, drawings, words and checks in separate steps (src/server/themeMaker.ts)
+    if (mode === 'create' && baseId === MODEL_TEMPLATE && !(photos.length && PHOTOS_ON_PAGE.test(prompt))) {
+      const artUrl = (n: string) => `/api/art/${idOf(token)}/${n}.svg`
+      const made = await makeTheme({ key, prompt, refs: photos, base, taken: (id) => !!all[id], artUrl, suffix: randomBytes(4).toString('hex') })
+      made.template.order = Math.max(0, ...Object.values(all).map((x: any) => (typeof x.order === 'number' ? x.order : 0))) + 1
+      const v = validateTemplate(made.template)
+      if (!v.ok) return NextResponse.json({ error: 'invalid', message: `The template did not pass the checks: ${v.error}` }, { status: 422 })
+      await saveProject(token, { template: { id: made.template.id, tpl: made.template }, art: made.art })
+      const file = await writeCopy(made.template, made.art, artUrl)
+      return NextResponse.json({ ok: true, mode, id: made.template.id, name: made.template.name, base: baseId, message: made.message, notes: [...(photos.length ? [`used ${photos.length} photo${photos.length === 1 ? '' : 's'} as a reference`] : []), ...made.notes], file, private: true })
+    }
 
     // Step 2: the recipe, written against the guide and the reference's own pieces
     const cover: any[] = base.starter?.cover ?? []
@@ -379,7 +413,7 @@ export async function POST(req: Request) {
     let added = 0
     const wanted: any[] = Array.isArray(recipe.stickers) ? [...recipe.stickers] : []
     // the model template should never come out without any decoration: two safe edge spots (clear of the hero text) are used when the AI gave fewer than two
-    if (wanted.length < 2) for (const f of [{ sticker: 'marigold', x: 92, y: 560, fw: 7, rot: 12 }, { sticker: 'paisley', x: 90, y: 1180, fw: 6, rot: -10 }].slice(wanted.length)) if (stickerIds.has(f.sticker)) wanted.push(f)
+    if (mode === 'create' && wanted.length < 2) for (const f of [{ sticker: 'marigold', x: 92, y: 560, fw: 7, rot: 12 }, { sticker: 'paisley', x: 90, y: 1180, fw: 6, rot: -10 }].slice(wanted.length)) if (stickerIds.has(f.sticker)) wanted.push(f)
     for (const st of wanted.slice(0, 8)) {
       const sid = String(st?.sticker ?? '').replace(/^Sticker/, '').replace(/^./, (ch) => ch.toLowerCase())
       if (!stickerIds.has(sid)) { notes.push(`no sticker ${sid}`); continue }

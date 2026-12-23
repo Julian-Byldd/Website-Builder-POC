@@ -1,3 +1,4 @@
+import { isTemplateArt } from './journalDefaults'
 import type { Data } from '@measured/puck'
 import { FUNCTION_THEMES, THEMES, toneText } from '../data'
 import { templateKind } from '../types'
@@ -80,7 +81,7 @@ export function freshForTemplate(it: any, prevTpl: string | undefined): any {
   return left.length === kids.length && clean.every((c, i) => c === kids[i]) ? it : { ...it, props: { ...it.props, content: clean } }
 }
 
-const ownArt = (v: unknown) => typeof v === 'string' && v.startsWith('/art/')
+const ownArt = isTemplateArt
 
 /**
  * A template can bring a picture for each kind of event (a bowl of haldi for the Haldi, a dhol for the Sangeet), found by a word in the event's name.

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { isTemplateArt } from './journalDefaults'
 import { THEMES } from '../data'
 import type { Data } from '@measured/puck'
 import { config } from './config'
@@ -64,7 +65,7 @@ const FWD: Record<string, (p: any, v: any, sample: any) => any> = {
 }
 
 /** Story and couple blocks: their words live in the top level of the story, next to the hashtag */
-const isArt = (x: any) => !x || String(x).startsWith('/art/')
+const isArt = (x: any) => !x || isTemplateArt(x)
 const STORY = {
   inv: (p: any) => ({ eyebrow: s(p.eyebrow), chapters: rowsOf(p.chapters, (c) => ({ label: s(c.label), text: s(c.text) })), years: rowsOf(p.years, (y) => ({ year: s(y.year), text: s(y.text), ...(y.image ? { image: y.image } : {}) })), photo: isArt(p.image) ? '' : p.image }),
   fwd: (p: any, v: any, sm: any) => ({ ...p, source: 'here', eyebrow: v.eyebrow ?? p.eyebrow, chapters: v.chapters?.length ? v.chapters : sm?.chapters ?? [], years: v.years?.length ? v.years : sm?.years ?? [], image: v.photo ? v.photo : sm?.image ?? p.image }),
@@ -182,9 +183,10 @@ function syncProps(c: any, env: any): any {
   // texts added to a block after a site was made: fill them in with the template's words so they can be edited
   for (const k of NEW_TEXTS[c.type] ?? []) if (p[k] === undefined) set(k, (config.components as any)[c.type]?.defaultProps?.[k])
   if (c.type === 'SaveDate') {
-    const own = p.photoSample ?? '/art/wc-photo.svg'
+    const home = p.photoHome ?? '/art/wc-photo.svg' // the template's own placeholder picture
+    const own = p.photoSample ?? home
     if (p.photo === own) {
-      const want = realPhoto(env.coverPhoto) ? env.coverPhoto : '/art/wc-photo.svg'
+      const want = realPhoto(env.coverPhoto) ? env.coverPhoto : home
       if (want !== p.photo) { set('photo', want); set('photoSample', want) }
     }
   }

@@ -11,9 +11,9 @@ export async function uploadAiImages(files: File[]): Promise<{ images: AiImage[]
   const f = new FormData(); f.append('projectId', projectToken()); files.forEach((x) => f.append('file', x))
   try { const r = await fetch('/api/ai-images', { method: 'POST', body: f }); const j = await r.json().catch(() => ({})); return { images: j.images ?? [], problems: j.problems ?? (j.error ? [j.error] : []) } } catch { return { images: [], problems: ['Could not reach the server.'] } }
 }
-export async function generateAiImage(prompt: string, aspect: string, quality: string): Promise<{ image?: AiImage; error?: string }> {
+export async function generateAiImage(prompt: string, aspect: string, quality: string, fromIds: string[] = []): Promise<{ image?: AiImage; error?: string }> {
   try {
-    const r = await fetch('/api/ai-images/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ projectId: projectToken(), prompt, aspect, quality }) })
+    const r = await fetch('/api/ai-images/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ projectId: projectToken(), prompt, aspect, quality, fromIds }) })
     const j = await r.json().catch(() => ({}))
     return r.ok && j.image ? { image: j.image } : { error: j.error || 'Could not make the picture.' }
   } catch { return { error: 'Could not reach the server.' } }

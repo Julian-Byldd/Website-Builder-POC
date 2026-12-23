@@ -165,3 +165,14 @@ Set these in `starter` to build a full-width, scrolling site instead of one-scre
 - Journal blocks: `Hero`, `SaveDate`, `Story`, `Couple`, `Roster`, `Facts`, `Credits`, `Picture`, `Gallery`, `Hashtag` (`src/puck/journal.tsx`).
 - Form binding: a block prop can use `binds: [{ bind, field, sample }]`. Extra bind kinds: `range`, `love`, `hashtag`. Story fields (chapters, years, bios, hashtag) come from the "Your story" card in Build and live in `root.props.extra.story`; a field left empty keeps the template's sample text.
 - Art lives in `public/art/` as self-contained SVG; show it with `width:100%; height:auto`.
+
+## How the chat makes a new website template
+
+"Create a template for a Jodhpur wedding" calls `app/api/ai/template/route.ts`, which hands new templates to `src/server/themeMaker.ts`:
+
+1. **Theme** (AI, sees the reference photos): place, landmark, plants, and one colour for each job. Prompt: `THEME_SYSTEM`.
+2. **Pictures** (code): `src/server/sceneKit.ts` draws the whole set from that choice. To add a landmark, add it to `LANDMARKS` and draw it 620 wide with its foot at y=0.
+3. **Words** (AI): one entry per text. Prompt: `WORDS_SYSTEM`. Hotels, prices and phone numbers are placeholders set in code.
+4. **Check** (code): leftovers of the old place (`OLD_PLACE`), invented numbers and missing texts go back once, then become a placeholder. Colours are darkened until readable.
+
+Sample words shown when a block leaves a setting out live in `src/puck/journalDefaults.ts`. The long-page styling applies to every template with `starter.flow` (`[data-flow='yes']`), not to one template id.

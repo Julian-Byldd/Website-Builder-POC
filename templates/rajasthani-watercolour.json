@@ -1,0 +1,781 @@
+{
+  "kind": "website",
+  "order": 24,
+  "id": "rajasthani-watercolour",
+  "name": "Rajasthani Watercolour",
+  "blurb": "A flowing Jodhpur wedding website in watercolour: a fort at dusk, blue houses, an orange-draped mandap with white roses, and lantern-lit nights.",
+  "category": "Playful & illustrated",
+  "swatch": [
+    "#faf6ee",
+    "#2b4a86",
+    "#a3202e",
+    "#8f4e16",
+    "#ee8a33"
+  ],
+  "vars": {
+    "--bg": "#faf6ee",
+    "--bg2": "#f8eada",
+    "--ink": "#4a2f1d",
+    "--muted": "#6f513a",
+    "--accent": "#2b4a86",
+    "--accent-ink": "#ffffff",
+    "--line": "#e0c6a0",
+    "--serif": "'Cormorant Garamond', Georgia, serif",
+    "--script": "'Cormorant Garamond', Georgia, serif",
+    "--bfont": "'EB Garamond', Georgia, serif",
+    "--card": "#fffdf8",
+    "--card-ink": "#4a2f1d",
+    "--card-line": "#ead7bf",
+    "--gold": "#8f4e16",
+    "--gold2": "#6e3f14",
+    "--goldline": "#c9a24a",
+    "--rose": "#a3202e",
+    "--band": "#f8eada",
+    "--rule": "#e0c6a0",
+    "--rule2": "#f1e2cd",
+    "--garland": "url('/art/rj-garland.svg')"
+  },
+  "style": {
+    "photoShape": "rect",
+    "frame": "none",
+    "divider": "none",
+    "button": "pill",
+    "title": "normal",
+    "pattern": "none"
+  },
+  "preset": {
+    "home": {
+      "layout": "text",
+      "align": "left",
+      "spacing": "comfortable",
+      "headingSize": "l"
+    },
+    "event": {
+      "layouts": [
+        "left",
+        "right"
+      ],
+      "align": "left",
+      "spacing": "comfortable",
+      "headingSize": "m",
+      "bg": "theme"
+    }
+  },
+  "starter": {
+    "flow": true,
+    "cover": [
+      {
+        "type": "Hero",
+        "props": {
+          "links": [
+            {
+              "label": "See the schedule",
+              "href": "#pg-info-rajasthani-watercolour-0"
+            },
+            {
+              "label": "Travel and stay",
+              "href": "#pg-info-rajasthani-watercolour-2"
+            }
+          ],
+          "art": "/art/rj-hero.svg",
+          "title": "Anika & Rohan",
+          "line": "11–14 February 2028 · Jodhpur, Rajasthan",
+          "sprig": "/art/rj-flowers.svg",
+          "hashtag": "#AnikaFoundHerRo",
+          "binds": [
+            {
+              "bind": "names",
+              "field": "title",
+              "sample": "Anika & Rohan"
+            },
+            {
+              "bind": "range",
+              "field": "line",
+              "sample": "11–14 February 2028 · Jodhpur, Rajasthan"
+            },
+            {
+              "bind": "hashtag",
+              "field": "hashtag",
+              "sample": "#AnikaFoundHerRo"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Picture",
+        "props": {
+          "src": "/art/rj-garland.svg",
+          "alt": "",
+          "max": 1160,
+          "align": "center",
+          "spacing": "none"
+        }
+      },
+      {
+        "type": "SaveDate",
+        "props": {
+          "photo": "/art/rj-photo.svg",
+          "text": "Save the date! After six years, two cities and one very nervous proposal, we’re getting married beneath the fort in Jodhpur. Four days of haldi, henna, dancing and far too much ghevar, and we want you there for all of it. Formal invitation to follow.",
+          "sign": "With love, Anika & Rohan",
+          "photoHome": "/art/rj-photo.svg",
+          "caption": "The two of us on the beach in Goa, December 2026",
+          "binds": [
+            {
+              "bind": "story",
+              "field": "text",
+              "sample": "Save the date! After six years, two cities and one very nervous proposal, we’re getting married beneath the fort in Jodhpur. Four days of haldi, henna, dancing and far too much ghevar, and we want you there for all of it. Formal invitation to follow."
+            },
+            {
+              "bind": "love",
+              "field": "sign",
+              "sample": "With love, Anika & Rohan"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Story",
+        "props": {
+          "image": "/art/rj-proposal.svg",
+          "eyebrow": "Six years, two cities",
+          "title": "Our story",
+          "chapters": [
+            {
+              "label": "How we met",
+              "text": "Diwali party at a friend’s flat in Bandra, Mumbai, October 2019. Rohan burnt the mithai, Anika laughed for ten minutes, and they argued about the best vada pav in the city until 2 am."
+            },
+            {
+              "label": "First date",
+              "text": "Cutting chai at Marine Drive, followed by a very long walk."
+            },
+            {
+              "label": "Long distance",
+              "text": "Anika moved to London for work in 2021. 412 video calls and 9 flights later, Rohan followed in 2023."
+            },
+            {
+              "label": "The proposal",
+              "text": "Palolem Beach, Goa, 28 December 2026, at sunset. Rohan hid the ring in a coconut. Anika nearly drank it."
+            },
+            {
+              "label": "Why Jodhpur",
+              "text": "Our first holiday together, and the place we promised to come back to."
+            }
+          ],
+          "years": [
+            {
+              "year": "2019",
+              "text": "Met in Mumbai",
+              "image": ""
+            },
+            {
+              "year": "2020",
+              "text": "First trip together, Jodhpur",
+              "image": ""
+            },
+            {
+              "year": "2021",
+              "text": "Long distance begins, Mumbai to London",
+              "image": ""
+            },
+            {
+              "year": "2023",
+              "text": "Same city again, London",
+              "image": ""
+            },
+            {
+              "year": "2024",
+              "text": "Adopted Biscuit, our beagle",
+              "image": "/art/rj-beagle.svg"
+            },
+            {
+              "year": "2026",
+              "text": "Engaged in Goa",
+              "image": ""
+            },
+            {
+              "year": "2028",
+              "text": "Married in Jodhpur",
+              "image": ""
+            }
+          ]
+        }
+      },
+      {
+        "type": "Couple",
+        "props": {
+          "people": [
+            {
+              "name": "",
+              "sampleName": "Anika",
+              "photo": "/art/rj-photo.svg",
+              "bio": "Product designer in London. Grew up in Jaipur. Loves block printing, bad puns and Sunday markets. Will cry at every speech."
+            },
+            {
+              "name": "",
+              "sampleName": "Rohan",
+              "photo": "/art/rj-photo.svg",
+              "bio": "Architect. Grew up in Delhi. Makes a mean butter chicken, owns too many sneakers and has been rehearsing his baraat dance since 2026."
+            }
+          ]
+        }
+      },
+      {
+        "type": "Picture",
+        "props": {
+          "src": "/art/rj-garland.svg",
+          "alt": "",
+          "max": 1160,
+          "align": "center",
+          "spacing": "none"
+        }
+      },
+      {
+        "type": "Credits",
+        "props": {
+          "formKey": "families"
+        }
+      },
+      {
+        "type": "Facts",
+        "props": {
+          "look": "ruled",
+          "columns": 2,
+          "band": "no",
+          "items": [
+            {
+              "label": "Grandparents",
+              "text": "Nani and Nana (Shanti & Om Prakash Mehta)\nDadi (Kamla Kapoor)"
+            },
+            {
+              "label": "Siblings",
+              "text": "Ishaan Mehta (Anika’s brother)\nRiya Kapoor (Rohan’s sister)"
+            }
+          ],
+          "formKey": "family"
+        }
+      },
+      {
+        "type": "Picture",
+        "props": {
+          "src": "/art/rj-skyline.svg",
+          "alt": "Watercolor of the fort lit gold at night above the blue city, with a row of lanterns",
+          "max": 1160,
+          "align": "center"
+        }
+      },
+      {
+        "type": "Roster",
+        "props": {
+          "formKey": "party"
+        }
+      },
+      {
+        "type": "Facts",
+        "props": {
+          "eyebrow": "Photos and memories",
+          "title": "Engagement shoot in Goa",
+          "intro": "",
+          "items": [],
+          "band": "no"
+        }
+      },
+      {
+        "type": "Gallery",
+        "props": {
+          "source": "form",
+          "columns": 3,
+          "gap": 14,
+          "shape": "rounded",
+          "images": [
+            {
+              "src": "/art/rj-photo.svg",
+              "caption": "Photo 1"
+            },
+            {
+              "src": "/art/rj-photo.svg",
+              "caption": "Photo 2"
+            },
+            {
+              "src": "/art/rj-photo.svg",
+              "caption": "Photo 3"
+            },
+            {
+              "src": "/art/rj-photo.svg",
+              "caption": "Photo 4"
+            },
+            {
+              "src": "/art/rj-photo.svg",
+              "caption": "Photo 5"
+            },
+            {
+              "src": "/art/rj-photo.svg",
+              "caption": "+ more"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Facts",
+        "props": {
+          "look": "ruled",
+          "columns": 3,
+          "band": "no",
+          "items": [
+            {
+              "label": "Guest photo wall",
+              "text": "Upload your photos during the wedding. Find yourself by face (opt-in)."
+            },
+            {
+              "label": "Photographer",
+              "text": "Stories by Joseph Radhik"
+            }
+          ],
+          "formKey": "phototeam"
+        }
+      },
+      {
+        "type": "Hashtag",
+        "props": {
+          "tag": "#AnikaFoundHerRo",
+          "line": "Share your photos with us",
+          "bind": "hashtag",
+          "bindField": "tag",
+          "bindSample": "#AnikaFoundHerRo",
+          "align": "center"
+        }
+      }
+    ],
+    "coverProps": {
+      "collage": "no",
+      "freeH": 0,
+      "align": "left"
+    },
+    "keep": {},
+    "menu": "pages",
+    "eventArt": {
+      "welcome": "/art/rj-welcome.svg",
+      "haldi": "/art/rj-haldi.svg",
+      "mehendi": "/art/rj-mehendi.svg",
+      "mehndi": "/art/rj-mehendi.svg",
+      "henna": "/art/rj-mehendi.svg",
+      "sangeet": "/art/rj-sangeet.svg",
+      "wedding": "/art/rj-wedding.svg",
+      "pheras": "/art/rj-wedding.svg",
+      "baraat": "/art/rj-wedding.svg",
+      "reception": "/art/rj-reception.svg",
+      "brunch": "/art/rj-brunch.svg",
+      "farewell": "/art/rj-brunch.svg"
+    },
+    "pages": [
+      {
+        "name": "Celebrations",
+        "place": "before",
+        "content": [
+          {
+            "type": "Facts",
+            "props": {
+              "eyebrow": "",
+              "title": "The celebrations",
+              "intro": "Six celebrations over four nights, and a farewell brunch for anyone still standing. Hotel shuttles run between every event.",
+              "items": [],
+              "band": "no",
+              "formKey": "celebrations"
+            }
+          },
+          {
+            "type": "Roster",
+            "props": {
+              "source": "events",
+              "rowStyle": "stack",
+              "eyebrow": "Schedule at a glance",
+              "title": "",
+              "band": "no",
+              "cards": []
+            }
+          },
+          {
+            "type": "Picture",
+            "props": {
+              "src": "/art/rj-garland.svg",
+              "alt": "",
+              "max": 1160,
+              "align": "center",
+              "spacing": "none"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Dress and rituals",
+        "place": "after",
+        "props": {
+          "inMenu": "no"
+        },
+        "content": [
+          {
+            "type": "Roster",
+            "props": {
+              "source": "here",
+              "rowStyle": "split",
+              "eyebrow": "Sunny days, cool desert evenings",
+              "title": "What to wear and pack",
+              "band": "yes",
+              "cards": [
+                {
+                  "title": "What to wear",
+                  "tone": "rose",
+                  "rows": [
+                    {
+                      "a": "Welcome",
+                      "b": "Bright and breezy"
+                    },
+                    {
+                      "a": "Haldi",
+                      "b": "Yellow"
+                    },
+                    {
+                      "a": "Mehendi",
+                      "b": "Green"
+                    },
+                    {
+                      "a": "Sangeet",
+                      "b": "Jewel tones"
+                    },
+                    {
+                      "a": "Wedding",
+                      "b": "Reds and gold"
+                    },
+                    {
+                      "a": "Reception",
+                      "b": "Black tie"
+                    }
+                  ]
+                },
+                {
+                  "title": "Good to pack",
+                  "tone": "teal",
+                  "rows": [
+                    {
+                      "a": "",
+                      "b": "Sunscreen and sunglasses"
+                    },
+                    {
+                      "a": "",
+                      "b": "A warm shawl for evenings"
+                    },
+                    {
+                      "a": "",
+                      "b": "Juttis or flat shoes for the lawn"
+                    },
+                    {
+                      "a": "",
+                      "b": "Swimwear"
+                    }
+                  ]
+                }
+              ],
+              "formKey": "dress"
+            }
+          },
+          {
+            "type": "Facts",
+            "props": {
+              "eyebrow": "For first-timers",
+              "title": "A guide to our rituals",
+              "look": "ruled",
+              "columns": 3,
+              "band": "no",
+              "items": [
+                {
+                  "label": "Haldi",
+                  "text": "Turmeric paste is applied to the couple for luck and glow. You will get messy."
+                },
+                {
+                  "label": "Mehendi",
+                  "text": "Henna designs are drawn on hands and feet. The darker the colour, the stronger the love, apparently."
+                },
+                {
+                  "label": "Sangeet",
+                  "text": "A night of music and dance where both families perform for each other."
+                },
+                {
+                  "label": "Baraat",
+                  "text": "The groom arrives with his family, dancing all the way. Join in."
+                },
+                {
+                  "label": "Pheras",
+                  "text": "The couple walk around a sacred fire seven times, making seven vows."
+                },
+                {
+                  "label": "Vidaai",
+                  "text": "An emotional farewell to the bride. Bring tissues."
+                }
+              ],
+              "formKey": "rituals"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Travel and stay",
+        "place": "after",
+        "content": [
+          {
+            "type": "Facts",
+            "props": {
+              "eyebrow": "Getting to Jodhpur",
+              "title": "Travel and stay",
+              "intro": "Fly into Jodhpur Airport (JDH), right on the edge of the city, or arrive by train at Jodhpur Junction. Send us your flight number when you RSVP and we’ll arrange a pickup.",
+              "items": [],
+              "band": "no",
+              "formKey": "travelIntro"
+            }
+          },
+          {
+            "type": "Picture",
+            "props": {
+              "src": "/art/rj-route.svg",
+              "alt": "",
+              "max": 512,
+              "align": "center"
+            }
+          },
+          {
+            "type": "Facts",
+            "props": {
+              "look": "ruled",
+              "columns": 2,
+              "band": "no",
+              "items": [
+                {
+                  "label": "Fly into",
+                  "text": "Jodhpur Airport (JDH)"
+                },
+                {
+                  "label": "Popular routes",
+                  "text": "Fly via Delhi or Mumbai. From London, connect through either city. [Confirm airlines and timings]"
+                },
+                {
+                  "label": "Airport to hotel",
+                  "text": "[00] minutes. Send us your flight number when you RSVP and we’ll arrange a pickup."
+                },
+                {
+                  "label": "Visa",
+                  "text": "Not needed for Indian citizens. Guests on other passports should check India’s official visa website and apply well ahead. We’re happy to send an invitation letter."
+                },
+                {
+                  "label": "Currency",
+                  "text": "Indian rupee (INR). Carry a little cash for the bazaars."
+                },
+                {
+                  "label": "Time zone",
+                  "text": "India Standard Time (GMT +5:30)."
+                },
+                {
+                  "label": "Getting around",
+                  "text": "Hotel shuttles run between every event. Auto-rickshaws and taxis are easy to find in the city."
+                }
+              ],
+              "formKey": "travel"
+            }
+          },
+          {
+            "type": "Picture",
+            "props": {
+              "src": "/art/rj-hotel.svg",
+              "alt": "",
+              "max": 544,
+              "align": "center"
+            }
+          },
+          {
+            "type": "Facts",
+            "props": {
+              "eyebrow": "Where to stay · our hotel block",
+              "title": "[Hotel name]",
+              "intro": "[₹00,000] per night, breakfast included. Rooms are held from 10 to 15 February 2028.",
+              "look": "ruled",
+              "columns": 2,
+              "band": "yes",
+              "items": [
+                {
+                  "label": "Booking code",
+                  "text": "ANIKAROHAN28"
+                },
+                {
+                  "label": "Book by",
+                  "text": "1 December 2027"
+                },
+                {
+                  "label": "Phone",
+                  "text": "[Hotel phone]"
+                },
+                {
+                  "label": "Email",
+                  "text": "[Hotel email]"
+                },
+                {
+                  "label": "[Nearby haveli]",
+                  "text": "[0] min walk · from [₹0,000]"
+                },
+                {
+                  "label": "[Nearby hotel]",
+                  "text": "[0] min drive · from [₹0,000]"
+                }
+              ],
+              "formKey": "hotel"
+            }
+          },
+          {
+            "type": "Picture",
+            "props": {
+              "src": "/art/rj-stepwell.svg",
+              "alt": "",
+              "max": 544,
+              "align": "center"
+            }
+          },
+          {
+            "type": "Facts",
+            "props": {
+              "eyebrow": "Come early, stay late",
+              "title": "Things to do in Jodhpur",
+              "look": "plain",
+              "columns": 2,
+              "band": "no",
+              "items": [
+                {
+                  "label": "Mehrangarh Fort",
+                  "text": "The museum, and the view from the ramparts"
+                },
+                {
+                  "label": "The blue lanes",
+                  "text": "A slow walk through the old city"
+                },
+                {
+                  "label": "Toorji Ka Jhalra",
+                  "text": "The stepwell in the old town"
+                },
+                {
+                  "label": "Street food",
+                  "text": "Mirchi vada and makhaniya lassi near the Clock Tower"
+                },
+                {
+                  "label": "Sunset",
+                  "text": "Jaswant Thada"
+                }
+              ],
+              "formKey": "todo"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Questions and gifts",
+        "place": "after",
+        "content": [
+          {
+            "type": "Facts",
+            "props": {
+              "eyebrow": "Gifts and blessings",
+              "title": "Gifts",
+              "intro": "Your presence, all the way to Jodhpur, is the gift. If you’d like to give something, we’re saving for our first home in London.",
+              "look": "ruled",
+              "columns": 3,
+              "band": "yes",
+              "items": [
+                {
+                  "label": "Honeymoon fund",
+                  "text": "Kyoto and Hokkaido, spring 2028"
+                },
+                {
+                  "label": "Charity",
+                  "text": "Donations to Educate Girls in our names are always welcome"
+                },
+                {
+                  "label": "Shagun",
+                  "text": "Envelopes can be given at the Reception"
+                }
+              ],
+              "formKey": "gifts"
+            }
+          },
+          {
+            "type": "Faq",
+            "props": {
+              "title": "Frequently asked questions",
+              "items": [
+                {
+                  "q": "Is this an adults-only wedding?",
+                  "a": "No, children are welcome."
+                },
+                {
+                  "q": "Can I bring a guest?",
+                  "a": "Only guests named on your invitation, as space on the lawn is limited."
+                },
+                {
+                  "q": "What if I can only come for some events?",
+                  "a": "That’s fine. Just say so when you RSVP."
+                },
+                {
+                  "q": "Is there parking?",
+                  "a": "You won’t need it. Shuttles run between every event."
+                },
+                {
+                  "q": "Will there be vegetarian food?",
+                  "a": "Plenty, at every meal, and Jain options too."
+                },
+                {
+                  "q": "Is the venue accessible?",
+                  "a": "Yes. There are ramps at every venue, and a level path to the mandap."
+                },
+                {
+                  "q": "Can I post photos?",
+                  "a": "Please do, with our hashtag. Please keep phones away during the pheras."
+                },
+                {
+                  "q": "What if it rains?",
+                  "a": "Every outdoor event has a covered back-up at the hotel."
+                }
+              ],
+              "formKey": "faq"
+            }
+          },
+          {
+            "type": "Contact",
+            "props": {
+              "title": "Who to call",
+              "items": [
+                {
+                  "name": "Priya Sethi",
+                  "role": "Wedding planner, Sethi Celebrations",
+                  "phone": "+91 98200 55501",
+                  "email": "priya@sethicelebrations.example"
+                },
+                {
+                  "name": "[Local coordinator]",
+                  "role": "On the ground in Jodhpur",
+                  "phone": "[Phone number]",
+                  "email": ""
+                },
+                {
+                  "name": "Ishaan Mehta",
+                  "role": "Bride’s family",
+                  "phone": "+44 7700 900123",
+                  "email": ""
+                },
+                {
+                  "name": "Riya Kapoor",
+                  "role": "Groom’s family",
+                  "phone": "+91 98110 22345",
+                  "email": ""
+                }
+              ],
+              "formKey": "contacts"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

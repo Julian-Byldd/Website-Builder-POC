@@ -19,12 +19,13 @@ import gardenSantorini from '../templates/reference/garden-santorini.json'
 import gardenJaipur from '../templates/reference/garden-jaipur.json'
 import gardenProvence from '../templates/reference/garden-provence.json'
 import watercolour from '../templates/watercolour.json'
+import rajasthaniWatercolour from '../templates/rajasthani-watercolour.json'
 
 // Whole-site templates live in /templates/*.json (one file each). The API at /api/templates serves the same folder,
 // so a template dropped in there shows up in the editor without a code change.
 /** The templates people can pick. The others stay in templates/reference/: projects already on them still open, and the AI copies from them, but they are not offered. */
-const SHOWN = ['rajwada', 'inv-temple', 'watercolour']
-export const THEMES: Theme[] = [rajwada, sheeshMahal, linen, mehfil, aangan, amalfi, invRoyal, invTemple, invMehndi, invBotanical, invMinimal, invBoho, invCelestial, invTropical, invDeco, gardenTuscany, gardenSantorini, gardenJaipur, gardenProvence, watercolour].map((t) => ({ ...t, ...(SHOWN.includes(t.id) ? {} : { hidden: true }) })) as unknown as Theme[]
+const SHOWN = ['rajwada', 'inv-temple', 'watercolour', 'rajasthani-watercolour']
+export const THEMES: Theme[] = [rajwada, sheeshMahal, linen, mehfil, aangan, amalfi, invRoyal, invTemple, invMehndi, invBotanical, invMinimal, invBoho, invCelestial, invTropical, invDeco, gardenTuscany, gardenSantorini, gardenJaipur, gardenProvence, watercolour, rajasthaniWatercolour].map((t) => ({ ...t, ...(SHOWN.includes(t.id) ? {} : { hidden: true }) })) as unknown as Theme[]
 
 export const INVITE_LABEL = { everyone: 'Everyone', family: 'Family only', friends: 'Friends only', party: 'Wedding party' } as const
 export const HOUSEHOLDS = { everyone: 6, family: 3, friends: 4, party: 2 } as const
@@ -127,7 +128,7 @@ const ev = (
 // Suggested events for an Indian wedding. All are visible in the preview by default.
 export const SUGGESTED_EVENTS: Section[] = [
   ev('wedding', 'Wedding', {
-    themeId: 'sheesh-mahal', date: '2027-02-14', time: '11:00 am', venue: 'Mandap by the sea',
+    themeId: 'sheesh-mahal', date: '2027-02-14', time: '11:00 am', venue: 'Mandap on the lawn',
     eyebrow: 'Sunday · Ceremony', title: 'The wedding',
     welcome: 'Together with our families, we invite you to witness the pheras and share our joy.',
     dress: 'Traditional', photo: 'marigold', layout: 'right', bg: 'accent',
@@ -154,7 +155,7 @@ export const HOME: Section = {
   els: els(['heading', 'details', 'countdown', 'welcome', 'photo'], ['photo']),
   eyebrow: 'The Jennifer & Ankush wedding',
   title: 'Partner one & Ankush',
-  welcome: 'We can’t wait to celebrate with you by the sea. Four days of haldi, henna, dancing and margaritas.',
+  welcome: 'We can’t wait to celebrate with you. Four days of haldi, henna, dancing and far too many sweets.',
   date: '',
   time: '',
   venue: 'Cancún',
@@ -240,7 +241,7 @@ const TONES: Record<string, Record<Tone, string>> = {
   reception: {
     warm: 'After days of celebration, join us for an evening of dinner, toasts and dancing. We would love you there for all of it.',
     playful: 'One last night, zero regrets. Dinner, toasts and dancing till they turn the lights on!',
-    classic: 'We can’t wait to celebrate with you by the sea. Four days of haldi, henna, dancing and margaritas, and we want you there for all of it.',
+    classic: 'We can’t wait to celebrate with you. Four days of haldi, henna, dancing and far too many sweets, and we want you there for all of it.',
   },
 }
 const GENERIC: Record<Tone, string> = {
