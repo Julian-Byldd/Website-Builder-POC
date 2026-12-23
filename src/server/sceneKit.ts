@@ -3,10 +3,17 @@
  * The AI only fills in a KIT: which landmark, which plants, which colours. The composition of every picture is fixed here, so the fort, the wedding canopy
  * and the lamps look the same in every picture, nothing important is hidden, and no two sections show the same scene.
  */
-export const LANDMARKS = ['fort', 'palace', 'temple', 'monument', 'mountains', 'sea'] as const
+export const LANDMARKS = ['fort', 'palace', 'temple', 'monument', 'mountains', 'sea', 'villa'] as const
+/** Buildings, arches and the table: Indian (pointed arches, domed roofs, chai) or European (round arches, tiled roofs, wine) */
+export const BUILDS = ['indian', 'european'] as const
+/** Where the couple stands: a draped mandap with a sacred fire, or a flower arch */
+export const CEREMONIES = ['mandap', 'arch'] as const
 export const GROUNDS = ['lawn', 'sand', 'courtyard'] as const
 export const TREES = ['none', 'palm', 'cypress', 'round'] as const
 export const SIGHTS = ['stepwell', 'lake', 'garden'] as const
+
+/** Small painted stickers the AI can choose from; they sit beside the section headings. */
+export const STICKER_ART = ['olive', 'lemon', 'grapes', 'wine', 'sunflower', 'lavender', 'pasta', 'lantern', 'rose', 'marigold', 'diya', 'kalash', 'elephant', 'feather', 'paisley', 'lotus', 'chai', 'shell', 'palm', 'boat', 'pine', 'rings'] as const
 
 export interface KitColours {
   skyTop: string; skyMid: string; skyLow: string; sun: string
@@ -16,11 +23,11 @@ export interface KitColours {
   garlandA: string; garlandB: string; bloom: string
   ground: string; groundShade: string; water: string; night: string
 }
-export interface Kit { landmark: (typeof LANDMARKS)[number]; town: boolean; ground: (typeof GROUNDS)[number]; trees: (typeof TREES)[number]; sight: (typeof SIGHTS)[number]; colours: KitColours }
+export interface Kit { landmark: (typeof LANDMARKS)[number]; build: (typeof BUILDS)[number]; ceremony: (typeof CEREMONIES)[number]; town: boolean; ground: (typeof GROUNDS)[number]; trees: (typeof TREES)[number]; sight: (typeof SIGHTS)[number]; colours: KitColours }
 
 /** The approved Jodhpur set. Also the fallback for any colour the AI leaves out or writes wrongly. */
 export const JODHPUR: Kit = {
-  landmark: 'fort', town: true, ground: 'lawn', trees: 'none', sight: 'stepwell',
+  landmark: 'fort', build: 'indian', ceremony: 'mandap', town: true, ground: 'lawn', trees: 'none', sight: 'stepwell',
   colours: {
     skyTop: '#afc0e2', skyMid: '#e3c4db', skyLow: '#fac493', sun: '#f7a64a', stone: '#d68a50', stoneLight: '#f2ae6c', stoneShade: '#a9582b',
     houses: ['#5c8dcb', '#7faadb', '#a9c8ea', '#4a78b8', '#f4ebdc'], drape: '#ee8a33', drapeShade: '#c25a14', valance: '#d9561f',
@@ -47,7 +54,7 @@ export function cleanKit(x: any): Kit { // eslint-disable-line @typescript-eslin
   const houses = (Array.isArray(c.houses) ? c.houses : []).filter(isHex).slice(0, 8)
   const landmark = one(LANDMARKS, x?.landmark, 'fort')
   return {
-    landmark, town: x?.town !== false, ground: one(GROUNDS, x?.ground, 'lawn'), trees: one(TREES, x?.trees, 'none'), sight: one(SIGHTS, x?.sight, 'garden'),
+    landmark, build: one(BUILDS, x?.build, landmark === 'villa' ? 'european' : 'indian'), ceremony: one(CEREMONIES, x?.ceremony, 'mandap'), town: x?.town !== false, ground: one(GROUNDS, x?.ground, 'lawn'), trees: one(TREES, x?.trees, 'none'), sight: one(SIGHTS, x?.sight, 'garden'),
     colours: {
       skyTop: col('skyTop'), skyMid: col('skyMid'), skyLow: col('skyLow'), sun: col('sun'), stone: col('stone'), stoneLight: col('stoneLight'), stoneShade: col('stoneShade'),
       houses: houses.length >= 3 ? houses : d.houses, drape: col('drape'), drapeShade: col('drapeShade'), valance: col('valance'), garlandA: col('garlandA'), garlandB: col('garlandB'), bloom: col('bloom'),
@@ -75,15 +82,21 @@ const chattri = (x: number, y: number, w: number) => { const h = w * 0.55; retur
 const dome = (x: number, y: number, r: number) => `M${f(x - r)} ${f(y)}C${f(x - r * 1.15)} ${f(y - r * 0.9)} ${f(x - r * 0.35)} ${f(y - r * 1.25)} ${f(x)} ${f(y - r * 1.65)}C${f(x + r * 0.35)} ${f(y - r * 1.25)} ${f(x + r * 1.15)} ${f(y - r * 0.9)} ${f(x + r)} ${f(y)}Z`
 const arch = (x: number, y: number, sx: number, sy: number, fill: string, o = 1) => `<use href="#a" transform="translate(${f(x)} ${f(y)}) scale(${Math.round(sx * 100) / 100} ${Math.round(sy * 100) / 100})" fill="${fill}"${o < 1 ? ` fill-opacity="${o}"` : ''}/>`
 
+/** bread, a bottle and two glasses, for the European brunch table */
+const EURO_TABLE = '<path d="M214 334q-4-18 24-20 28 2 26 20z" fill="#C98A48"/><path d="M226 320l6 10M238 317l4 12M250 320l2 10" stroke="#8A5A2C" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M288 336v-44q0-9 6-13v-20h12v20q6 4 6 13v44z" fill="#3F6B45"/><path d="M288 302h24v20h-24z" fill="#FBF3E2"/><path d="M294 259h12v-7h-12z" fill="#8A2F3E"/>' + [346, 384].map((x) => `<path d="M${x - 12} 292h24q0 22-12 24-12-2-12-24z" fill="#FFFDF6" fill-opacity=".7" stroke="#B98852" stroke-width="1.8"/><path d="M${x - 11} 301h22q-2 13-11 14-9-1-11-14z" fill="#A3324A"/><path d="M${x} 316v20M${x - 9} 337h18" stroke="#B98852" stroke-width="2.2" stroke-linecap="round" fill="none"/>`).join('')
+
 export function makeKit(k: Kit, seed = 7) {
-  const C = k.colours
+  const C = k.colours, euro = k.build === 'european'
+  const tile = mix(C.stoneShade, '#c0583a', 0.65)
+  /** a low tiled roof with its eaves on y, from x0 to x1 */
+  const roof = (x0: number, x1: number, y: number, h: number) => `M${f(x0 - 8)} ${f(y)}L${f(x0 + h * 0.9)} ${f(y - h)}H${f(x1 - h * 0.9)}L${f(x1 + 8)} ${f(y)}Z`
   const gn = '<feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .45 0 0 0 .8" result="ga"/><feComposite in="b" in2="ga" operator="in"/>'
   const bloomEdge = mix(C.bloom, '#8a6a34', 0.2), bloomLine = mix(C.bloom, '#8a6a34', 0.42)
   const flower = (id: string, c: string) => `<g id="${id}"><circle r="15" fill="${c}" fill-opacity=".92"/><circle r="9" fill="${mix(c, '#c8500a', 0.45)}" fill-opacity=".6"/><circle r="3.5" fill="${mix(c, '#8a3a04', 0.75)}" fill-opacity=".6"/></g>`
   const symbols = `<filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="12"/></filter>${flower('m', C.garlandA)}${flower('y', C.garlandB)}` +
     `<g id="r"><path d="M-10 9q-12 2-15 13q13 1 18-8zM11 8q12 3 14 14q-13 0-17-9z" fill="#5C8450" fill-opacity=".9"/><circle r="15.5" fill="${bloomEdge}"/><g fill="${C.bloom}"><circle cx="-5" cy="-5" r="9.5"/><circle cx="6" cy="-4" r="9.5"/><circle cx="5" cy="6" r="9"/><circle cx="-5" cy="6" r="9"/></g><path d="M-6-1c0-8 12-8 12 0 0 7-10 7-10 1 0-4 6-4 6 0M-10 5c5 7 16 7 20-1" fill="none" stroke="${bloomLine}" stroke-width="1.7" stroke-linecap="round"/></g>` +
     '<g id="L"><circle cy="-22" r="38" fill="#FFC766" fill-opacity=".38" filter="url(#gl)"/><path d="M-15 0h30v-5h-30zM-13-42h26l-6-13h-14z" fill="#8A5A34"/><path d="M-12-42h24v37h-24z" fill="#FFE2A0" fill-opacity=".8"/><path d="M-5-5v-17h10v17z" fill="#FFFBEE"/><path d="M0-37c7 8 5 14 0 14s-6-6 0-14z" fill="#F08A1C"/><path d="M-12-42v37M12-42v37M-15-5h30M-13-42h26" stroke="#75492A" stroke-width="2.6" fill="none"/><circle cy="-59" r="5" fill="none" stroke="#75492A" stroke-width="2.4"/></g>' +
-    '<path id="a" d="M0 0V-26q0-8 6-11 6-3 7-9 1 6 7 9 6 3 6 11V0Z"/><path id="fr" d="M0 0C50-62 130-52 178 28 130-8 70-16 0 0Z"/>'
+    `<path id="a" d="${euro ? 'M0 0V-32a13 13 0 0 1 26 0V0Z' : 'M0 0V-26q0-8 6-11 6-3 7-9 1 6 7 9 6 3 6 11V0Z'}"/>` + '<path id="fr" d="M0 0C50-62 130-52 178 28 130-8 70-16 0 0Z"/>'
   const defs = (sc = 6, wash = 60, blur = 9, sd = 21, er = 3) => `<defs><filter id="w" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="${er}" result="e"/><feGaussianBlur in="e" stdDeviation="${er}" result="eb"/><feComposite in="SourceGraphic" in2="eb" operator="out" result="rim"/><feMerge result="m"><feMergeNode in="SourceGraphic"/><feMergeNode in="rim"/></feMerge><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="m" in2="n" scale="${sc}" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".6" result="b"/>${gn}</filter><filter id="s" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="${wash > 60 ? '.006' : '.01'}" numOctaves="3" seed="${sd}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${wash}" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="${blur}" result="b"/>${gn}</filter><filter id="l" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".35"/></filter>${symbols}</defs>`
   const svg = (vb: string, d: string, b: string, x = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"${x}>\n${d}\n${b}\n</svg>\n`
 
@@ -124,7 +137,17 @@ export function makeKit(k: Kit, seed = 7) {
   }
   const sea = (n: boolean) => W(p('M-60-20H700V92H-60Z', n ? mix(C.water, C.night, 0.6) : C.water, 0.8) + p('M-60-20H700V0H-60Z', mix(C.water, C.night, 0.5), 0.45)) + (n ? '' : W(`<path d="M250-20a60 60 0 0 1 120 0Z" fill="${C.sun}" fill-opacity=".85"/>`)) +
     L(line('M262 4h96M242 22h136M272 40h76M280 58h60', n ? '#FFE3A0' : '#FCE3C0', 4, 0.85) + line('M20 30h70M110 56h60M450 34h80M540 58h70M60 74h50M430 74h60', '#ffffff', 3, 0.6) + p('M120-8q36 16 74 0l-10 16h-54z', '#8A5A34') + p('M154-12v-78q34 40 38 72zM150-14v-60q-22 34-26 56z', '#FFFBF0') + line('M152-6v-88', '#75492A', 3))
-  const landmark = (n = false) => ({ fort, palace, temple, monument, mountains, sea })[k.landmark](n)
+  const villa = (n: boolean) => {
+    const { c, hi, sh, win } = tones(n), r = n ? mix(tile, '#3a1408', 0.3) : tile
+    const g1 = n ? '#24423a' : mix(C.ground, '#ffffff', 0.12), g2 = n ? '#1b352f' : C.groundShade, cy = n ? '#16302a' : '#3f6b45'
+    const cyp = (x: number, y: number, h: number) => p(`M${x} ${y}c-${f(h * 0.14)}-${f(h * 0.3)}-${f(h * 0.1)}-${f(h * 0.78)} 0-${h} ${f(h * 0.1)} ${f(h * 0.22)} ${f(h * 0.14)} ${f(h * 0.7)} 0 ${h}z`, cy, 0.96)
+    return W(p('M-60 90V10C40-40 120-30 210-6 330-34 470-40 560-8 620 0 670 20 700 36V90Z', g1) + p('M-60 90V52C60 20 180 40 290 62 400 30 560 30 700 66V90Z', g2, 0.65)) +
+      W(p('M170 4V-70H450V4Z', c) + p('M250-60V-104H372V-60Z', c) + p('M392 4V-136H444V4Z', hi) + p('M120 6V-42H172V6ZM450 6V-46H512V6Z', hi) + p(roof(170, 392, -70, 24) + roof(250, 372, -104, 22) + roof(392, 444, -136, 22) + roof(120, 172, -42, 16) + roof(450, 512, -46, 18), r)) +
+      L([188, 226, 312, 350].map((x) => arch(x, -26, 0.5, 0.5, win)).join('') + [264, 296, 330].map((x) => arch(x, -72, 0.55, 0.5, win)).join('') + [188, 226, 312, 350].map((x) => arch(x, 2, 0.6, 0.45, win, 0.85)).join('') + arch(262, 4, 1.15, 0.72, win) + arch(409, -98, 0.7, 0.62, win) + arch(409, -44, 0.7, 0.5, win) + [134, 470].map((x) => arch(x, -6, 0.8, 0.5, win)).join('') + line('M170-34H392M392-90H444M392-34H444', sh, 1.8, 0.45)) +
+      W([[70, 6, 96], [96, 4, 116], [540, 6, 118], [568, 12, 98], [596, 18, 80], [20, 22, 66]].map(([x, y, h]) => cyp(x, y, h)).join('')) +
+      L(range(4).map((i) => line(`M${300 + i * 8} ${84 - i * 13}Q${440} ${66 - i * 15} ${620 - i * 6} ${84 - i * 12}`, n ? '#35574a' : '#4f7a48', 5, 0.55)).join(''))
+  }
+  const landmark = (n = false) => ({ fort, palace, temple, monument, mountains, sea, villa })[k.landmark](n)
 
   const houses = (x0: number, x1: number, rows: [number, number, number][], sd: number, n = false, s = 1) => {
     if (!k.town) return rows.length > 1 || x1 - x0 > 700 ? W(range(Math.ceil((x1 - x0) / 60)).map((i) => el(x0 + i * 60 + 20, rows[rows.length - 1][0] - 6, 48, 20 + (i % 3) * 8, n ? '#20403c' : i % 2 ? '#5C8450' : '#74985a', 0.9)).join('')) : ''
@@ -168,6 +191,17 @@ export function makeKit(k: Kit, seed = 7) {
     g += `<g transform="translate(${cx} ${f(by + 2 * u)}) scale(${f(u * 0.95)})"><circle cy="-34" r="40" fill="#FFC766" fill-opacity=".5" filter="url(#gl)"/><path d="M-30-22H30L22 0H-22Z" fill="#9A5B32"/><path d="M0-84c18 20 22 38 11 56-6 10-20 10-25 0-9-18 0-36 14-56z" fill="#F08A1C"/><path d="M0-56c9 11 10 20 5 30-3 5-9 5-11 0-4-10 0-19 6-30z" fill="#F8D25A"/></g>`
     return o + L(g)
   }
+  /** a wooden arch covered in roses, with two light drapes */
+  const flowerArch = (cx: number, by: number, w: number, h: number) => {
+    const u = w / 300, a = w * 0.4, top = by - h, r = a, sy = top + r
+    let o = W(p(`M${f(cx - w / 2)} ${by}H${f(cx + w / 2)}V${f(by + 14 * u)}H${f(cx - w / 2)}Z`, '#FBF3E4') + p(`M${f(cx - w * 0.56)} ${f(by + 12 * u)}H${f(cx + w * 0.56)}V${f(by + 26 * u)}H${f(cx - w * 0.56)}Z`, '#EAD9BD'))
+    o += W([-1, 1].map((g) => p(`M${f(cx + g * a)} ${f(sy - 20 * u)}C${f(cx + g * a * 0.55)} ${f(sy + h * 0.12)} ${f(cx + g * a * 0.95)} ${f(by - h * 0.25)} ${f(cx + g * a * 0.72)} ${by}H${f(cx + g * a * 1.12)}C${f(cx + g * a * 1.16)} ${f(by - h * 0.3)} ${f(cx + g * a * 1.08)} ${f(sy + h * 0.1)} ${f(cx + g * a)} ${f(sy - 20 * u)}Z`, C.drape, 0.95)).join('')) + L(line(`M${f(cx - a)} ${by}V${f(sy)}A${f(a)} ${f(r)} 0 0 1 ${f(cx + a)} ${f(sy)}V${by}`, '#8A6A4A', Number(f(9 * u))) + [-1, 1].map((g) => line(`M${f(cx + g * a * 0.97)} ${f(sy + 10 * u)}C${f(cx + g * a * 0.7)} ${f(sy + h * 0.2)} ${f(cx + g * a)} ${f(by - h * 0.2)} ${f(cx + g * a * 0.88)} ${f(by - 4)}`, C.drapeShade, Number(f(3.5 * u)), 0.5)).join(''))
+    const pts = range(27).map((i) => { const t = i / 26, len = [h * 0.34, Math.PI * r], tot = len[0] * 2 + len[1], d = t * tot; return d < len[0] ? [cx - a, sy + len[0] - d] : d < len[0] + len[1] ? [cx - a * Math.cos((d - len[0]) / r), sy - r * Math.sin((d - len[0]) / r)] : [cx + a, sy + d - len[0] - len[1]] })
+    let g = pts.map(([x, y], i) => `<circle cx="${f(x + (i % 2 ? 11 : -11) * u)}" cy="${f(y + (i % 3 - 1) * 9 * u)}" r="${f(13 * u)}" fill="${i % 2 ? '#5C8450' : '#7c9d68'}" fill-opacity=".85"/>`).join('') + pts.map(([x, y], i) => use('r', x + (i % 2 ? 7 : -7) * u, y + (i % 3 - 1) * 6 * u, (0.8 + (i % 4) * 0.12) * u) + (i % 3 === 1 ? use(i % 2 ? 'm' : 'y', x - (i % 2 ? 12 : -12) * u, y + 8 * u, 0.5 * u) : '')).join('')
+    for (const s of [-1, 1]) g += [[-22, 6, 0.85], [-6, -8, 1], [12, -2, 0.95], [26, 8, 0.85], [2, 10, 1]].map(([dx, dy, z]) => use('r', cx + s * w * 0.47 + dx * u, by + (4 + dy) * u, z * u)).join('')
+    return o + L(g)
+  }
+  const altar = (cx: number, by: number, w: number, h: number) => (k.ceremony === 'arch' ? flowerArch(cx, by, w, h) : mandap(cx, by, w, h))
   const stars = (n: number, x0: number, x1: number, y0: number, y1: number, sd: number) => { const R = rng(sd); return `<g fill="#FFF3D0">${range(n).map(() => `<circle cx="${f(x0 + R() * (x1 - x0))}" cy="${f(y0 + R() * (y1 - y0))}" r="${f(0.8 + R() * 1.4)}" fill-opacity=".85"/>`).join('')}</g>` }
   const swagLine = (x0: number, x1: number, y: number, d: number, waves: number, n: number, s: number) => range(n + 1).map((i) => use(i % 2 ? 'y' : 'm', x0 + ((x1 - x0) * i) / n, y + d * Math.abs(Math.sin((i / n) * Math.PI * waves)), s)).join('')
   const duskWash = S(el(300, 160, 250, 125, mix(C.skyLow, '#ffffff', 0.25), 0.95) + el(190, 90, 140, 46, mix(C.skyTop, '#ffffff', 0.15), 0.85) + el(430, 100, 110, 38, mix(C.skyMid, '#ffffff', 0.15), 0.85))
@@ -178,21 +212,21 @@ export function makeKit(k: Kit, seed = 7) {
     const R = rng(3 + seed)
     let b = `<rect width="800" height="1200" fill="${mix(C.skyLow, '#ffffff', 0.6)}"/>` + S(p('M-80-80H880V260H-80Z', C.skyTop) + el(400, 300, 560, 120, C.skyMid, 0.95) + el(400, 450, 560, 130, C.skyLow) + el(180, 130, 190, 36, '#ffffff', 0.55) + el(640, 330, 180, 30, '#ffffff', 0.45))
     if (k.landmark !== 'sea') b += W(`<circle cx="176" cy="430" r="54" fill="${C.sun}" fill-opacity=".7"/>`)
-    b += L(line('M140 330q8-8 15 0q8-8 15 0M610 300q8-8 15 0q8-8 15 0', '#6F513A', 2.5, 0.6)) + at(62, k.town || k.landmark === 'sea' ? 556 : 640, 1.1, landmark()) + houses(-10, 810, [[676, 46, 46], [722, 54, 54], [776, 62, 62]], 7)
+    b += L(line('M140 330q8-8 15 0q8-8 15 0M610 300q8-8 15 0q8-8 15 0', '#6F513A', 2.5, 0.6)) + at(62, k.town || k.landmark === 'sea' ? 556 : k.landmark === 'villa' ? 548 : 640, 1.1, landmark()) + (k.town || k.landmark === 'sea' ? '' : W(p(`M-20 ${k.landmark === 'villa' ? 618 : 716}H820V800H-20Z`, mix(C.ground, '#ffffff', 0.1)))) + houses(-10, 810, [[676, 46, 46], [722, 54, 54], [776, 62, 62]], 7)
     if (k.landmark === 'sea' && !k.town) b += W(p('M-20 640H820V800H-20Z', C.water, 0.7))
     b += tree(76, 800, 330) + tree(728, 806, 300)
     b += W([[90, 776, 90, 30], [720, 776, 100, 32], [250, 786, 60, 18], [560, 786, 60, 18]].map(([x, y, rx, ry]) => el(x, y, rx, ry, greens, 0.85)).join('')) + W(p('M-20 786H820V1220H-20Z', C.ground) + p('M-20 786H820V840H-20Z', C.groundShade, 0.45) + p('M-20 1010C200 980 600 1040 820 1000V1220H-20Z', C.groundShade, 0.3)) + W(p('M344 900H456L600 1220H200Z', cream))
     b += L([[950, 0.5], [1000, 0.7], [1062, 0.95], [1140, 1.25]].map(([y, s]) => [-1, 0, 1].map((i) => `<path transform="translate(${f(400 + i * 78 * s)} ${y}) scale(${s} ${f(s * 0.6)})" d="M0-24Q8-8 24 0Q8 8 0 24Q-8 8-24 0Q-8-8 0-24ZM-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0" fill="none" stroke="#D9B878" stroke-width="2.5" stroke-opacity=".75"/>`).join('')).join(''))
-    b += mandap(400, 880, 350, 290) + L([[948, 0.85, 112], [1022, 1.15, 146], [1122, 1.6, 196]].map(([y, s, dx]) => [-1, 1].map((g) => { const X = 400 + g * dx; return use('L', X, y, s) + use('r', X - g * 26 * s, y - 4, s * 0.75) + use('r', X - g * 14 * s, y + 7 * s, s * 0.7) + use('r', X + g * 22 * s, y + 2 * s, s * 0.62) }).join('')).join('') + range(16).map(() => el(340 + R() * 120, 935 + R() * 235, 6, 3, C.valance, 0.6)).join(''))
+    b += altar(400, 880, 350, 290) + L([[948, 0.85, 112], [1022, 1.15, 146], [1122, 1.6, 196]].map(([y, s, dx]) => [-1, 1].map((g) => { const X = 400 + g * dx; return use('L', X, y, s) + use('r', X - g * 26 * s, y - 4, s * 0.75) + use('r', X - g * 14 * s, y + 7 * s, s * 0.7) + use('r', X + g * 22 * s, y + 2 * s, s * 0.62) }).join('')).join('') + range(16).map(() => el(340 + R() * 120, 935 + R() * 235, 6, 3, C.valance, 0.6)).join(''))
     return svg('0 0 800 1200', defs(10, 90, 16, 21, 4), b, ' preserveAspectRatio="xMidYMid slice"')
   }
-  const wedding = () => svg('0 0 600 440', defs(), duskWash + at(36, 226, 0.66, landmark()) + houses(36, 560, [[292, 32, 40]], 5, false, 0.8) + W(p('M30 288C160 280 440 282 570 288V408C400 424 200 424 30 408Z', C.ground) + p('M30 356C200 340 420 360 570 344V408C400 424 200 424 30 408Z', C.groundShade, 0.35) + p('M372 366H468L488 416H330Z', cream)) + tree(60, 330, 130) + mandap(420, 356, 212, 216) +
+  const wedding = () => svg('0 0 600 440', defs(), duskWash + at(36, 226, 0.66, landmark()) + houses(36, 560, [[292, 32, 40]], 5, false, 0.8) + W(p('M30 288C160 280 440 282 570 288V408C400 424 200 424 30 408Z', C.ground) + p('M30 356C200 340 420 360 570 344V408C400 424 200 424 30 408Z', C.groundShade, 0.35) + p('M372 366H468L488 416H330Z', cream)) + tree(60, 330, 130) + altar(420, 356, 212, 216) +
     L(use('L', 300, 402, 0.95) + use('L', 524, 400, 0.9) + use('r', 276, 404, 0.7) + use('r', 262, 408, 0.55) + use('r', 502, 403, 0.65) + use('L', 212, 384, 0.75) + use('r', 194, 386, 0.55) + use('L', 130, 368, 0.6) + use('r', 116, 369, 0.45)))
   const welcome = () => {
     const table = (x: number) => at(x, 346, 0.85, '<path d="M-30-24H30v5H-30zM-3-20h6V0h-6zM-12-2h24v4h-24z" fill="#7A4A2A"/><path d="M-32-28H32v7H-32z" fill="#FBF3E4"/><path d="M-52-40h5V0h-5zM-50-18h16v5h-16zM-38-15h4V0h-4zM47-40h5V0h-5zM34-18h16v5H34zM34-15h4V0h-4z" fill="#8A5A34"/><circle cy="-38" r="16" fill="#FFC766" fill-opacity=".6" filter="url(#gl)"/><path d="M-4-28v-9h8v9z" fill="#FFFBEE"/><path d="M0-47c5 6 3 10 0 10s-4-4 0-10z" fill="#F08A1C"/>')
     const w1 = mix(C.stone, '#d79a58', 0.35), w2 = C.stoneShade
     let b = S(el(300, 190, 275, 175, C.night) + el(190, 120, 150, 80, mix(C.night, '#0c1433', 0.4), 0.8) + el(430, 180, 140, 90, mix(C.night, '#8a7ac8', 0.35), 0.6)) + stars(34, 80, 530, 40, 130, 2) + glow(300, 150, 230, 40) + at(122, 186, 0.575, landmark(true)) + houses(84, 512, [[258, 28, 36]], 9, true, 0.75)
-    b += W(p('M150 226H450V318H150Z', w1) + p('M142 218H458V230H142Z', w2)) + L([176, 226, 276, 326, 376].map((x) => arch(x, 316, 1.85, 1.45, '#FFD98A') + arch(x + 5, 316, 1.45, 1.2, '#FFF0C4')).join('') + p(cren(144, 456, 218, 7, 6), w2))
+    b += W(p('M150 226H450V318H150Z', w1) + p('M142 218H458V230H142Z', w2)) + L([176, 226, 276, 326, 376].map((x) => arch(x, 316, 1.85, 1.45, '#FFD98A') + arch(x + 5, 316, 1.45, 1.2, '#FFF0C4')).join('') + p(euro ? roof(146, 454, 222, 26) : cren(144, 456, 218, 7, 6), euro ? tile : w2))
     b += tree(108, 318, 120) + tree(494, 318, 120) + W(p('M46 314H554V350H46Z', mix(C.stone, '#c08a55', 0.4)) + p('M46 346H554V358H46Z', '#8A5A34') + p('M40 358H560C560 392 500 420 300 420S40 392 40 358Z', mix(C.water, C.night, 0.15)) + p('M90 372C200 362 400 362 510 372 470 396 400 408 300 408S130 396 90 372Z', mix(C.water, '#ffffff', 0.25), 0.6))
     b += L(line([[110, 12], [190, 20], [270, 26], [330, 26], [410, 20], [490, 12]].map(([x, h]) => `M${x} 364v${h}M${x - 6} ${368 + h}h12`).join(''), '#FFD27A', 3, 0.85) + table(212) + table(388) + use('L', 300, 348, 0.8) + use('L', 74, 350, 0.95) + use('L', 526, 350, 0.95) + line('M60 70Q180 128 300 84T540 66', '#E9C98A', 2) + [[110, 92], [170, 104], [230, 102], [300, 88], [370, 70], [440, 62], [500, 65]].map(([x, y], i) => at(x, y, 1, `<circle r="13" fill="#FFC766" fill-opacity=".6" filter="url(#gl)"/><path d="M-6 2h12l3 8-9 9-9-9z" fill="${[C.garlandA, C.valance, C.garlandB][i % 3]}"/>`)).join(''))
     return svg('0 0 600 440', defs(6, 60, 9, 33), b)
@@ -200,7 +234,7 @@ export function makeKit(k: Kit, seed = 7) {
   const hotel = () => {
     const w1 = mix(C.stone, '#f0c48c', 0.45), w2 = C.stoneShade, win = mix(C.houses[0], '#1c2a55', 0.55)
     let b = duskWash + W(p('M92 176H508V346H92Z', w1) + p('M228 122H372V180H228Z', mix(w1, '#ffffff', 0.12)) + p('M80 166H520V180H80ZM86 256H514V264H86ZM218 116H382V126H218Z', w2) + p('M228 266H372V346H228Z', mix(w1, '#ffffff', 0.3)))
-    b += L(p(cren(82, 226, 166, 8, 7) + cren(374, 518, 166, 8, 7) + cren(220, 380, 116, 7, 6) + chattri(110, 162, 34) + chattri(490, 162, 34) + chattri(300, 112, 52) + chattri(240, 112, 22) + chattri(360, 112, 22), w2) +
+    b += L((euro ? p(roof(84, 516, 172, 34) + roof(222, 378, 120, 34), tile) : p(cren(82, 226, 166, 8, 7) + cren(374, 518, 166, 8, 7) + cren(220, 380, 116, 7, 6) + chattri(110, 162, 34) + chattri(490, 162, 34) + chattri(300, 112, 52) + chattri(240, 112, 22) + chattri(360, 112, 22), w2)) +
       [108, 152, 196, 384, 428, 472].map((x) => arch(x - 4, 250, 1.25, 1.15, '#FBE9CC') + arch(x, 250, 0.95, 0.95, win) + p(`M${x - 8} 250h40v6h-40z`, w2) + arch(x - 6, 344, 1.4, 1.45, mix(w2, '#3a1c10', 0.25), 0.85)).join('') + [242, 286, 330].map((x) => arch(x, 174, 1.05, 0.9, win) + arch(x - 2, 252, 1.2, 1.25, win, 0.85)).join('') +
       arch(262, 346, 2.95, 1.68, mix(w2, '#3a1c10', 0.25)) + arch(272, 346, 2.15, 1.4, '#FFE0A0') + range(11).map((i) => { const t = i / 10; return use(i % 2 ? 'y' : 'm', 256 + 88 * t, 274 + 88 * t * (1 - t), 0.32) }).join(''))
     b += (k.trees === 'none' ? W(p('M58 346C40 300 46 250 62 214 80 250 84 300 72 346ZM530 346C516 300 522 256 538 222 556 256 560 300 546 346Z', '#5C8450', 0.9)) : tree(58, 348, 170) + tree(542, 348, 170)) + W(el(150, 348, 46, 14, '#5C8450', 0.9) + el(450, 348, 46, 14, '#5C8450', 0.9)) + W(el(300, 388, 230, 27, mix(C.water, '#6aa8d8', 0.35), 0.85))
@@ -226,7 +260,7 @@ export function makeKit(k: Kit, seed = 7) {
     const wall = C.houses[1], view = `<svg x="246" y="140" width="108" height="186" viewBox="0 0 108 186">${at(-36, 98, 0.28, landmark())}${houses(-4, 112, [[132, 16, 20]], 4, false, 0.5)}</svg>`
     let b = S(el(300, 180, 250, 140, '#FBE3B4', 0.95) + el(190, 100, 120, 50, mix(C.skyTop, '#ffffff', 0.3), 0.8)) + W(p('M60 330V60H540V330Z', wall) + p('M60 66H540V84H60Z', '#F4EBDC') + p('M60 288H540V332H60Z', mix(wall, '#1c2a55', 0.35), 0.45) + p('M36 326C160 318 440 318 564 326V410C400 424 200 424 36 410Z', '#E9C79B'))
     b += L([84, 238, 392].map((x) => arch(x, 326, 4.75, 4.55, '#F4EBDC') + arch(x + 9, 326, 4.05, 4.12, '#FCE9CB')).join('')) + view + L(p('M247 326V270h105v56zM94 326V282h104v44zM402 326V282h104v44z', C.ground, 0.9) + line('M60 334H540M60 366H540M150 326L110 414M300 326V418M450 326L490 414', '#B98852', 2, 0.5) + swagLine(70, 530, 88, 22, 3, 30, 0.55))
-    b += W(p('M288 344h24v56h-24z', '#8A5A34') + el(300, 402, 48, 9, '#75492A') + el(300, 340, 128, 22, '#FFFBF0') + el(300, 347, 128, 20, C.valance, 0.2)) + L(el(238, 338, 34, 8, '#C9A24A') + '<g fill="#E8962E"><circle cx="224" cy="328" r="11"/><circle cx="244" cy="327" r="11"/><circle cx="234" cy="315" r="11"/></g><path d="M272 330c0-34 54-34 54 0 0 14-54 14-54 0zM322 316q22-6 24-22l6 3q-2 24-28 32zM274 312q-20-6-20 10 2 12 22 12v-5q-14 0-16-8 0-8 14-4z" fill="#B9862F"/><circle cx="299" cy="299" r="5" fill="#8A6516"/><path d="M356 312h26l-4 28h-18zM390 316h24l-4 26h-16z" fill="#FFFDF6" stroke="#B98852" stroke-width="2"/><path d="M358 318h22l-2 18h-17zM392 321h20l-2 17h-15z" fill="#B8713A"/>' + line('M364 304q-6-8 0-15t0-15M376 304q-6-8 0-15t0-15', '#8A6A4A', 2, 0.6) + [[70, 398, 1.1], [98, 410, 0.9], [48, 412, 0.8]].map(([x, y, s]) => use('r', x, y, s)).join('') + [[528, 402, 1.1], [504, 412, 0.8], [550, 414, 0.7]].map(([x, y, s]) => use('m', x, y, s)).join(''))
+    b += W(p('M288 344h24v56h-24z', '#8A5A34') + el(300, 402, 48, 9, '#75492A') + el(300, 340, 128, 22, '#FFFBF0') + el(300, 347, 128, 20, C.valance, 0.2)) + L(el(238, 338, 34, 8, '#C9A24A') + (euro ? EURO_TABLE : '<g fill="#E8962E"><circle cx="224" cy="328" r="11"/><circle cx="244" cy="327" r="11"/><circle cx="234" cy="315" r="11"/></g><path d="M272 330c0-34 54-34 54 0 0 14-54 14-54 0zM322 316q22-6 24-22l6 3q-2 24-28 32zM274 312q-20-6-20 10 2 12 22 12v-5q-14 0-16-8 0-8 14-4z" fill="#B9862F"/><circle cx="299" cy="299" r="5" fill="#8A6516"/><path d="M356 312h26l-4 28h-18zM390 316h24l-4 26h-16z" fill="#FFFDF6" stroke="#B98852" stroke-width="2"/><path d="M358 318h22l-2 18h-17zM392 321h20l-2 17h-15z" fill="#B8713A"/>' + line('M364 304q-6-8 0-15t0-15M376 304q-6-8 0-15t0-15', '#8A6A4A', 2, 0.6)) + [[70, 398, 1.1], [98, 410, 0.9], [48, 412, 0.8]].map(([x, y, s]) => use('r', x, y, s)).join('') + [[528, 402, 1.1], [504, 412, 0.8], [550, 414, 0.7]].map(([x, y, s]) => use('m', x, y, s)).join(''))
     return svg('0 0 600 440', defs(5, 60, 9, 33), b)
   }
   const route = () => {
@@ -256,10 +290,44 @@ export function makeKit(k: Kit, seed = 7) {
     const b = `<g clip-path="url(#card)"><rect width="1400" height="470" fill="${mix(C.night, '#0c1433', 0.35)}"/>` + stars(60, 20, 1380, 20, 190, 8) + glow(700, 230, 430, 60, 0.38) + at(330, 282, 1.2, landmark(true)) + houses(0, 1400, [[400, 44, 56], [440, 48, 62]], 21, true) + W(p('M-20 436H1420V480H-20Z', mix(C.night, '#080e24', 0.55))) + L(lamps.map((x) => use('L', x, 452, 0.95) + use('r', x + 28, 450, 0.7) + use('r', x + 44, 454, 0.55)).join('')) + '</g>'
     return svg('0 0 1400 470', defs(6).replace('</defs>', '<clipPath id="card"><rect width="1400" height="470" rx="28"/></clipPath></defs>'), b)
   }
-  return { hero, wedding, welcome, hotel, sight, brunch, route, reception, flowers, garland, photo, skyline }
+  const leaf = (x: number, y: number, r: number, s: number, c = '#6b8a55') => `<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 0q16-14 36 0q-20 14-36 0z" fill="${c}"/>`
+  const petals = (n: number, d: string, c: string, o = 0.95) => range(n).map((i) => `<path d="${d}" fill="${c}" fill-opacity="${o}" transform="rotate(${f((360 / n) * i)})"/>`).join('')
+  const STICK: Record<(typeof STICKER_ART)[number], () => string> = {
+    olive: () => W(line('M16 104Q50 70 104 18', '#7E6040', 3.5) + [[30, 90, -80], [44, 76, 10], [48, 72, -90], [62, 58, 6], [66, 54, -88], [80, 40, 4], [84, 36, -86], [100, 22, -40]].map(([x, y, r]) => leaf(x, y, r, 0.8, r > 0 ? '#7f9a62' : '#64834f')).join('') + el(60, 84, 9, 11, '#4e4660') + el(82, 62, 9, 11, '#6d7f45') + el(38, 58, 8, 10, '#6d7f45')),
+    lemon: () => W(line('M58 34Q62 20 76 14', '#7E6040', 3.5) + leaf(70, 22, 18, 1.1) + leaf(60, 30, 150, 0.95, '#7f9a62') + p('M56 34C84 30 98 54 92 76 88 92 74 100 64 104 58 108 54 106 50 102 34 96 24 78 30 58 34 44 44 36 56 34Z', '#F4CB3C') + p('M44 48C36 58 36 72 42 82 34 68 34 56 44 48Z', '#FFF3B8', 0.9)),
+    grapes: () => W(line('M62 30Q60 16 72 10', '#7E6040', 4) + p('M62 28C40 6 20 22 26 40 14 46 26 60 40 52 52 58 60 44 62 28Z', '#6f8f55') + [[46, 52], [64, 50], [82, 52], [38, 68], [55, 68], [73, 68], [90, 66], [47, 84], [64, 84], [81, 83], [56, 99], [72, 99]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="10.5" fill="${i % 3 ? '#7a3f66' : '#93567c'}"/><circle cx="${x - 3}" cy="${y - 3}" r="2.6" fill="#fff" fill-opacity=".55"/>`).join('')),
+    wine: () => W(p('M22 104V52q0-10 7-15V14h14v23q7 5 7 15v52z', '#3F6B45') + p('M22 60h28v24H22z', '#FBF3E2') + p('M29 18V8h14v10z', '#8A2F3E')) + L(p('M66 44h38q2 30-19 33-21-3-19-33z', '#FFFDF6', 0.7) + p('M67 54h36q-2 20-18 22-16-2-18-22z', '#A3324A') + line('M66 44h38q2 30-19 33-21-3-19-33zM85 77v24M70 103h30', '#B98852', 2.4)),
+    sunflower: () => W(line('M60 60Q64 92 58 114', '#5C8450', 5) + leaf(60, 92, 20, 1) + leaf(60, 100, 160, 0.9)) + W(at(60, 48, 1, petals(14, 'M-6-14Q0-46 6-14Z', '#F2B32E') + petals(14, 'M-4-12Q0-36 4-12Z', '#F8CF55'))) + L('<circle cx="60" cy="48" r="16" fill="#6B3E1E"/><circle cx="60" cy="48" r="9" fill="#8A5A2C"/>'),
+    lavender: () => W([[60, 0], [44, -12], [76, 12]].map(([x, r]) => `<g transform="rotate(${r} 60 110)">${line(`M${x} 112V50`, '#7f9a62', 3)}${range(7).map((i) => el(x - 5, 60 - i * 8, 6 - i * 0.4, 5, '#9a86c4') + el(x + 5, 56 - i * 8, 6 - i * 0.4, 5, '#7f69b0')).join('')}</g>`).join('') + p('M46 90h28v8H46z', C.valance)),
+    pasta: () => W(el(60, 80, 48, 16, '#FFFBF0') + el(60, 78, 38, 11, '#efe2c8')) + L(line('M32 74q10-26 28-22 24-10 30 20M38 78q14-34 34-18 14 6 10 20M46 80q6-26 24-22M30 78q26 10 60 0', '#E9B94E', 4) + '<circle cx="50" cy="60" r="7" fill="#C8432E"/><circle cx="72" cy="66" r="6" fill="#C8432E"/>' + leaf(56, 54, -30, 0.6, '#4f8a4b')),
+    lantern: () => L(use('L', 60, 104, 1.45)),
+    rose: () => L(use('r', 44, 66, 1.7) + use('r', 80, 60, 1.4) + use('r', 62, 92, 1.25) + use('m', 90, 88, 0.8)),
+    marigold: () => L(leaf(40, 88, 130, 1.1) + leaf(78, 86, 40, 1.1) + use('m', 46, 56, 1.7) + use('y', 82, 62, 1.35) + use('m', 64, 88, 1.2)),
+    diya: () => L('<circle cx="60" cy="48" r="36" fill="#FFC766" fill-opacity=".45" filter="url(#gl)"/>') + W(p('M14 74Q60 122 106 74Q60 90 14 74Z', '#B8602A') + p('M14 74Q60 58 106 74Q60 92 14 74Z', '#8A4420') + p('M60 74C76 56 78 40 60 18 42 40 44 56 60 74Z', '#F08A1C') + p('M60 72C68 60 68 50 60 38 52 50 52 60 60 72Z', '#F8D25A')),
+    kalash: () => W([-46, -22, 0, 22, 46].map((r) => `<path transform="translate(60 48) rotate(${r})" d="M0 0Q-9-20 0-38 9-20 0 0Z" fill="${r % 4 ? '#4F8A4B' : '#6b9a55'}"/>`).join('') + el(60, 28, 13, 15, '#8A5A2E') + p('M42 48H78V56Q104 68 94 92 86 110 60 110 34 110 26 92 16 68 42 56Z', '#C9952F') + p('M28 78Q60 90 92 78L91 86Q60 98 29 86Z', C.valance)),
+    elephant: () => W(p('M20 96V60Q22 34 54 34 60 22 78 24 98 28 98 50 98 72 104 84 104 92 96 90 88 82 88 66 84 72 78 72V96H66V78H36V96Z', '#9AA0B4') + p('M58 32Q48 48 58 62 72 60 74 44 72 32 58 32Z', '#8389a0') + p('M28 40Q42 30 56 36L52 66H28Z', C.valance) + p('M28 60h25v6H28z', C.garlandB) + p('M88 60q10 4 12-4-2 12-13 10z', '#FFFBF0')) + L('<circle cx="86" cy="42" r="2.6" fill="#2A1B12"/><circle cx="40" cy="50" r="5" fill="' + C.garlandB + '"/>'),
+    feather: () => W(line('M34 112Q50 80 62 46', '#7f9a62', 4) + el(66, 40, 24, 32, '#2f8a72') + el(66, 42, 16, 22, '#c9a53c') + el(66, 44, 11, 15, '#2a7fb0') + el(66, 47, 6, 8, '#22356b') + range(6).map((i) => line(`M${52 - i * 3} ${74 + i * 7}q-14-2-20-12M${54 - i * 3} ${74 + i * 7}q10 0 16-8`, '#4f9a7c', 2.4)).join('')),
+    paisley: () => W(p('M60 108C26 106 14 74 34 52 50 34 80 38 84 14 104 44 100 104 60 108Z', C.valance) + p('M60 96C38 94 32 74 44 62 56 50 78 54 84 38 92 62 86 96 60 96Z', C.garlandB) + p('M62 84C50 84 48 74 54 68 62 62 72 64 78 56 80 72 76 84 62 84Z', C.houses[0])),
+    lotus: () => W([[-64, '#e79ab4'], [64, '#e79ab4'], [-34, '#efb0c4'], [34, '#efb0c4'], [0, '#f7cad6']].map(([r, c]) => `<path transform="translate(60 88) rotate(${r})" d="M0 0C-20-14-18-48 0-66 18-48 20-14 0 0Z" fill="${c}"/>`).join('') + el(60, 92, 48, 9, '#5C8E54')),
+    chai: () => W(p('M34 44H84L78 106H40Z', '#FFFDF6', 0.85) + p('M36 54H82L77 102H41Z', '#B8713A')) + L(line('M34 44H84L78 106H40Z', '#B98852', 2.6) + line('M50 34q-8-8 0-16t0-14M68 34q-8-8 0-16t0-14', '#8A6A4A', 2.6, 0.6)),
+    shell: () => W(p('M60 104C40 104 34 96 34 92 14 78 10 48 28 30 40 18 80 18 92 30 110 48 106 78 86 92 86 96 80 104 60 104Z', '#F3C3AE')) + L(line('M60 96V24M52 94L36 30M68 94L84 30M46 92L20 48M74 92L100 48', '#D08A70', 3, 0.7)),
+    palm: () => palm(56, 112, 74, 0.32), boat: () => W(p('M18 82H102L88 102H34Z', '#8A5A34') + p('M58 76V12Q94 44 98 76Z', '#FFFBF0') + p('M52 76V22Q26 50 22 76Z', C.drape)) + L(line('M55 82V10', '#75492A', 3) + line('M8 108q12-8 24 0t24 0 24 0 24 0', C.water, 4)),
+    pine: () => W(p('M55 96h10v16H55z', '#7E6040') + p('M60 8L84 44H72L94 72H78L102 100H18L42 72H26L48 44H36Z', '#4c7a5a') + p('M60 8L70 24 60 20 50 24ZM42 72L56 66 70 70 78 72 66 60 52 60Z', '#ffffff', 0.9)),
+    rings: () => W('<circle cx="46" cy="70" r="26" fill="none" stroke="#D9A93C" stroke-width="8"/><circle cx="76" cy="70" r="26" fill="none" stroke="#C48A2A" stroke-width="8"/>' + p('M34 40L40 26H52L58 40 46 52Z', '#CFE4F2')),
+  }
+  const sticker = (id: (typeof STICKER_ART)[number]) => svg(id === 'lantern' || id === 'diya' ? '-22 -22 164 164' : '0 0 120 120', defs(3, 60, 9, 21, 2), STICK[id]())
+  return { sticker, scenes: { hero, wedding, welcome, hotel, sight, brunch, route, reception, flowers, garland, photo, skyline } }
 }
 
 /** Every picture of the set as SVG text. */
 export function drawSet(k: Kit, seed = 7): Record<string, string> {
-  return Object.fromEntries(Object.entries(makeKit(k, seed)).map(([n, draw]) => [n, draw()]))
+  return Object.fromEntries(Object.entries(makeKit(k, seed).scenes).map(([n, draw]) => [n, draw()]))
+}
+
+/** The stickers the AI chose (at most six, no repeats), as SVG text. */
+export function drawStickers(k: Kit, ids: unknown, seed = 7): [string, string][] {
+  const want = [...new Set((Array.isArray(ids) ? ids : []).filter((x): x is (typeof STICKER_ART)[number] => STICKER_ART.includes(x)))].slice(0, 6)
+  for (const d of (k.build === 'european' ? ['olive', 'rose', 'wine', 'rings'] : ['marigold', 'diya', 'paisley', 'lantern']) as (typeof STICKER_ART)[number][]) if (want.length < 4 && !want.includes(d)) want.push(d)
+  const kit = makeKit(k, seed)
+  return want.map((id) => [id, kit.sticker(id)])
 }

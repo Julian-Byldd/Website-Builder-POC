@@ -110,17 +110,18 @@ function setSlot(t: any, at: string, value: string): boolean {
 
 /** "use the photos I uploaded earlier": the person means pictures they already gave, without picking them again. */
 const EARLIER = /\b(uploaded|earlier|previous|same|my|these|those)\b[^.]{0,30}\b(photos?|pictures?|images?)\b|\b(photos?|pictures?|images?)\b[^.]{0,30}\b(uploaded|earlier|gave|shared|before)\b/i
-/** "put my photos on the page": the photos themselves become the pictures (cut to shape). Otherwise photos are only a reference for the place, colours and decor. */
+/** "put my photos on the page": the photos are shown in the polaroid and gallery. They are always a reference for the place, colours and decor. */
 const PHOTOS_ON_PAGE = /\b(put|place|show|include|display|insert)\b[^.]{0,40}\b(photos?|pictures?|images?)\b/i
 
 /** A plain copy on disk (template file plus its drawings), ready to be copied into /templates and /public/art. Only where the disk is yours to write to. */
-async function writeCopy(t: any, art: { name: string; svg: string }[], artUrl: (n: string) => string): Promise<string> {
+async function writeCopy(t: any, art: { name: string; svg: string }[], artUrl: (n: string) => string, painted: { name: string; url: string; data: Buffer }[]): Promise<string> {
   if (process.env.NODE_ENV === 'production' && process.env.WB_TEMPLATE_WRITE !== '1') return ''
   try {
     const dir = path.join(process.cwd(), '.data', 'generated-templates', t.id)
     await fs.mkdir(path.join(dir, 'templates'), { recursive: true }); await fs.mkdir(path.join(dir, 'public', 'art'), { recursive: true })
     let json = JSON.stringify(t, null, 2)
     for (const a of art) { json = json.split(artUrl(a.name)).join(`/art/${a.name}.svg`); await fs.writeFile(path.join(dir, 'public', 'art', `${a.name}.svg`), a.svg) }
+    for (const a of painted) { json = json.split(a.url).join(`/art/${a.name}.webp`); await fs.writeFile(path.join(dir, 'public', 'art', `${a.name}.webp`), a.data) }
     await fs.writeFile(path.join(dir, 'templates', `${t.id}.json`), json + '\n')
     return `.data/generated-templates/${t.id}`
   } catch { return '' }
@@ -207,14 +208,30 @@ export async function POST(req: Request) {
     if (!base) return NextResponse.json({ error: 'no-base', message: 'I could not find a template to start from.' }, { status: 422 })
 
     // A new template from the Watercolour journal has its own maker: theme, drawings, words and checks in separate steps (src/server/themeMaker.ts)
-    if (mode === 'create' && baseId === MODEL_TEMPLATE && !(photos.length && PHOTOS_ON_PAGE.test(prompt))) {
+    if (mode === 'create' && baseId === MODEL_TEMPLATE) {
       const artUrl = (n: string) => `/api/art/${idOf(token)}/${n}.svg`
-      const made = await makeTheme({ key, prompt, refs: photos, base, taken: (id) => !!all[id], artUrl, suffix: randomBytes(4).toString('hex') })
+      const painted: { name: string; url: string; data: Buffer }[] = []
+      const tag = randomBytes(4).toString('hex')
+      // "?art" marks a picture painted for the template, so it is not taken for one of the person's own photos
+      const saveArt = async (name: string, data: Buffer) => { const url = `${(await saveAiImage(token, data, 'extract', `Painted for your template: ${name}`)).url}?art`; painted.push({ name: `${name}-${tag}`, url, data }); return url }
+      const made = await makeTheme({ key, prompt, refs: photos, base, taken: (id) => !!all[id], artUrl, suffix: tag, saveArt })
+      // "put my photos on the page": the polaroid and the gallery (and the hero, when they ask for it) show the photos; everything else stays painted
+      if (photos.length && PHOTOS_ON_PAGE.test(prompt)) {
+        const piece = (type: string) => made.template.starter.cover.find((c: any) => c.type === type)?.props
+        const cut = async (i: number, ratio: number, label: string) => (await saveAiImage(token, await smartCut(photos[i].data, ratio), 'extract', label)).url
+        try {
+          const save = piece('SaveDate'), gal = piece('Gallery'), hero = piece('Hero')
+          if (save) save.photo = await cut(0, 4 / 5, 'Save the date photo')
+          if (gal) { gal.source = 'here'; gal.images = await Promise.all(photos.slice(0, 9).map(async (_, i) => ({ src: await cut(i, 1, 'Gallery photo'), caption: '' }))) }
+          if (hero && /\b(hero|cover|top|main picture|first picture)\b/i.test(prompt)) hero.art = await cut(0, 2 / 3, 'Hero photo')
+          made.notes.push('your photos are on the page too')
+        } catch (e) { made.notes.push(`a photo could not be placed: ${e instanceof Error ? e.message : 'error'}`) }
+      }
       made.template.order = Math.max(0, ...Object.values(all).map((x: any) => (typeof x.order === 'number' ? x.order : 0))) + 1
       const v = validateTemplate(made.template)
       if (!v.ok) return NextResponse.json({ error: 'invalid', message: `The template did not pass the checks: ${v.error}` }, { status: 422 })
       await saveProject(token, { template: { id: made.template.id, tpl: made.template }, art: made.art })
-      const file = await writeCopy(made.template, made.art, artUrl)
+      const file = await writeCopy(made.template, made.art, artUrl, painted)
       return NextResponse.json({ ok: true, mode, id: made.template.id, name: made.template.name, base: baseId, message: made.message, notes: [...(photos.length ? [`used ${photos.length} photo${photos.length === 1 ? '' : 's'} as a reference`] : []), ...made.notes], file, private: true })
     }
 

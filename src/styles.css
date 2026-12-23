@@ -1385,6 +1385,10 @@ html:has(.preview-page .tpl-render.mobile) { scroll-snap-type: y mandatory; }
 .wc-eb.pink { color: var(--rose, var(--accent)); }
 .wc-h2 { font-family: var(--serif); font-weight: 500; line-height: 1.1; font-size: clamp(40px, 5vw, 60px); margin: 0; color: var(--ink); }
 .wc-head { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; margin-bottom: 44px; }
+.wc-head { position: relative; width: 100%; }
+.wc-stick { position: absolute; top: 50%; width: clamp(64px, 9cqw, 104px); height: auto; transform: translateY(-50%) rotate(-8deg); pointer-events: none; }
+.wc-stick.l { left: 7%; } .wc-stick.r { right: 7%; transform: translateY(-50%) rotate(8deg); }
+@container (max-width: 980px) { .wc-stick.r { display: none; } .wc-stick.l { position: static; width: 60px; transform: rotate(-6deg); } }
 .wc-btn, .btn-rsvp.wc-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 26px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); font: 400 15px var(--bfont, 'EB Garamond', serif); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
 .wc-btn.ghost { background: transparent; color: var(--accent); }
 .wc-btn.ghost:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }

@@ -92,7 +92,7 @@ export function AiChat() {
     const withPhotos = picked.length > 0 && /\b(website|web site|site|template|theme|invitation|invite|photos?|pictures?|images?)\b/i.test(prompt)
     if ((newSite || withPhotos || /\b(create|make|design|build|generate|new|edit|modify|update|tweak)\b[^.]{0,60}\btemplate\b/i.test(prompt)) && (/\b(create|make|design|build|generate)\b/i.test(prompt) || !/\b(use|switch|apply|try|pick)\b[^.]{0,20}\btemplate\b/i.test(prompt))) {
       setText(''); setBusy(true)
-      setMsgs((m) => [...m, { role: 'user', text: prompt }, { role: 'ai', text: picked.length ? `Making a template from your ${picked.length} picture${picked.length === 1 ? '' : 's'}…` : 'Writing the template file… Choosing colours, drawing the pictures and writing the words takes a minute or two.' }])
+      setMsgs((m) => [...m, { role: 'user', text: prompt }, { role: 'ai', text: picked.length ? `Making a template from your ${picked.length} picture${picked.length === 1 ? '' : 's'}… Painting them in the watercolour style can take a few minutes, so keep this page open.` : 'Writing the template file… Choosing colours, drawing the pictures and writing the words takes a minute or two.' }])
       let reply = '', tpl: string | undefined
       try {
         const r = await fetch('/api/ai/template', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt, projectId: projectToken(), imageIds: picked }) })

@@ -36,6 +36,8 @@ const jump = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
 }
 const Img = ({ src, alt = '' }: { src?: string; alt?: string }) => (src ? <img src={src} alt={alt} draggable={false} /> : null)
 
+/** Small pictures on either side of a centred heading (on phones: one, above it) */
+const Stickers = ({ p }: { p: any }) => <>{p.stickerLeft && <img className="wc-stick l" src={p.stickerLeft} alt="" aria-hidden="true" draggable={false} />}{p.stickerRight && <img className="wc-stick r" src={p.stickerRight} alt="" aria-hidden="true" draggable={false} />}</>
 
 function HeroView({ p: raw, El }: { p: any; El: ElC }) {
   const p = useBound(raw)
@@ -149,7 +151,7 @@ function CoupleView({ p, El }: { p: any; El: ElC }) {
   return (
     <El p={p} type="couple">
       <div className={`wc-couple${bandOf(p)}`}>
-        <div className="wc-head">{p.eyebrow && <p className="wc-eb">{p.eyebrow}</p>}<h2 className="wc-h2">{p.title}</h2></div>
+        <div className="wc-head"><Stickers p={p} />{p.eyebrow && <p className="wc-eb">{p.eyebrow}</p>}<h2 className="wc-h2">{p.title}</h2></div>
         <div className="wc-people">
           {people.map((x, i) => (
             <article key={i}>
@@ -182,7 +184,7 @@ function RosterView({ p: raw, El }: { p: any; El: ElC }) {
   return (
     <El p={p} type="roster">
       <div className={`wc-roster${bandOf(p)}`}>
-        {(p.eyebrow || p.title) && <div className="wc-head">{p.eyebrow && <p className="wc-eb">{p.eyebrow}</p>}{p.title && <h2 className="wc-h2">{p.title}</h2>}</div>}
+        {(p.eyebrow || p.title) && <div className="wc-head"><Stickers p={p} />{p.eyebrow && <p className="wc-eb">{p.eyebrow}</p>}{p.title && <h2 className="wc-h2">{p.title}</h2>}</div>}
         <div className={`wc-cards ${p.rowStyle}`}>
           {cards.map((c, i) => (
             <div key={i} className={`wc-card ${c.tone ?? ''}`}>
@@ -203,7 +205,7 @@ function FactsView({ p: raw, El }: { p: any; El: ElC }) {
   return (
     <El p={p} type="facts">
       <div className={`wc-facts-wrap${bandOf(p)}`}>
-        {(p.eyebrow || p.title) && <div className="wc-head">{p.eyebrow && <p className="wc-eb">{p.eyebrow}</p>}{p.title && <h2 className="wc-h2">{p.title}</h2>}</div>}
+        {(p.eyebrow || p.title) && <div className="wc-head"><Stickers p={p} />{p.eyebrow && <p className="wc-eb">{p.eyebrow}</p>}{p.title && <h2 className="wc-h2">{p.title}</h2>}</div>}
         {p.intro && <p className="wc-intro">{p.intro}</p>}
         {(p.items ?? []).length > 0 && (
           <dl className={`wc-facts ${p.look}`} style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${p.columns >= 3 ? 220 : 280}px, 1fr))` }}>
@@ -281,7 +283,7 @@ export const makeJournal = (El: ElC, elFields: Record<string, any>, elDefaults: 
   },
   Couple: {
     label: 'Meet the couple',
-    fields: { band: bandField,
+    fields: { band: bandField, stickerLeft: { ...imageField, label: 'Sticker left of the heading' }, stickerRight: { ...imageField, label: 'Sticker right of the heading' },
       source, eyebrow: t('Small heading'), title: t('Heading'), photoLabel: t('Words where a photo is missing ({name} = first name)'),
       people: arr('The two of you', { name: t('Name (empty = from the form)'), photo: imageField, bio: ta('About (when written here)') }, { name: '', photo: '', bio: '' }, 'name'),
       ...elFields,
@@ -291,7 +293,7 @@ export const makeJournal = (El: ElC, elFields: Record<string, any>, elDefaults: 
   },
   Roster: {
     label: 'Cards (party, schedule, packing list)',
-    fields: { band: bandField,
+    fields: { band: bandField, stickerLeft: { ...imageField, label: 'Sticker left of the heading' }, stickerRight: { ...imageField, label: 'Sticker right of the heading' },
       source: radio('Cards come from', [['Written here', 'here'], ['The events (one card per day)', 'events']]),
       rowStyle: radio('Rows', [['Name and role', 'split'], ['Time, name, place', 'stack']]),
       eyebrow: t('Small heading'), title: t('Heading'),
@@ -303,7 +305,7 @@ export const makeJournal = (El: ElC, elFields: Record<string, any>, elDefaults: 
   },
   Facts: {
     label: 'Facts (label and text)',
-    fields: { band: bandField,
+    fields: { band: bandField, stickerLeft: { ...imageField, label: 'Sticker left of the heading' }, stickerRight: { ...imageField, label: 'Sticker right of the heading' },
       eyebrow: t('Small heading'), title: t('Heading'), intro: ta('Words under the heading'), look: radio('Look', [['Ruled', 'ruled'], ['Plain', 'plain']]), columns: radio('Columns', [['2', 2], ['3', 3]]),
       items: arr('Facts', { label: t('Label'), text: ta('Text') }, { label: 'Label', text: '' }, 'label'), button: t('Button text (empty = none)'), href: t('Button link'), ...elFields,
     },

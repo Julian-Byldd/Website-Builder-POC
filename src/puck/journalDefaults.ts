@@ -5,7 +5,7 @@
  */
 export const SHARE_TEXT = '{names} are getting married! {where}. Save the date and book your leave. {link}'
 /** Artwork that came with a template (shared files, or pictures drawn for one person's template), as opposed to someone's own photo. */
-export const isTemplateArt = (v: unknown): boolean => typeof v === 'string' && /^\/(api\/)?art\//.test(v)
+export const isTemplateArt = (v: unknown): boolean => typeof v === 'string' && /^\/(api\/)?art\/|^\/api\/ai-images\/file\/[\w.]+\?art$/.test(v)
 
 export const JOURNAL_DEFAULTS: Record<'Hero' | 'SaveDate' | 'Story' | 'Couple' | 'Roster' | 'Credits', Record<string, any>> = {
   Hero: {

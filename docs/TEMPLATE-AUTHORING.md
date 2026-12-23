@@ -172,7 +172,12 @@ Set these in `starter` to build a full-width, scrolling site instead of one-scre
 
 1. **Theme** (AI, sees the reference photos): place, landmark, plants, and one colour for each job. Prompt: `THEME_SYSTEM`.
 2. **Pictures** (code): `src/server/sceneKit.ts` draws the whole set from that choice. To add a landmark, add it to `LANDMARKS` and draw it 620 wide with its foot at y=0.
+   The same file draws the stickers beside the headings (`STICKER_ART`).
 3. **Words** (AI): one entry per text. Prompt: `WORDS_SYSTEM`. Hotels, prices and phone numbers are placeholders set in code.
 4. **Check** (code): leftovers of the old place (`OLD_PLACE`), invented numbers and missing texts go back once, then become a placeholder. Colours are darkened until readable.
 
 Sample words shown when a block leaves a setting out live in `src/puck/journalDefaults.ts`. The long-page styling applies to every template with `starter.flow` (`[data-flow='yes']`), not to one template id.
+
+### Photos
+
+When the person adds photos (or names a place the drawing kit cannot show), `src/server/scenePainter.ts` repaints nine pictures with the OpenAI image model: the drawing gives the layout and style, the photo gives the real place and decor, and the finished hero keeps the rest consistent. Anything that fails keeps its drawing. Settings: `OPENAI_ART` (off = drawings only), `OPENAI_ART_MODEL`, `OPENAI_ART_QUALITY`.
